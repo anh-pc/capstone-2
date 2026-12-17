@@ -1,0 +1,301 @@
+from __future__ import annotations
+
+import uuid
+from dataclasses import dataclass, field
+from typing import Any
+
+import numpy as np
+
+from app.domain.enums import ACTION_ORDER, ActionType, MemoryStatus
+from app.memory.encoder import ENCODER_VERSION, MEMORY_FEATURE_NAMES
+
+TOP_K_MAX = 3
+MEMORY_BLOCK_DIM = TOP_K_MAX * (1 + len(ACTION_ORDER)) + TOP_K_MAX + 1  # 22
+DEDUP_COSINE_THRESHOLD = 0.999
+CONFLICT_COSINE_THRESHOLD = 0.95
+
+
+@dataclass
+class MemoryItem:
+    id: str
+    vector: np.ndarray
+    encoder_version: str
+    evidence_ids: list[str]
+    approved_action: ActionType
+    outcome: dict[str, Any]
+    status: MemoryStatus = MemoryStatus.VERIFIED
+    support_count: int = 1
+    provenance: dict[str, Any] = field(default_factory=dict)
+    expires_at_tick: int | None = None
+
+
+@dataclass
+class MemoryMatch:
+    memory_id: str
+    similarity: float
+    approved_action: ActionType
+    top_reasons: list[str]
+    support_count: int
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "memory_id": self.memory_id,
+            "similarity": round(self.similarity, 4),
+            "approved_action": self.approved_action.value,
+            "top_reasons": self.top_reasons,
+            "support_count": self.support_count,
+        }
+
+
+@dataclass
+class MemoryQueryResult:
+    enabled: bool
+    matches: list[MemoryMatch]
+    message: str
+    best_similarity: float
+    feature_block: np.ndarray
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "enabled": self.enabled,
+            "matches": [m.to_dict() for m in self.matches],
+            "message": self.message,
+            "best_similarity": round(self.best_similarity, 4),
+            "hit": len(self.matches) > 0,
+        }
+
+
+def validate_and_normalize_vector(vec: np.ndarray | list[float]) -> np.ndarray:
+    arr = np.asarray(vec, dtype=np.float32)
+    if arr.ndim != 1 or arr.size == 0:
+        raise ValueError("Vector đặc trưng bộ nhớ không được rỗng")
+    if not np.all(np.isfinite(arr)):
+        raise ValueError("Vector đặc trưng bộ nhớ chứa NaN hoặc Inf")
+    norm = float(np.linalg.norm(arr))
+    if norm <= 1e-8:
+        raise ValueError("Vector đặc trưng bộ nhớ không được bằng 0")
+    return (arr / norm).astype(np.float32)
+
+
+class MemoryBank:
+    """
+    In-memory NumPy cosine immune memory bank (AC17, AC18).
+    Supports verified-only retrieval, dedup (>=0.999), conflict detection (>=0.95),
+    TTL expiration, revocation, encoder_version isolation, and freezing during test splits.
+    """
+
+    def __init__(self, frozen: bool = False) -> None:
+        self.frozen = frozen
+        self._items: dict[str, MemoryItem] = {}
+
+    @property
+    def items(self) -> list[MemoryItem]:
+        return list(self._items.values())
+
+    def load_items(self, items: list[MemoryItem]) -> None:
+        self._items = {it.id: it for it in items}
+
+    def revoke(self, memory_id: str) -> bool:
+        item = self._items.get(memory_id)
+        if item is None:
+            return False
+        item.status = MemoryStatus.REVOKED
+        return True
+
+    def expire_at(self, current_tick: int) -> int:
+        expired = 0
+        for item in self._items.values():
+            if (
+                item.status == MemoryStatus.VERIFIED
+                and item.expires_at_tick is not None
+                and current_tick > item.expires_at_tick
+            ):
+                item.status = MemoryStatus.EXPIRED
+                expired += 1
+        return expired
+
+    def add_verified_experience(
+        self,
+        *,
+        vector: np.ndarray | list[float],
+        approved_action: ActionType,
+        evidence_ids: list[str],
+        outcome: dict[str, Any],
+        provenance: dict[str, Any],
+        encoder_version: str = ENCODER_VERSION,
+        expires_at_tick: int | None = None,
+        memory_id: str | None = None,
+    ) -> tuple[MemoryItem, str]:
+        """
+        Store a verified experience. Rejects empty/zero/NaN vectors or unverified outcomes.
+        Returns (item, resolution) where resolution in {'added', 'deduplicated', 'conflicted', 'frozen'}.
+        """
+        if self.frozen:
+            raise RuntimeError("Bộ nhớ đang bị đóng băng (frozen) trong giai đoạn test, không cho phép ghi")
+
+        if not outcome.get("verified_success", False):
+            raise ValueError("Chỉ kinh nghiệm đã xác minh thành công mới được lưu vào bộ nhớ truy xuất")
+
+        norm_vec = validate_and_normalize_vector(vector)
+
+        # Check existing verified records with same encoder_version
+        for existing in self._items.values():
+            if existing.status != MemoryStatus.VERIFIED:
+                continue
+            if existing.encoder_version != encoder_version:
+                continue
+            if existing.vector.shape != norm_vec.shape:
+                continue
+            sim = float(np.dot(existing.vector, norm_vec))
+            if sim >= DEDUP_COSINE_THRESHOLD and existing.approved_action == approved_action:
+                existing.support_count += 1
+                if expires_at_tick is not None:
+                    existing.expires_at_tick = max(existing.expires_at_tick or 0, expires_at_tick)
+                return existing, "deduplicated"
+            if sim >= CONFLICT_COSINE_THRESHOLD and existing.approved_action != approved_action:
+                existing.status = MemoryStatus.CONFLICTED
+                conflicted = MemoryItem(
+                    id=memory_id or str(uuid.uuid4()),
+                    vector=norm_vec,
+                    encoder_version=encoder_version,
+                    evidence_ids=list(evidence_ids),
+                    approved_action=approved_action,
+                    outcome=dict(outcome),
+                    status=MemoryStatus.CONFLICTED,
+                    support_count=1,
+                    provenance=dict(provenance),
+                    expires_at_tick=expires_at_tick,
+                )
+                self._items[conflicted.id] = conflicted
+                return conflicted, "conflicted"
+
+        new_item = MemoryItem(
+            id=memory_id or str(uuid.uuid4()),
+            vector=norm_vec,
+            encoder_version=encoder_version,
+            evidence_ids=list(evidence_ids),
+            approved_action=approved_action,
+            outcome=dict(outcome),
+            status=MemoryStatus.VERIFIED,
+            support_count=1,
+            provenance=dict(provenance),
+            expires_at_tick=expires_at_tick,
+        )
+        self._items[new_item.id] = new_item
+        return new_item, "added"
+
+    def query(
+        self,
+        vector: np.ndarray | list[float],
+        *,
+        enabled: bool = True,
+        top_k: int = 3,
+        min_similarity: float = 0.72,
+        current_tick: int | None = None,
+        encoder_version: str = ENCODER_VERSION,
+    ) -> MemoryQueryResult:
+        """
+        Cosine top_k retrieval returning fixed-size 22-dim feature block.
+        When enabled=False, returns all zeros (including hit_mask and memory_enabled flag).
+        """
+        zero_block = np.zeros(MEMORY_BLOCK_DIM, dtype=np.float32)
+        if not enabled:
+            return MemoryQueryResult(
+                enabled=False,
+                matches=[],
+                message="Bộ nhớ đã tắt",
+                best_similarity=0.0,
+                feature_block=zero_block,
+            )
+
+        try:
+            q_vec = validate_and_normalize_vector(vector)
+        except ValueError:
+            block = zero_block.copy()
+            block[-1] = 1.0  # memory_enabled flag
+            return MemoryQueryResult(
+                enabled=True,
+                matches=[],
+                message="Không đủ tương đồng",
+                best_similarity=0.0,
+                feature_block=block,
+            )
+
+        eligible: list[MemoryItem] = []
+        for it in self._items.values():
+            if it.status != MemoryStatus.VERIFIED:
+                continue
+            if it.encoder_version != encoder_version:
+                continue
+            if current_tick is not None and it.expires_at_tick is not None and current_tick > it.expires_at_tick:
+                continue
+            if it.vector.shape != q_vec.shape:
+                continue
+            eligible.append(it)
+
+        block = zero_block.copy()
+        block[-1] = 1.0  # memory_enabled = 1.0
+
+        if not eligible:
+            return MemoryQueryResult(
+                enabled=True,
+                matches=[],
+                message="Không đủ tương đồng",
+                best_similarity=0.0,
+                feature_block=block,
+            )
+
+        matrix = np.stack([it.vector for it in eligible], axis=0)  # (N, D)
+        sims = matrix @ q_vec  # Cosine similarity because both are L2-normalized
+        order = np.argsort(-sims)
+        best_sim = float(sims[order[0]])
+
+        matches: list[MemoryMatch] = []
+        k_limit = max(1, min(TOP_K_MAX, top_k))
+        for idx in order[:k_limit]:
+            sim_val = float(sims[idx])
+            if sim_val < min_similarity:
+                continue
+            it = eligible[int(idx)]
+            contrib = q_vec * it.vector
+            top_feat_idx = np.argsort(-contrib)[:3]
+            reasons = [
+                f"{MEMORY_FEATURE_NAMES[int(fi)]} ({float(contrib[int(fi)]):.2f})"
+                for fi in top_feat_idx
+                if int(fi) < len(MEMORY_FEATURE_NAMES)
+            ]
+            matches.append(
+                MemoryMatch(
+                    memory_id=it.id,
+                    similarity=sim_val,
+                    approved_action=it.approved_action,
+                    top_reasons=reasons,
+                    support_count=it.support_count,
+                )
+            )
+
+        if not matches:
+            return MemoryQueryResult(
+                enabled=True,
+                matches=[],
+                message="Không đủ tương đồng",
+                best_similarity=max(0.0, best_sim),
+                feature_block=block,
+            )
+
+        # Populate fixed 22-dim feature block:
+        # [3 * (similarity + 5 action one-hot)] + [3 hit_mask] + [1 memory_enabled]
+        for slot_i, m in enumerate(matches[:TOP_K_MAX]):
+            offset = slot_i * 6
+            block[offset] = np.clip(m.similarity, 0.0, 1.0)
+            action_idx = ACTION_ORDER.index(m.approved_action)
+            block[offset + 1 + action_idx] = 1.0
+            block[TOP_K_MAX * 6 + slot_i] = 1.0
+
+        return MemoryQueryResult(
+            enabled=True,
+            matches=matches,
+            message=f"Khớp {len(matches)} kinh nghiệm (tối đa {matches[0].similarity:.2f})",
+            best_similarity=matches[0].similarity,
+            feature_block=block,
+        )

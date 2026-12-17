@@ -1,0 +1,36 @@
+l1_simulation:
+  enabled: true
+  seed: 42
+  max_ticks: 60
+  profile: demo
+  scenario: mixed_soc_baseline
+l2_telemetry:
+  enabled: true
+  batch_size: 4
+  dedup_window_ticks: 2
+l3_detection:
+  enabled: true
+  window_size: 5
+  threshold: 0.6
+l4_memory:
+  enabled: true
+  top_k: 3
+  min_similarity: 0.72
+  ttl_ticks: 200
+l5_decision:
+  enabled: true
+  mode: rules
+  model_id: null
+  ai_explain_mode: on_demand
+l6_control:
+  enabled: true
+  approval_risk_threshold: 0.7
+  approval_ttl_seconds: 300
+l7_response:
+  enabled: true
+  isolation_duration_ticks: 6
+  cooldown_ticks: 2
+l8_evaluation:
+  enabled: true
+  aggregate_every_ticks: 5
+  chart_window: 60

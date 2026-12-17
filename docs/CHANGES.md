@@ -1,0 +1,161 @@
+# Danh sách file đã thêm/sửa (CHANGES)
+
+## Root, Config & CI
+- `CyberImmune_Master_Prompt.md` – Bản sao đặc tả gốc dự án Capstone 2 CyberImmune
+- `AGENTS.md` – Quy tắc phạm vi, an toàn và lệnh tiếp tục khi đổi phiên
+- `README.md` – Hướng dẫn cài đặt, chạy, kiểm thử và cấu hình trên Windows PowerShell
+- `THIRD_PARTY_NOTICES.md` – Danh mục thư viện mã nguồn mở, phiên bản khóa, URL, giấy phép và phần tự phát triển
+- `.env.example` – Mẫu cấu hình biến môi trường an toàn (mặc định `AI_ENABLED=false`, `AI_PROVIDER=mock`)
+- `.gitignore` – Loại trừ `.venv`, `node_modules`, DB cục bộ, `.env`, `.run/`, và thư mục sinh ra trong `artifacts/`
+- `docker-compose.yml` – Profile Docker Compose tùy chọn cho PostgreSQL và dịch vụ lab giả lập `lab-sim` (AC41)
+- `.github/workflows/ci.yml` – Pipeline CI trên `windows-latest` chạy lint, typecheck, pytest, frontend build, smoke experiment và Playwright E2E
+- `configs/layers/default.yaml` – Cấu hình mặc định 8 lớp System Layers (L1–L8)
+- `configs/models/small.yaml` – Preset kiến trúc PPO Small `[32, 32]`
+- `configs/models/base.yaml` – Preset kiến trúc PPO Base `[64, 64]`
+- `configs/models/deep.yaml` – Preset kiến trúc PPO Deep `[128, 64, 32]`
+- `configs/network/default.yaml` – Cấu hình topology mặc định 4 vùng VLAN, 7 tài sản (có `db-01` trọng yếu), liên kết L3 và dịch vụ L7
+- `configs/profiles/demo.yaml` – Hồ sơ vận hành demo SOC
+- `configs/profiles/smoke.yaml` – Hồ sơ thực nghiệm smoke nhanh
+- `configs/profiles/research.yaml` – Hồ sơ thực nghiệm nghiên cứu 5 seed ghép cặp
+- `configs/scenarios/default.yaml` – Định nghĩa kịch bản sự kiện hỗn hợp tổng hợp
+
+## Backend – Core, Persistence & CLI
+- `backend/.python-version` – Khóa phiên bản Python `3.11`
+- `backend/pyproject.toml` – Khai báo dự án, dependency tối giản và cấu hình `ruff`, `mypy`, `pytest`
+- `backend/uv.lock` – Lockfile dependency Python 3.11
+- `backend/alembic.ini` – Cấu hình Alembic migration
+- `backend/migrations/env.py` – Môi trường chạy migration SQLite/PostgreSQL
+- `backend/migrations/script.py.mako` – Mẫu script migration
+- `backend/migrations/versions/0001_initial.py` – Migration khởi tạo toàn bộ 15 bảng CSDL
+- `backend/app/__init__.py` – Khởi tạo package backend
+- `backend/app/settings.py` – Đọc `.env`, chuẩn hóa đường dẫn SQLite tương đối, lọc bí mật `SecretScrubFilter` / `scrub_secrets`
+- `backend/app/main.py` – App factory FastAPI, `/health`, `/ready`, phục vụ tĩnh `frontend/dist`, khôi phục trạng thái sau restart
+- `backend/app/cli.py` – CLI cho `seed`, `create-user`, `train`, `eval`, `experiment`
+- `backend/app/domain/__init__.py` – Khởi tạo package domain
+- `backend/app/domain/enums.py` – Enum vai trò, 5 hành động Blue, mức độ, trạng thái cấu hình/run/approval/memory/model
+- `backend/app/domain/schemas.py` – Pydantic schemas cho request/response và lỗi chuẩn `{code, message, trace_id}`
+- `backend/app/persistence/__init__.py` – Khởi tạo package persistence
+- `backend/app/persistence/db.py` – SQLAlchemy 2 engine với SQLite WAL, `busy_timeout=5000`, `foreign_keys=ON`
+- `backend/app/persistence/models.py` – ORM models cho toàn bộ thực thể nghiệp vụ và audit
+- `backend/app/persistence/audit.py` – Helper ghi nhật ký kiểm toán bất biến đã lọc bí mật
+- `backend/app/persistence/config_service.py` – Chuẩn hóa JSON + SHA-256, `yaml.safe_load`, diff, luồng Draft→Validate→Approve→Activate→Rollback, khóa lạc quan `base_version`, chụp snapshot run
+- `backend/app/persistence/seed.py` – Seed idempotent 4 vùng, 7 tài sản, 6 sự kiện mẫu và cấu hình v1 (không commit mật khẩu)
+
+## Backend – Simulation, Telemetry, Defense, Memory & Layers
+- `backend/app/simulation/__init__.py` – Khởi tạo package simulation
+- `backend/app/simulation/topology.py` – Kiểm tra chặt chẽ VLAN/CIDR/IP/link và đồ thị NetworkX tính độ khả dụng L7
+- `backend/app/simulation/state.py` – Trạng thái tài sản mô phỏng, `SyntheticEvent` và tách biệt `GroundTruthRecord`
+- `backend/app/simulation/catalog.py` – Bộ phát sự kiện Red tổng hợp `RedSyntheticGenerator` với 6 họ sự kiện và lịch độ khó theo tick
+- `backend/app/simulation/splits.py` – Chia tập `train`/`validation`/`test_known_variant`/`test_novel` trước khi tạo biến thể kèm manifest kiểm tra trùng hash
+- `backend/app/simulation/engine.py` – `SimulationEngine` xác định theo seed (không đọc đồng hồ thật) dùng chung cho UI, Gym và đánh giá
+- `backend/app/simulation/env.py` – Môi trường `CyberImmuneEnv` chuẩn Gymnasium (`Box(96)`, `Discrete(40)`)
+- `backend/app/simulation/run_manager.py` – Quản lý phiên tương tác Start/Pause/Resume/Stop/Reset/Step/Replay và WebSocket Hub
+- `backend/app/telemetry/__init__.py` – Khởi tạo package telemetry
+- `backend/app/telemetry/collector.py` – Lớp L2 gom lô và loại trùng theo `dedup_window_ticks`
+- `backend/app/telemetry/detector.py` – Lớp L3 tính điểm bất thường bằng cửa sổ trượt EWMA và ngưỡng cảnh báo
+- `backend/app/defense/__init__.py` – Khởi tạo package defense
+- `backend/app/defense/reward.py` – Hàm reward 5 thành phần tách biệt, giới hạn `[-10, 10]`
+- `backend/app/defense/rules.py` – Baseline luật tĩnh Blue và kết hợp bộ nhớ miễn dịch
+- `backend/app/defense/control.py` – Lớp L6 đánh giá rủi ro bắt buộc và `SimulatedApprover` tách biệt cho benchmark
+- `backend/app/defense/response.py` – Lớp L7 thực thi 5 hành động enum mô phỏng có thời lượng cô lập và cooldown
+- `backend/app/defense/approval_service.py` – Phê duyệt đồng thời nguyên tử chống tranh chấp, cấm tự duyệt, kiểm tra `asset.version` stale và ghi audit
+- `backend/app/memory/__init__.py` – Khởi tạo package memory
+- `backend/app/memory/encoder.py` – Bộ mã hóa vector L2-normalized và lược đồ 96 đặc trưng (tách nhãn thật)
+- `backend/app/memory/bank.py` – `MemoryBank` cosine NumPy hỗ trợ top-k, ngưỡng tương đồng, loại trùng, xung đột, TTL, thu hồi, đóng băng và khối 22 chiều cố định
+- `backend/app/memory/store.py` – Đồng bộ `MemoryBank` với bảng `memories` trong DB
+- `backend/app/layers/__init__.py` – Khởi tạo package layers
+- `backend/app/layers/schemas.py` – Schema Pydantic `extra="forbid"` tiếng Việt cho L1–L8 (L6/L8 không thể tắt)
+- `backend/app/layers/runtime.py` – Giám sát thống kê xử lý và I/O mẫu đã che cho cả 8 lớp
+
+## Backend – Policy (PPO), AI, Experiments, Lab & API
+- `backend/app/policy/__init__.py` – Khởi tạo package policy
+- `backend/app/policy/model_config.py` – Schema cấu hình mạng PPO, ràng buộc tham số và preset Small/Base/Deep
+- `backend/app/policy/builder.py` – Khởi tạo SB3 PPO trên CPU với danh sách hàm kích hoạt cho phép (`Tanh`/`ReLU`)
+- `backend/app/policy/inspector.py` – Kiểm tra từng lớp PyTorch, shape, công thức độc lập `(in+1)*out`, tổng `model.parameters()` và thiết bị thực tế
+- `backend/app/policy/checkpoint.py` – Lưu và nạp checkpoint an toàn theo `model_id`, kiểm tra SHA-256 và signature
+- `backend/app/policy/training_worker.py` – Worker huấn luyện `multiprocessing` (spawn) 1 job/lần có tiến độ, hủy và đánh giá validation
+- `backend/app/policy/promotion.py` – Phê duyệt đưa checkpoint đạt validation vào sử dụng và rollback policy cũ
+- `backend/app/ai/__init__.py` – Khởi tạo package ai
+- `backend/app/ai/provider.py` – Protocol `AIProvider`, schema phản hồi JSON 4 trường và loại bỏ `evidence_id` ảo
+- `backend/app/ai/redaction.py` – Ẩn danh hóa định danh, xóa nhãn thật và bọc log chống prompt injection
+- `backend/app/ai/mock.py` – `MockAIProvider` xác định cho test và demo ngoại tuyến
+- `backend/app/ai/openai_compat.py` – `OpenAICompatProvider` chỉ HTTPS, timeout, retry giới hạn tôn trọng `Retry-After`
+- `backend/app/ai/service.py` – `AIService` quản lý hạn mức ngày (đếm cả retry), cache hash, 3 tác vụ giải thích, test kết nối Admin và fallback theo luật
+- `backend/app/experiments/__init__.py` – Khởi tạo package experiments
+- `backend/app/experiments/metrics.py` – Tính confusion matrix, P/R/F1/FPR, TTD/TTR, censored, availability, memory hit, latency p50/p95 và bộ đánh giá tập episode đóng băng
+- `backend/app/experiments/svg.py` – Sinh biểu đồ cột SVG thuần cho luận án và so sánh run
+- `backend/app/experiments/report.py` – Sinh báo cáo Markdown từ dữ liệu thật trong DB (`Chưa có dữ liệu` khi trống)
+- `backend/app/experiments/runner.py` – CLI và dịch vụ chạy thực nghiệm `abc`, `arch`, `forgetting` kèm lưu DB & artifact
+- `backend/app/lab/__init__.py` – Khởi tạo package lab (AC41)
+- `backend/app/lab/sim_service.py` – Dịch vụ giả lập chỉ đọc `/health-snapshot` của nhóm (AC41)
+- `backend/app/lab/adapter.py` – Adapter chỉ đọc có allowlist host, mapping ID, freshness, drift, stale và xử lý mất kết nối (AC41)
+- `backend/app/api/__init__.py` – Khởi tạo package api
+- `backend/app/api/errors.py` – Xử lý ngoại lệ chuẩn hóa `{code, message, trace_id}` đã che bí mật
+- `backend/app/api/security.py` – Argon2, JWT HS256, RBAC `require_roles` và `WsTicketStore` dùng 1 lần
+- `backend/app/api/routers/__init__.py` – Khởi tạo package routers
+- `backend/app/api/routers/auth.py` – Endpoint `/auth/login`, `/auth/me`, `/auth/ws-ticket`
+- `backend/app/api/routers/assets_topology.py` – Endpoint `/assets`, `/topology`, `/layers`
+- `backend/app/api/routers/configurations.py` – Endpoint quản lý phiên bản cấu hình, diff, YAML import, export và rollback
+- `backend/app/api/routers/runs_events.py` – Endpoint điều khiển run, replay, compare + SVG, events phân trang/lọc và trace
+- `backend/app/api/routers/approvals_memories.py` – Endpoint hàng đợi phê duyệt và bộ nhớ miễn dịch
+- `backend/app/api/routers/models_training.py` – Endpoint preview model, quản lý checkpoint, promotion và training jobs
+- `backend/app/api/routers/ai_router.py` – Endpoint trạng thái AI, test kết nối (Admin), 3 tác vụ giải thích và lịch sử yêu cầu
+- `backend/app/api/routers/experiments_audit_exports.py` – Endpoint thực nghiệm, nhật ký audit, xuất JSON/CSV (chống formula injection)/Markdown
+- `backend/app/api/routers/ws.py` – WebSocket `/ws/runs/{run_id}` có ticket dùng 1 lần và backfill theo `after_seq`
+
+## Backend – Tests
+- `backend/tests/conftest.py` – Fixtures DB tạm, seed và người dùng 3 vai trò cho pytest
+- `backend/tests/unit/test_layers_and_topology.py` – Kiểm thử đổi tham số cả 8 lớp L1–L8 và kiểm tra topology/khả dụng L7
+- `backend/tests/unit/test_env_reward_memory.py` – Kiểm thử Gymnasium/SB3 env checker, tính xác định, tách nhãn thật, split manifest, reward, vòng đời memory và metric tính tay
+- `backend/tests/unit/test_model_ppo_checkpoint.py` – Kiểm thử ModelConfig, Preview Small vs Base + công thức độc lập, nạp lại checkpoint xác định và chống path traversal/sửa đổi
+- `backend/tests/unit/test_lab_adapter.py` – Kiểm thử LabHealthSnapshotAdapter (fresh, stale, disconnect, allowlist)
+- `backend/tests/integration/test_api_rbac_workflow.py` – Kiểm thử `/health`, `/ready`, RBAC, phiên hết hạn, cross-run, workflow cấu hình, run snapshot, phê duyệt đồng thời và audit
+- `backend/tests/integration/test_promotion_training_ws_csv.py` – Kiểm thử chống CSV formula injection, promotion/rollback model, training worker + khóa 1 job, WebSocket ticket và backfill
+- `backend/tests/contracts/test_ai_contracts_and_canary.py` – Kiểm thử MockTransport (200/401/429/5xx/timeout/JSON lỗi/prompt injection/quota/cache) và test đối chứng khóa giả Canary
+
+## Frontend & E2E
+- `frontend/package.json` & `frontend/package-lock.json` – Khai báo và khóa dependency React/Vite/TS/React Flow/Vitest/Playwright
+- `frontend/index.html`, `frontend/vite.config.ts`, `frontend/vitest.config.ts`, `frontend/eslint.config.js`, `frontend/tsconfig*.json` – Cấu hình build, lint, typecheck và unit test
+- `frontend/playwright.config.ts` – Cấu hình Playwright E2E với `webServer` tự động trên cổng 8011 ở 1366×768
+- `frontend/src/main.tsx`, `frontend/src/App.tsx`, `frontend/src/styles.css` – Điểm vào ứng dụng, router và giao diện SOC tối ưu 1366×768
+- `frontend/src/types/api.ts` & `frontend/src/api/client.ts` – Kiểu dữ liệu và HTTP client xử lý token, lỗi và tải file
+- `frontend/src/hooks/useAuth.tsx` & `frontend/src/hooks/useRunStream.ts` – Quản lý phiên đăng nhập và luồng WebSocket (sequence, dedup, backfill, fallback polling)
+- `frontend/src/components/Layout.tsx`, `frontend/src/components/SvgLineChart.tsx`, `frontend/src/components/ConfirmDialog.tsx` – Bố cục khung, biểu đồ SVG thuần và hộp thoại xác nhận
+- `frontend/src/pages/LoginPage.tsx` – Trang đăng nhập
+- `frontend/src/pages/OverviewPage.tsx` – Trang Tổng quan trạng thái hệ thống, model, AI và phê duyệt
+- `frontend/src/pages/TopologyPage.tsx` – Trang Bản đồ mạng React Flow L2/L3/L7 tương tác và thử mất kết nối giả lập
+- `frontend/src/pages/SimulationPage.tsx` – Trang Mô phỏng Start/Pause/Resume/Stop/Reset/Step/Replay và luồng realtime
+- `frontend/src/pages/TracePage.tsx` – Trang Truy vết sự kiện L1→L8, giải thích AI và nút mở cấu hình đúng phiên bản
+- `frontend/src/pages/LayersPage.tsx` – Trang Cấu hình 3 tab System/Model/Network Layers, Preview PyTorch và workflow phê duyệt/rollback
+- `frontend/src/pages/TrainingPage.tsx` – Trang Huấn luyện PPO nền, tiến độ và duyệt kích hoạt checkpoint
+- `frontend/src/pages/MemoryPage.tsx` – Trang Bộ nhớ miễn dịch và kiểm thử ngưỡng tương đồng cosine trực tiếp
+- `frontend/src/pages/ApprovalsPage.tsx` – Trang Phê duyệt hành động con người
+- `frontend/src/pages/AIPage.tsx` – Trang Trợ lý AI, hạn mức và nút kiểm tra kết nối Admin
+- `frontend/src/pages/ExperimentsPage.tsx` – Trang Thực nghiệm A/B/C, Small/Base/Deep, Forgetting và xuất báo cáo
+- `frontend/src/pages/ComparePage.tsx` – Trang Đối chiếu hai run và xuất hình SVG (AC42)
+- `frontend/src/pages/PresentationPage.tsx` – Trang Trình chiếu hội đồng gắn nhãn Phát lại (AC43)
+- `frontend/src/pages/AuditPage.tsx` – Trang Nhật ký kiểm toán bất biến
+- `frontend/src/test/setup.ts` & `frontend/src/test/App.test.tsx` – Unit test Vitest cho component cốt lõi
+- `frontend/e2e/cyberimmune.spec.ts` – Kịch bản E2E Playwright bao phủ đăng nhập, đổi layer, chạy mô phỏng, duyệt/từ chối, phát lại, xuất báo cáo, rollback và RBAC
+
+## Scripts (PowerShell 5.1 UTF-8 with BOM)
+- `scripts/setup.ps1` – Cài đặt từ clone sạch (kiểm tra công cụ, dung lượng trống, sinh `.env`, cài Py 3.11, `uv sync`, migrate, seed, `npm ci`, `npm run build`)
+- `scripts/start.ps1` – Kiểm tra cổng bận, khởi chạy uvicorn nền, ghi `.run/pids.json`, chờ `/ready`
+- `scripts/stop.ps1` – Dừng an toàn chỉ tiến trình khớp PID, thời điểm khởi tạo và dòng lệnh của dự án
+- `scripts/test.ps1` – Chạy toàn bộ lint, typecheck, pytest, frontend build, smoke experiment và tùy chọn `-E2E`
+- `scripts/demo.ps1` – Tạo DB sạch cho demo, sinh tài khoản 1 lần, khởi chạy server và kiểm tra `/ready`
+- `scripts/benchmark.ps1` – Đo CPU, RAM, dung lượng đĩa, smoke train và benchmark 1.000 episode đánh giá độc lập
+- `scripts/create-user.ps1` – Tiện ích tạo tài khoản cục bộ cho 3 vai trò
+- `scripts/e2e-server.ps1` – Máy chủ chuyên biệt cho Playwright E2E với DB tạm sạch
+
+## Docs
+- `docs/STATUS.md` – Nhật ký tiến độ, lệnh chạy và kết quả thực tế
+- `docs/AC_MATRIX.md` – Bảng đối chiếu tiêu chí AC01–AC44
+- `docs/CHANGES.md` – Danh sách file thêm/sửa theo module
+- `docs/ARCHITECTURE.md` – Sơ đồ Mermaid kiến trúc, ERD và tuần tự phê duyệt
+- `docs/LAYERS.md` – Đặc tả 8 lớp, Model/Network Layers, từ điển 96 feature và công thức reward
+- `docs/API_AI.md` – Đặc tả AIProvider, bảo mật prompt, hạn mức và mở rộng native adapter
+- `docs/THREAT_MODEL.md` – Phân tích 9 mối đe dọa ứng dụng và biện pháp kiểm soát
+- `docs/EXPERIMENTS.md` – Thiết kế thực nghiệm luận án, câu hỏi nghiên cứu và số liệu thực đo
+- `docs/DEMO.md` – Kịch bản demo hội đồng trong 7 phút
+- `docs/LIMITATIONS.md` – Giới hạn mô phỏng và phân định phần nhóm tự phát triển

@@ -1,0 +1,66 @@
+name: CyberImmune CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    env:
+      AI_ENABLED: "false"
+      AI_PROVIDER: "mock"
+      AI_API_KEY: ""
+      JWT_SECRET: "ci-only-ephemeral-jwt-secret-32chars"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Python 3.11 and backend dependencies
+        shell: pwsh
+        working-directory: backend
+        run: |
+          uv python install 3.11
+          uv sync --python 3.11
+
+      - name: Backend lint, typecheck, and pytest
+        shell: pwsh
+        working-directory: backend
+        run: |
+          uv run ruff check .
+          uv run mypy app
+          uv run pytest -q -m "not slow"
+
+      - name: Frontend install, lint, typecheck, Vitest, and production build
+        shell: pwsh
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npx tsc --noEmit
+          npx vitest run
+          npm run build
+
+      - name: Offline smoke experiment
+        shell: pwsh
+        working-directory: backend
+        run: |
+          uv run python -m app.experiments.runner --profile smoke --suite abc --timesteps 512 --eval-episodes 3
+
+      - name: Playwright E2E
+        shell: pwsh
+        working-directory: frontend
+        run: |
+          npx playwright install chromium
+          npx playwright test

@@ -1,0 +1,12 @@
+scenario_name: mixed_soc_baseline
+description: Kịch bản hỗn hợp gồm hoạt động bình thường, tải tăng hợp lệ, sai lệch quyền, suy giảm dịch vụ, sự kiện lặp và biến thể mới.
+difficulty_ramp:
+  start_prob: 0.25
+  end_prob: 0.65
+families:
+  - normal_activity
+  - load_spike
+  - privilege_drift
+  - service_degradation
+  - repeated_anomaly
+  - novel_burst

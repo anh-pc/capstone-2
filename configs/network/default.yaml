@@ -1,0 +1,154 @@
+domain_name: cyberimmune-sim-v1
+zones:
+  - id: user
+    name: Vùng Người dùng
+    vlan_id: 10
+    cidr: 10.10.10.0/24
+    description: Trạm làm việc nội bộ mô phỏng
+  - id: app
+    name: Vùng Ứng dụng
+    vlan_id: 20
+    cidr: 10.10.20.0/24
+    description: Máy chủ web và API nghiệp vụ mô phỏng
+  - id: data
+    name: Vùng Dữ liệu
+    vlan_id: 30
+    cidr: 10.10.30.0/24
+    description: Cơ sở dữ liệu lõi và máy chủ tệp tin mô phỏng
+  - id: monitoring
+    name: Vùng Giám sát
+    vlan_id: 40
+    cidr: 10.10.40.0/24
+    description: Thu thập log và phân tích SOC mô phỏng
+assets:
+  - id: ws-01
+    name: Máy trạm WS-01
+    zone_id: user
+    ip: 10.10.10.11
+    asset_type: workstation
+    criticality: low
+    version: 1
+  - id: ws-02
+    name: Máy trạm WS-02
+    zone_id: user
+    ip: 10.10.10.12
+    asset_type: workstation
+    criticality: low
+    version: 1
+  - id: web-01
+    name: Máy chủ Web-01
+    zone_id: app
+    ip: 10.10.20.11
+    asset_type: web_server
+    criticality: high
+    version: 1
+  - id: api-01
+    name: Máy chủ API-01
+    zone_id: app
+    ip: 10.10.20.12
+    asset_type: api_server
+    criticality: high
+    version: 1
+  - id: db-01
+    name: Cơ sở dữ liệu DB-01
+    zone_id: data
+    ip: 10.10.30.11
+    asset_type: database
+    criticality: critical
+    version: 1
+  - id: file-01
+    name: Máy chủ Tệp File-01
+    zone_id: data
+    ip: 10.10.30.12
+    asset_type: file_server
+    criticality: medium
+    version: 1
+  - id: siem-01
+    name: Máy chủ Giám sát SIEM-01
+    zone_id: monitoring
+    ip: 10.10.40.11
+    asset_type: monitoring
+    criticality: high
+    version: 1
+l3_links:
+  - source: ws-01
+    target: web-01
+    protocol: https
+    allowed: true
+    direction: egress
+  - source: ws-02
+    target: web-01
+    protocol: https
+    allowed: true
+    direction: egress
+  - source: web-01
+    target: api-01
+    protocol: http-internal
+    allowed: true
+    direction: egress
+  - source: api-01
+    target: db-01
+    protocol: sql
+    allowed: true
+    direction: egress
+  - source: api-01
+    target: file-01
+    protocol: smb-sim
+    allowed: true
+    direction: egress
+  - source: siem-01
+    target: ws-01
+    protocol: telemetry-read
+    allowed: true
+    direction: read
+  - source: siem-01
+    target: ws-02
+    protocol: telemetry-read
+    allowed: true
+    direction: read
+  - source: siem-01
+    target: web-01
+    protocol: telemetry-read
+    allowed: true
+    direction: read
+  - source: siem-01
+    target: api-01
+    protocol: telemetry-read
+    allowed: true
+    direction: read
+  - source: siem-01
+    target: db-01
+    protocol: telemetry-read
+    allowed: true
+    direction: read
+  - source: siem-01
+    target: file-01
+    protocol: telemetry-read
+    allowed: true
+    direction: read
+l7_services:
+  - id: portal
+    name: Cổng dịch vụ Portal
+    entry_asset_id: web-01
+    weight: 0.5
+    dependencies:
+      - source: web-01
+        target: api-01
+      - source: api-01
+        target: db-01
+      - source: api-01
+        target: file-01
+  - id: core_api
+    name: Dịch vụ API Lõi
+    entry_asset_id: api-01
+    weight: 0.3
+    dependencies:
+      - source: api-01
+        target: db-01
+      - source: api-01
+        target: file-01
+  - id: soc_telemetry
+    name: Dịch vụ Giám sát SOC
+    entry_asset_id: siem-01
+    weight: 0.2
+    dependencies: []

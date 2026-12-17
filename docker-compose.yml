@@ -1,0 +1,25 @@
+# Optional Docker Compose profile for PostgreSQL + team-owned synthetic lab service (AC41)
+# NOT required for local Windows demo (which runs natively with SQLite + PowerShell).
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: cyberimmune
+      POSTGRES_USER: cyberimmune
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cyberimmune"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  lab-sim:
+    image: python:3.11-slim
+    working_dir: /app/backend
+    volumes:
+      - ./backend:/app/backend:ro
+    command: ["sh", "-c", "pip install --no-cache-dir fastapi uvicorn && uvicorn app.lab.sim_service:app --host 0.0.0.0 --port 8099"]
+    ports:
+      - "127.0.0.1:8099:8099"

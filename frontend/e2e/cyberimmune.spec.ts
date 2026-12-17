@@ -1,0 +1,158 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const PASSWORD = process.env.E2E_PASSWORD || 'E2eTestPass!2026';
+
+async function loginAs(page: Page, username: string) {
+  await page.goto('/login');
+  await page.getByLabel('Tên đăng nhập').fill(username);
+  await page.getByLabel('Mật khẩu').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Đăng nhập' }).click();
+  await expect(page.getByTestId('mode-label')).toContainText('Simulation');
+}
+
+async function logout(page: Page) {
+  await page.getByRole('button', { name: 'Đăng xuất' }).click();
+  await expect(page).toHaveURL(/\/login/);
+}
+
+test('CyberImmune E2E: login, layer workflow, simulation, approvals, replay, export, rollback, RBAC', async ({
+  page,
+  request,
+}) => {
+  // 1. Login as analyst & verify Vietnamese overview + Simulation badge
+  await loginAs(page, 'e2e_analyst');
+  await expect(page.getByText('Tổng quan vận hành SOC')).toBeVisible();
+
+  // 2. Edit System Layers (L3 threshold -> 0.55), save Draft -> Validate
+  await page.getByRole('link', { name: 'Cấu hình layer', exact: true }).click();
+  await expect(page.getByText('Sơ đồ luồng xử lý 8 lớp')).toBeVisible();
+
+  const l3Input = page.locator('label', { hasText: 'L3 Ngưỡng bất thường' }).locator('..').locator('input');
+  await l3Input.fill('0.55');
+  await page.getByLabel('Lý do thay đổi:').fill('E2E giảm ngưỡng L3 xuống 0.55');
+  await page.getByRole('button', { name: 'Lưu bản nháp (Draft)' }).click();
+  await expect(page.getByText(/Đã tạo bản nháp v2/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Validate' }).first().click();
+  await expect(page.getByText(/chuyển sang trạng thái 'validated'/)).toBeVisible();
+
+  // Also verify Model Layers Preview on real PyTorch model
+  await page.getByRole('tab', { name: /Model Layers/ }).click();
+  await page.getByRole('button', { name: 'Preview Model thật (PyTorch)' }).click();
+  await expect(page.getByTestId('model-preview-card')).toBeVisible();
+  await expect(page.getByTestId('total-params')).toContainText('khớp công thức: Đúng');
+
+  // 3. Switch to admin to Approve & Activate v2
+  await logout(page);
+  await loginAs(page, 'e2e_admin');
+  await page.getByRole('link', { name: 'Cấu hình layer', exact: true }).click();
+  await page.getByRole('button', { name: 'Approve' }).first().click();
+  await expect(page.getByText(/trạng thái 'approved'/)).toBeVisible();
+  await page.getByRole('button', { name: 'Activate' }).first().click();
+  await expect(page.getByText(/trạng thái 'active'/)).toBeVisible();
+
+  // 4. Switch to analyst, create a run in UI and step it, then ensure >= 2 pending approvals via API
+  await logout(page);
+  await loginAs(page, 'e2e_analyst');
+  await page.getByRole('link', { name: 'Mô phỏng', exact: true }).click();
+  await page.getByLabel('Tên phiên').fill('Phiên E2E Seed 42');
+  await page.getByLabel('Seed cố định').fill('42');
+  await page.getByLabel('Số tick').fill('35');
+  await page.getByRole('button', { name: 'Khởi tạo phiên mô phỏng' }).click();
+
+  // Click +1 Tick a few times in UI
+  const stepBtn = page.getByRole('button', { name: '+1 Tick' });
+  await expect(stepBtn).toBeVisible();
+  for (let i = 0; i < 4; i++) {
+    await stepBtn.click();
+    await page.waitForTimeout(150);
+  }
+
+  // Use API with analyst token to step across seeds 42, 7, 123 until >= 2 pending approvals exist
+  const loginRes = await request.post('/api/v1/auth/login', {
+    data: { username: 'e2e_analyst', password: PASSWORD },
+  });
+  const analystToken = (await loginRes.json()).access_token as string;
+  const authH = { Authorization: `Bearer ${analystToken}` };
+
+  let pendingCount = 0;
+  for (const seed of [42, 7, 123]) {
+    const appCheck = await request.get('/api/v1/approvals?status=pending', { headers: authH });
+    pendingCount = (await appCheck.json()).total;
+    if (pendingCount >= 2) break;
+
+    const rCreate = await request.post('/api/v1/runs', {
+      headers: authH,
+      data: { name: `Approval Seed ${seed}`, seed, max_ticks: 40, shared: true },
+    });
+    const runId = (await rCreate.json()).id as string;
+    for (let t = 0; t < 25; t++) {
+      await request.post(`/api/v1/runs/${runId}/step`, { headers: authH });
+      const check = await request.get('/api/v1/approvals?status=pending', { headers: authH });
+      pendingCount = (await check.json()).total;
+      if (pendingCount >= 2) break;
+    }
+  }
+  expect(pendingCount).toBeGreaterThanOrEqual(2);
+
+  // 5. Replay shows "Phát lại" badge
+  await page.getByRole('button', { name: 'Phát lại (Replay)' }).click();
+  await expect(page.getByTestId('replay-badge')).toContainText('Phát lại');
+
+  // 6. Switch to admin -> Approvals: reject first pending request (verify asset state unchanged) & approve second
+  await logout(page);
+  await loginAs(page, 'e2e_admin');
+
+  const adminLoginRes = await request.post('/api/v1/auth/login', {
+    data: { username: 'e2e_admin', password: PASSWORD },
+  });
+  const adminToken = (await adminLoginRes.json()).access_token as string;
+  const adminAuthH = { Authorization: `Bearer ${adminToken}` };
+
+  const pendingList = (
+    await (await request.get('/api/v1/approvals?status=pending', { headers: adminAuthH })).json()
+  ).items;
+  const firstReq = pendingList[0];
+  const assetsBefore = await (await request.get('/api/v1/assets', { headers: adminAuthH })).json();
+  const targetBefore = assetsBefore.find((a: any) => a.id === firstReq.asset_id);
+
+  await page.getByRole('link', { name: 'Phê duyệt', exact: true }).click();
+  await expect(page.getByText('Hàng đợi Phê duyệt Con người')).toBeVisible();
+
+  // Reject first
+  await page.getByRole('button', { name: 'Từ chối' }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Từ chối' }).click();
+  await expect(page.getByText(/trạng thái 'rejected'/)).toBeVisible();
+
+  // Verify rejected asset state did NOT mutate
+  const assetsAfterReject = await (await request.get('/api/v1/assets', { headers: adminAuthH })).json();
+  const targetAfterReject = assetsAfterReject.find((a: any) => a.id === firstReq.asset_id);
+  expect(targetAfterReject.version).toBe(targetBefore.version);
+  expect(targetAfterReject.status).toBe(targetBefore.status);
+
+  // Approve next pending
+  await page.getByRole('button', { name: 'Duyệt' }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Phê duyệt' }).click();
+  await expect(page.getByText(/trạng thái 'approved'/)).toBeVisible();
+
+  // 7. Export Markdown report from Overview (download event)
+  await page.getByRole('link', { name: 'Tổng quan', exact: true }).click();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Xuất báo cáo Markdown' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('cyberimmune_report.md');
+
+  // 8. Rollback system_layers config to v1 -> creates v3
+  await page.getByRole('link', { name: 'Cấu hình layer', exact: true }).click();
+  await page.getByRole('button', { name: 'Rollback về v1' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Khôi phục ngay' }).click();
+  await expect(page.getByText(/Đã khôi phục về v1 bằng phiên bản mới v3/)).toBeVisible();
+
+  // 9. Viewer RBAC check: cannot see simulation create/control buttons
+  await logout(page);
+  await loginAs(page, 'e2e_viewer');
+  await page.getByRole('link', { name: 'Mô phỏng', exact: true }).click();
+  await expect(page.getByText(/Vai trò Viewer chỉ có quyền quan sát/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start' })).toHaveCount(0);
+});

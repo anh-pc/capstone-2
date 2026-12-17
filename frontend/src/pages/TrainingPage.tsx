@@ -1,0 +1,221 @@
+import React, { useEffect, useState } from 'react';
+import { apiRequest } from '../api/client';
+import { useAuth } from '../hooks/useAuth';
+
+export const TrainingPage: React.FC = () => {
+  const { user } = useAuth();
+  const canTrain = user?.role === 'analyst' || user?.role === 'admin';
+  const isAdmin = user?.role === 'admin';
+
+  const [jobs, setJobs] = useState<any[]>([]);
+  const [modelsData, setModelsData] = useState<any>(null);
+  const [profile, setProfile] = useState<'smoke' | 'custom'>('smoke');
+  const [seed, setSeed] = useState(42);
+  const [timesteps, setTimesteps] = useState(512);
+  const [useMemory, setUseMemory] = useState(true);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const load = async () => {
+    try {
+      const [j, m] = await Promise.all([
+        apiRequest<any[]>('/api/v1/training-jobs'),
+        apiRequest<any>('/api/v1/models'),
+      ]);
+      setJobs(j);
+      setModelsData(m);
+    } catch (err: any) {
+      setError(err?.message || 'Không tải được dữ liệu huấn luyện');
+    }
+  };
+
+  useEffect(() => {
+    void load();
+    const t = window.setInterval(() => {
+      void load();
+    }, 3000);
+    return () => window.clearInterval(t);
+  }, []);
+
+  const startJob = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+    try {
+      const created = await apiRequest<any>('/api/v1/training-jobs', {
+        method: 'POST',
+        body: JSON.stringify({
+          profile,
+          seed: Number(seed),
+          total_timesteps: Number(timesteps),
+          use_memory: useMemory,
+        }),
+      });
+      setNotice(`Đã khởi chạy tiến trình huấn luyện ${created.id.slice(0, 8)} ngoài luồng HTTP.`);
+      await load();
+    } catch (err: any) {
+      setError(err?.message || 'Không thể khởi chạy job huấn luyện');
+    }
+  };
+
+  const cancelJob = async (jobId: string) => {
+    try {
+      await apiRequest(`/api/v1/training-jobs/${jobId}/cancel`, { method: 'POST' });
+      await load();
+    } catch (err: any) {
+      setError(err?.message || 'Không thể hủy job');
+    }
+  };
+
+  const promoteOrRollback = async (modelId: string, action: 'promote' | 'rollback') => {
+    setError('');
+    setNotice('');
+    try {
+      await apiRequest(`/api/v1/models/${modelId}/${action}`, {
+        method: 'POST',
+        body: JSON.stringify({ reason: `${action} checkpoint từ giao diện quản trị` }),
+      });
+      setNotice(`Đã ${action} checkpoint ${modelId}.`);
+      await load();
+    } catch (err: any) {
+      setError(err?.message || `Thao tác ${action} bị từ chối`);
+    }
+  };
+
+  return (
+    <div>
+      <h2 style={{ marginTop: 0 }}>Huấn luyện Chính sách Blue (PPO trên CPU)</h2>
+      {error && <div className="alert-error">{error}</div>}
+      {notice && <div className="alert-info">{notice}</div>}
+
+      <div className="grid-2" style={{ gridTemplateColumns: '1fr 2fr' }}>
+        <div className="card">
+          <h3>Khởi chạy Training Job (1 job/lần)</h3>
+          <div style={{ marginBottom: 10 }}>
+            Trạng thái chính sách hiện tại:{' '}
+            <span className="badge badge-sim">{modelsData?.status_label || 'Chưa huấn luyện'}</span>
+          </div>
+          {canTrain ? (
+            <form onSubmit={startJob}>
+              <div className="field">
+                <label>Hồ sơ</label>
+                <select className="input" value={profile} onChange={(e) => setProfile(e.target.value as 'smoke' | 'custom')}>
+                  <option value="smoke">smoke (nhanh)</option>
+                  <option value="custom">custom</option>
+                </select>
+              </div>
+              <div className="grid-2">
+                <div className="field">
+                  <label>Seed</label>
+                  <input type="number" className="input" value={seed} onChange={(e) => setSeed(Number(e.target.value))} />
+                </div>
+                <div className="field">
+                  <label>Timesteps</label>
+                  <input type="number" min={256} max={50000} className="input" value={timesteps} onChange={(e) => setTimesteps(Number(e.target.value))} />
+                </div>
+              </div>
+              <label className="row" style={{ marginBottom: 10, fontSize: 13 }}>
+                <input type="checkbox" checked={useMemory} onChange={(e) => setUseMemory(e.target.checked)} />
+                Bật bộ nhớ miễn dịch khi huấn luyện (Condition C)
+              </label>
+              <button type="submit" className="btn btn-primary">Bắt đầu huấn luyện PPO</button>
+            </form>
+          ) : (
+            <div style={{ color: '#94a3b8', fontSize: 12 }}>Vai trò Viewer chỉ xem tiến độ và checkpoint.</div>
+          )}
+        </div>
+
+        <div className="card">
+          <h3>Tiến trình huấn luyện gần đây</h3>
+          {!jobs.length ? (
+            <div style={{ color: '#94a3b8' }}>Chưa có job huấn luyện nào.</div>
+          ) : (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Job</th>
+                    <th>Trạng thái</th>
+                    <th>Timesteps</th>
+                    <th>Episodes</th>
+                    <th>Updates</th>
+                    <th>Model ID</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {jobs.map((j) => (
+                    <tr key={j.id}>
+                      <td><code>{j.id.slice(0, 8)}</code></td>
+                      <td><span className="badge badge-sim">{j.status}</span></td>
+                      <td>{j.current_timesteps}/{j.total_timesteps}</td>
+                      <td>{j.episodes_completed}</td>
+                      <td>{j.model_updates}</td>
+                      <td><code>{j.model_id || '-'}</code></td>
+                      <td>
+                        {(j.status === 'running' || j.status === 'queued') && canTrain && (
+                          <button type="button" className="btn btn-sm btn-danger" onClick={() => void cancelJob(j.id)}>Hủy</button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="card">
+        <h3>Kho Checkpoint & Phê duyệt đưa vào sử dụng (AC20)</h3>
+        {!modelsData?.items?.length ? (
+          <div style={{ color: '#94a3b8' }}>Chưa huấn luyện. Hãy chạy một smoke training job hoặc lệnh CLI <code>python -m app.cli train --profile smoke</code>.</div>
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Model ID</th>
+                  <th>Trạng thái</th>
+                  <th>Seed / Bộ nhớ</th>
+                  <th>F1 (Val)</th>
+                  <th>Availability (Val)</th>
+                  <th>Checksum</th>
+                  <th>Thao tác (Admin)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {modelsData.items.map((m: any) => (
+                  <tr key={m.id}>
+                    <td><code>{m.id}</code></td>
+                    <td>
+                      <span className={`badge ${m.status === 'active' ? 'badge-ok' : m.status === 'rejected_validation' ? 'badge-danger' : 'badge-sim'}`}>
+                        {m.status}
+                      </span>
+                    </td>
+                    <td>s={m.seed} • {m.use_memory ? 'Memory ON' : 'Memory OFF'}</td>
+                    <td>{m.validation_metrics?.ppo?.f1 ?? 'N/A'}</td>
+                    <td>{m.validation_metrics?.ppo?.mean_availability ?? 'N/A'}</td>
+                    <td><code>{m.checksum.slice(0, 12)}</code></td>
+                    <td>
+                      {isAdmin && m.status === 'validated' && (
+                        <button type="button" className="btn btn-sm btn-success" onClick={() => void promoteOrRollback(m.id, 'promote')}>
+                          Duyệt kích hoạt
+                        </button>
+                      )}
+                      {isAdmin && m.status === 'archived' && (
+                        <button type="button" className="btn btn-sm" onClick={() => void promoteOrRollback(m.id, 'rollback')}>
+                          Rollback
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,13 @@
+profile: demo
+tick_interval_ms: 400
+max_ticks: 60
+reward_weights:
+  w_protect: 2.5
+  w_miss: 2.0
+  w_fp: 0.9
+  w_disrupt: 1.8
+  w_cost: 0.2
+promotion_criteria:
+  min_f1: 0.40
+  min_availability: 0.70
+  max_f1_drop_vs_baseline: 0.15
