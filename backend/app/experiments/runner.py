@@ -95,6 +95,7 @@ def _train_ppo(
     split: str = "train",
     manifest: EpisodeManifest | None = None,
     adaptation_round: int = 0,
+    condition: str | None = None,
     reward_weights: RewardWeights | None = None,
     cooldown_penalty: float | None = None,
     existing_model: Any | None = None,
@@ -126,7 +127,7 @@ def _train_ppo(
         record_verified_memory=use_memory,
         default_seed=seed,
         manifest=manifest,
-        condition=f"adapt-{adaptation_round}" if adaptation_round else ("C" if use_memory else "B"),
+        condition=condition or (f"adapt-{adaptation_round}" if adaptation_round else ("C" if use_memory else "B")),
         scenario_block=adaptation_round or None,
     )
     t0 = time.perf_counter()
