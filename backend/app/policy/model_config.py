@@ -74,6 +74,24 @@ class ModelInnerConfig(BaseModel):
         description="Số luồng CPU cho PyTorch (1–8)",
     )
 
+    def for_job(self, *, seed: int, total_timesteps: int) -> ModelInnerConfig:
+        """Apply the requested seed and fit a single-env rollout to a short job."""
+        steps, batch = self.n_steps, self.batch_size
+        if steps > total_timesteps:
+            steps = max(64, total_timesteps)
+            while steps % batch:
+                if batch <= 16:
+                    # SB3 finishes full rollouts. Round up by at most 15 steps
+                    # when the old halving rule can no longer find a divisor.
+                    batch = 16
+                    steps = ((steps + 15) // 16) * 16
+                    break
+                batch = max(16, batch // 2)
+        return ModelInnerConfig.model_validate({
+            **self.model_dump(), "seed": seed, "total_timesteps": total_timesteps,
+            "n_steps": steps, "batch_size": batch,
+        })
+
     @model_validator(mode="after")
     def validate_model_constraints(self) -> ModelInnerConfig:
         for branch_name, layers in (("actor_hidden", self.actor_hidden), ("critic_hidden", self.critic_hidden)):

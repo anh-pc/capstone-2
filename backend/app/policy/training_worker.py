@@ -109,13 +109,7 @@ def run_training_job_sync(
             use_memory = bool(job.use_memory)
             profile = str(job.profile)
 
-        # Ensure n_steps <= total_timesteps and divisible by batch_size for short smoke runs
-        effective_cfg_dict = model_cfg.model_dump()
-        if effective_cfg_dict["n_steps"] > total_timesteps:
-            effective_cfg_dict["n_steps"] = max(64, total_timesteps)
-            while effective_cfg_dict["n_steps"] % effective_cfg_dict["batch_size"] != 0:
-                effective_cfg_dict["batch_size"] = max(16, effective_cfg_dict["batch_size"] // 2)
-        effective_cfg = ModelInnerConfig.model_validate(effective_cfg_dict)
+        effective_cfg = model_cfg.for_job(seed=seed, total_timesteps=total_timesteps)
 
         mem_bank = MemoryBank(frozen=False)
         env = CyberImmuneEnv(
