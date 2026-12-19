@@ -24,6 +24,7 @@ from app.experiments.report import get_git_commit
 from app.experiments.svg import render_comparison_bar_svg
 from app.layers.schemas import SystemLayersConfig
 from app.memory.bank import MemoryBank
+from app.memory.snapshot import encode_bank
 from app.policy.builder import build_ppo_model
 from app.policy.checkpoint import load_verified_checkpoint, save_checkpoint
 from app.policy.inspector import inspect_ppo_model
@@ -548,8 +549,7 @@ def run_arch_suite(
 
 
 def _memory_snapshot(bank: MemoryBank) -> bytes:
-    records = [{**asdict(it), "vector": it.vector.tolist()} for it in bank.items]
-    return json.dumps({"elapsed_ticks": bank.elapsed_ticks, "items": records}, sort_keys=True).encode()
+    return encode_bank(bank)
 
 
 def _policy_digest(model: Any) -> str:
@@ -621,9 +621,8 @@ def run_forgetting_suite(
         })
         metadata = save_checkpoint(
             model_id=name, model=model, model_cfg=cfg, seed=seed, use_memory=True,
-            validation_metrics=metrics, checkpoints_root=root,
+            memory_bank=bank, validation_metrics=metrics, checkpoints_root=root,
         )
-        (root / name / "memory.json").write_bytes(memory)
         rounds.append({
             "round": index, "parent": parent, "checkpoint": name, "checksum": metadata["checksum"],
             "policy_sha256": policy_hash, "memory_sha256": hashlib.sha256(memory).hexdigest(),
@@ -652,16 +651,20 @@ def run_forgetting_suite(
     for index in (1, 2):
         parent = rounds[retained]
         # Reload only a local checkpoint written and checksummed by this experiment.
+        restored = MemoryBank()
         candidate, _ = load_verified_checkpoint(
             parent["checkpoint"], expected_checksum=parent["checksum"], checkpoints_root=root,
+            restore_memory=restored,
         )
+        if hashlib.sha256(encode_bank(restored)).hexdigest() != parent["memory_sha256"]:
+            raise RuntimeError("Memory did not survive checkpoint reload")
         if _policy_digest(candidate) != parent["policy_sha256"]:
             raise RuntimeError("Policy did not survive checkpoint reload")
         candidate, candidate_bank, elapsed, _ = _train_ppo(
             reward_weights=weights,
             topo=topo, layers=layers, model_cfg=base_model_cfg,
             seed=seed, timesteps=max(256, steps // 2), use_memory=True, manifest=audit,
-            split="adaptation", existing_model=candidate, memory_bank=deepcopy(bank),
+            split="adaptation", existing_model=candidate, memory_bank=restored,
             adaptation_round=index, cooldown_penalty=cooldown_penalty,
         )
         t2 += elapsed
@@ -680,13 +683,14 @@ def run_forgetting_suite(
     for limit in (1, 4, 16):
         view = deepcopy(bank)
         view.retrieval_limit = limit
+        before_view = _memory_snapshot(view)
         metrics = evaluate_policy_on_episodes(
             topology_config=topo, layers_config=layers, split="validation",
             episode_seeds=val_seeds, mode="ppo", ppo_model=model, memory_bank=view,
             reward_weights=weights,
             max_ticks_override=max_ticks, manifest=audit, training_seed=seed, condition=f"budget-{limit}",
         )
-        if _memory_snapshot(view) != _memory_snapshot(bank) or _policy_digest(model) != chosen["policy_sha256"]:
+        if _memory_snapshot(view) != before_view or _policy_digest(model) != chosen["policy_sha256"]:
             raise RuntimeError("Budget evaluation mutated the checkpoint")
         budgets.append({
             "limited_ticks": metrics["limited_ticks"], "peak_eligible": metrics["peak_eligible"],

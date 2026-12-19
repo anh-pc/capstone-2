@@ -189,6 +189,7 @@ def run_training_job_sync(
 
         model_id = f"ppo-{profile}-s{seed}-{uuid.uuid4().hex[:8]}"
         meta = save_checkpoint(
+            memory_bank=mem_bank if use_memory else None,
             model_id=model_id,
             model=model,
             model_cfg=effective_cfg,

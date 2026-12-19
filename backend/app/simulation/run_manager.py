@@ -105,6 +105,23 @@ class RunManager:
         topo_cfg = NetworkTopologyConfig.model_validate(net_payload)
 
         mem_bank = load_memory_bank_from_db(db, frozen=False)
+        # Load verified PPO model if L5 mode == ppo and model_id is set
+        ppo_model = None
+        if layers_cfg.l5_decision.mode == "ppo" and layers_cfg.l5_decision.model_id:
+            ckpt = db.get(ModelCheckpoint, layers_cfg.l5_decision.model_id)
+            if ckpt is not None:
+                try:
+                    ppo_model, checkpoint_info = load_verified_checkpoint(
+                        ckpt.id, expected_checksum=ckpt.checksum, restore_memory=mem_bank,
+                    )
+                    if not checkpoint_info["use_memory"]:
+                        layers_cfg.l4_memory.enabled = False
+                    elif checkpoint_info.get("memory_sha256"):
+                        mem_bank.frozen = True
+                except Exception as exc:
+                    logger.warning("Không nạp được PPO checkpoint %s, dùng baseline rules: %s", ckpt.id, exc)
+                    ppo_model = None
+
         engine = SimulationEngine(
             topology_config=topo_cfg,
             layers_config=layers_cfg,
@@ -114,19 +131,6 @@ class RunManager:
             use_simulated_approver=False,
             episode=run.episode,
         )
-
-        # Load verified PPO model if L5 mode == ppo and model_id is set
-        ppo_model = None
-        if layers_cfg.l5_decision.mode == "ppo" and layers_cfg.l5_decision.model_id:
-            ckpt = db.get(ModelCheckpoint, layers_cfg.l5_decision.model_id)
-            if ckpt is not None:
-                try:
-                    ppo_model, _ = load_verified_checkpoint(
-                        ckpt.id, expected_checksum=ckpt.checksum
-                    )
-                except Exception as exc:
-                    logger.warning("Không nạp được PPO checkpoint %s, dùng baseline rules: %s", ckpt.id, exc)
-                    ppo_model = None
 
         # Sync existing sequence number if resuming
         existing_max_seq = (
