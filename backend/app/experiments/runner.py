@@ -9,7 +9,7 @@ import time
 import uuid
 from collections.abc import Sequence
 from copy import deepcopy
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -95,7 +95,8 @@ def _train_ppo(
     split: str = "train",
     manifest: EpisodeManifest | None = None,
     adaptation_round: int = 0,
-    cooldown_penalty: float = 0.0,
+    reward_weights: RewardWeights | None = None,
+    cooldown_penalty: float | None = None,
     existing_model: Any | None = None,
     memory_bank: MemoryBank | None = None,
 ) -> tuple[Any, MemoryBank, float, float]:
@@ -112,13 +113,16 @@ def _train_ppo(
     eff_cfg = ModelInnerConfig.model_validate(eff_dict)
 
     bank = memory_bank if memory_bank is not None else MemoryBank(frozen=False)
+    weights = reward_weights or RewardWeights()
+    if cooldown_penalty is not None:
+        weights = replace(weights, cooldown_penalty=cooldown_penalty)
     env = CyberImmuneEnv(
         topology_config=topo,
         layers_config=layers,
         split=split,
         memory_bank=bank,
         mask_memory=(not use_memory),
-        reward_weights=RewardWeights(cooldown_penalty=cooldown_penalty),
+        reward_weights=weights,
         record_verified_memory=use_memory,
         default_seed=seed,
         manifest=manifest,
@@ -168,6 +172,7 @@ def run_abc_suite(
     """
     topo, layers, base_model_cfg = _load_default_configs()
     prof = _load_profile(profile_name)
+    weights = RewardWeights(**prof.get("reward_weights", {}))
     seeds: list[int] = seeds_override if seeds_override is not None else list(prof["seeds"])
     eval_episodes: int = eval_episodes_override if eval_episodes_override is not None else int(prof["eval_episodes"])
     train_timesteps: int = train_timesteps_override if train_timesteps_override is not None else int(prof["train_timesteps"])
@@ -201,10 +206,12 @@ def run_abc_suite(
 
         # Train B (memory masked) and C (memory enabled) with identical architecture, budget, reward, seed
         model_b, _bank_b, time_b, ram_b = _train_ppo(
+            reward_weights=weights,
             topo=topo, layers=layers, model_cfg=base_model_cfg,
             seed=seed, timesteps=train_timesteps, use_memory=False, manifest=audit,
         )
         model_c, bank_c, time_c, ram_c = _train_ppo(
+            reward_weights=weights,
             topo=topo, layers=layers, model_cfg=base_model_cfg,
             seed=seed, timesteps=train_timesteps, use_memory=True, manifest=audit,
         )
@@ -229,6 +236,7 @@ def run_abc_suite(
                 mask_memory=mask_mem,
                 compare_memory=cond_name == "C_ppo_with_memory",
                 manifest=audit, training_seed=seed, condition=cond_name,
+                reward_weights=weights,
                 max_ticks_override=max_ticks,
             )
             m_novel = evaluate_policy_on_episodes(
@@ -242,6 +250,7 @@ def run_abc_suite(
                 mask_memory=mask_mem,
                 compare_memory=cond_name == "C_ppo_with_memory",
                 manifest=audit, training_seed=seed, condition=cond_name,
+                reward_weights=weights,
                 max_ticks_override=max_ticks,
             )
             if cond_name == "C_ppo_with_memory":
@@ -351,6 +360,7 @@ def run_abc_suite(
         "exp_id": exp_id,
         "suite": "abc",
         "profile": profile_name,
+        "reward_weights": asdict(weights),
         "mode_label": "Simulation",
         "git_commit": get_git_commit(),
         "timestamp_utc": datetime.now(UTC).isoformat(),
@@ -445,6 +455,7 @@ def run_arch_suite(
     """
     topo, layers, base_model_cfg = _load_default_configs()
     prof = _load_profile(profile_name)
+    weights = RewardWeights(**prof.get("reward_weights", {}))
     seed = int(prof["seeds"][0])
     train_timesteps = train_timesteps_override if train_timesteps_override is not None else int(prof["train_timesteps"])
     eval_episodes = eval_episodes_override if eval_episodes_override is not None else min(20, int(prof["eval_episodes"]))
@@ -468,6 +479,7 @@ def run_arch_suite(
         m_cfg = ModelInnerConfig.model_validate(cfg_dict)
 
         model, bank, train_sec, peak_ram = _train_ppo(
+            reward_weights=weights,
             topo=topo, layers=layers, model_cfg=m_cfg,
             seed=seed, timesteps=train_timesteps, use_memory=True,
         )
@@ -482,6 +494,7 @@ def run_arch_suite(
             ppo_model=model,
             memory_bank=bank,
             mask_memory=False,
+            reward_weights=weights,
             max_ticks_override=max_ticks,
         )
         rows.append(
@@ -519,6 +532,7 @@ def run_arch_suite(
         "exp_id": exp_id,
         "suite": "arch",
         "profile": profile_name,
+        "reward_weights": asdict(weights),
         "seed": seed,
         "train_timesteps": train_timesteps,
         "eval_episodes": eval_episodes,
@@ -572,6 +586,7 @@ def run_forgetting_suite(
         raise ValueError("cooldown_penalty must be in [0, 1]")
     topo, layers, base_model_cfg = _load_default_configs()
     prof = _load_profile(profile_name)
+    weights = RewardWeights(**prof.get("reward_weights", {}))
     seed = int(prof["seeds"][0])
     steps = train_timesteps_override if train_timesteps_override is not None else int(prof["train_timesteps"])
     eval_eps = min(15, int(prof["eval_episodes"]))
@@ -594,7 +609,7 @@ def run_forgetting_suite(
         metrics = evaluate_policy_on_episodes(
             topology_config=topo, layers_config=layers, split="validation",
             episode_seeds=val_seeds, mode="ppo", ppo_model=model,
-            memory_bank=bank, mask_memory=False, max_ticks_override=max_ticks,
+            memory_bank=bank, mask_memory=False, reward_weights=weights, max_ticks_override=max_ticks,
             manifest=audit, training_seed=seed, condition=name,
         )
         if _memory_snapshot(bank) != memory or _policy_digest(model) != policy_hash:
@@ -624,6 +639,7 @@ def run_forgetting_suite(
         return metrics
 
     model, bank, t1, _ = _train_ppo(
+        reward_weights=weights,
         topo=topo, layers=layers, model_cfg=base_model_cfg,
         seed=seed, timesteps=steps, use_memory=True, split="train", manifest=audit,
         cooldown_penalty=cooldown_penalty,
@@ -641,6 +657,7 @@ def run_forgetting_suite(
         if _policy_digest(candidate) != parent["policy_sha256"]:
             raise RuntimeError("Policy did not survive checkpoint reload")
         candidate, candidate_bank, elapsed, _ = _train_ppo(
+            reward_weights=weights,
             topo=topo, layers=layers, model_cfg=base_model_cfg,
             seed=seed, timesteps=max(256, steps // 2), use_memory=True, manifest=audit,
             split="adaptation", existing_model=candidate, memory_bank=deepcopy(bank),
@@ -665,6 +682,7 @@ def run_forgetting_suite(
         metrics = evaluate_policy_on_episodes(
             topology_config=topo, layers_config=layers, split="validation",
             episode_seeds=val_seeds, mode="ppo", ppo_model=model, memory_bank=view,
+            reward_weights=weights,
             max_ticks_override=max_ticks, manifest=audit, training_seed=seed, condition=f"budget-{limit}",
         )
         if _memory_snapshot(view) != _memory_snapshot(bank) or _policy_digest(model) != chosen["policy_sha256"]:
@@ -689,6 +707,7 @@ def run_forgetting_suite(
         "exp_id": exp_id,
         "suite": "forgetting",
         "profile": profile_name,
+        "reward_weights": asdict(weights),
         "seed": seed,
         "eval_episodes": eval_eps,
         "phase1_train_seconds": t1,
