@@ -8,15 +8,19 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.domain.enums import ActionType, MemoryStatus
-from app.memory.bank import MemoryBank, MemoryItem, validate_and_normalize_vector
+from app.memory.bank import DEFAULT_CAPACITY, MemoryBank, MemoryItem, validate_and_normalize_vector
 from app.memory.encoder import ENCODER_VERSION
 from app.persistence.models import MemoryRecord
 
 
-def load_memory_bank_from_db(db: Session, frozen: bool = False) -> MemoryBank:
-    bank = MemoryBank(frozen=frozen)
+def load_memory_bank_from_db(
+    db: Session, frozen: bool = False, *, capacity: int | None = DEFAULT_CAPACITY,
+) -> MemoryBank:
+    bank = MemoryBank(capacity=capacity)
     now = datetime.now(UTC)
-    rows = db.execute(select(MemoryRecord)).scalars().all()
+    rows = db.execute(
+        select(MemoryRecord).order_by(MemoryRecord.created_at, MemoryRecord.id)
+    ).scalars()
     items: list[MemoryItem] = []
     for r in rows:
         status = MemoryStatus(r.status)
@@ -43,6 +47,7 @@ def load_memory_bank_from_db(db: Session, frozen: bool = False) -> MemoryBank:
             )
         )
     bank.load_items(items)
+    bank.frozen = frozen
     return bank
 
 
@@ -59,7 +64,8 @@ def persist_verified_memory(
     encoder_version: str = ENCODER_VERSION,
 ) -> tuple[MemoryRecord, str]:
     """Persist a verified experience into DB with dedup & conflict detection."""
-    bank = load_memory_bank_from_db(db, frozen=False)
+    # Deduplication and quarantine must see the entire persistent archive.
+    bank = load_memory_bank_from_db(db, frozen=False, capacity=None)
     item, resolution = bank.add_verified_experience(
         vector=vector,
         approved_action=approved_action,

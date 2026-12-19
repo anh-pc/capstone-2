@@ -9,6 +9,7 @@ import numpy as np
 from app.domain.enums import ACTION_ORDER, ActionType, MemoryStatus
 from app.memory.encoder import ENCODER_VERSION, MEMORY_FEATURE_NAMES
 
+DEFAULT_CAPACITY = 256
 TOP_K_MAX = 3
 MEMORY_BLOCK_DIM = TOP_K_MAX * (1 + len(ACTION_ORDER)) + TOP_K_MAX + 1  # 22
 DEDUP_COSINE_THRESHOLD = 0.999
@@ -96,7 +97,11 @@ class MemoryBank:
     TTL expiration, revocation, encoder_version isolation, and freezing during test splits.
     """
 
-    def __init__(self, frozen: bool = False) -> None:
+    def __init__(self, frozen: bool = False, *, capacity: int | None = DEFAULT_CAPACITY) -> None:
+        if capacity is not None and (type(capacity) is not int or capacity < 1):
+            raise ValueError("Memory capacity must be positive")
+        self.capacity = capacity
+        self.evictions = 0
         self.frozen = frozen
         self.elapsed_ticks = 0
         self.retrieval_limit: int | None = None
@@ -107,7 +112,25 @@ class MemoryBank:
         return list(self._items.values())
 
     def load_items(self, items: list[MemoryItem]) -> None:
+        if self.frozen:
+            raise RuntimeError("Frozen memory")
+        if len({it.id for it in items}) != len(items):
+            raise ValueError("Duplicate memory ID")
         self._items = {it.id: it for it in items}
+        self._trim()
+
+    def _trim(self) -> None:
+        if self.capacity is None or len(self._items) <= self.capacity:
+            return
+        # Stable order breaks ties by oldest insertion. No DB row is deleted.
+        def priority(it: MemoryItem) -> tuple[bool, int]:
+            live = it.status in (MemoryStatus.VERIFIED, MemoryStatus.CONFLICTED)
+            return live, it.support_count if live else 0
+
+        excess = len(self._items) - self.capacity
+        for it in sorted(self._items.values(), key=priority)[:excess]:
+            del self._items[it.id]
+        self.evictions += excess
 
     def revoke(self, memory_id: str) -> bool:
         if self.frozen:
@@ -147,7 +170,7 @@ class MemoryBank:
     ) -> tuple[MemoryItem, str]:
         """
         Store a verified experience. Rejects empty/zero/NaN vectors or unverified outcomes.
-        Returns (item, resolution) where resolution in {'added', 'deduplicated', 'conflicted', 'frozen'}.
+        Returns (item, resolution) where resolution in {'added', 'deduplicated', 'conflicted', 'not_retained'}.
         """
         if self.frozen:
             raise RuntimeError("Bộ nhớ đang bị đóng băng (frozen) trong giai đoạn test, không cho phép ghi")
@@ -159,8 +182,10 @@ class MemoryBank:
 
         if memory_id is not None and memory_id in self._items:
             raise ValueError("Duplicate memory ID")
-        if current_tick is not None and expires_at_tick is not None and current_tick > expires_at_tick:
+        now = max(self.elapsed_ticks, current_tick if current_tick is not None else 0)
+        if expires_at_tick is not None and now > expires_at_tick:
             raise ValueError("Expired evidence")
+        self.expire_at(now)
         duplicate = None
         conflicts = []
         # Scan all candidates before accepting a duplicate. Quarantine opposing evidence.
@@ -170,9 +195,6 @@ class MemoryBank:
             if existing.encoder_version != encoder_version:
                 continue
             if existing.vector.shape != norm_vec.shape:
-                continue
-            if current_tick is not None and existing.expires_at_tick is not None and current_tick > existing.expires_at_tick:
-                existing.status = MemoryStatus.EXPIRED
                 continue
             sim = float(np.dot(existing.vector, norm_vec))
             if existing.status == MemoryStatus.CONFLICTED:
@@ -208,6 +230,9 @@ class MemoryBank:
             expires_at_tick=expires_at_tick,
         )
         self._items[new_item.id] = new_item
+        self._trim()
+        if new_item.id not in self._items:
+            return new_item, "not_retained"
         return new_item, "conflicted" if conflicts else "added"
 
     def query(
@@ -247,13 +272,14 @@ class MemoryBank:
                 feature_block=block,
             )
 
+        now = max(self.elapsed_ticks, current_tick if current_tick is not None else 0)
         eligible: list[MemoryItem] = []
         for it in self._items.values():
             if it.status != MemoryStatus.VERIFIED or it.outcome.get("verified_success") is not True or not it.evidence_ids:
                 continue
             if it.encoder_version != encoder_version:
                 continue
-            if current_tick is not None and it.expires_at_tick is not None and current_tick > it.expires_at_tick:
+            if it.expires_at_tick is not None and now > it.expires_at_tick:
                 continue
             if it.vector.shape != q_vec.shape:
                 continue

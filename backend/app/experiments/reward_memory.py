@@ -34,6 +34,7 @@ def run_experiment(
     topo, layers, cfg = _load_default_configs()
     reference = RewardWeights()
     candidates = {
+        "capacity": reference,
         "entropy": reference,
         "cooldown": replace(reference, cooldown_penalty=penalty),
         "terminal": replace(reference, w_unresolved=0.5, w_early_loss=3.0),
@@ -67,6 +68,7 @@ def run_experiment(
             "seed": seed, "actual_steps": model.num_timesteps if model is not None else 0,
             "policy_sha256": _policy_digest(model) if model is not None else None,
             "by_end": stats["by_end"],
+            "capacity": bank.capacity, "evictions": bank.evictions,
             "stored_items": len(bank.items), "same_state": stats.get("same_state_memory"),
             **{k: stats[k] for k in (*METRICS, "memory_hit_rate", "reward_per_tick",
                                    "total_ticks", "diagnostics", "confusion_matrix")},
@@ -78,7 +80,9 @@ def run_experiment(
         for arm, weights in variants.items():
             for enabled in (False, True):
                 name = arm + ("_C" if enabled else "_B")
+                bank = MemoryBank(capacity=16) if variant == "capacity" and arm == "new" else MemoryBank()
                 model, bank, _, _ = _train_ppo(
+                    memory_bank=bank,
                     topo=topo, layers=layers, model_cfg=configs[arm], seed=seed, timesteps=steps,
                     use_memory=enabled, reward_weights=weights, manifest=audit, condition=name,
                 )
@@ -121,7 +125,7 @@ def main() -> None:
     parser.add_argument("--steps", type=int, default=1024)
     parser.add_argument("--episodes", type=int, default=15)
     parser.add_argument("--penalty", type=float, default=0.15)
-    parser.add_argument("--variant", choices=["cooldown", "terminal", "entropy"], default="cooldown")
+    parser.add_argument("--variant", choices=["cooldown", "terminal", "entropy", "capacity"], default="cooldown")
     parser.add_argument("--entropy", type=float, default=0.01)
     args = parser.parse_args()
     run_experiment(
