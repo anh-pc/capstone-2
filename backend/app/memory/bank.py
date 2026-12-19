@@ -78,7 +78,12 @@ def validate_and_normalize_vector(vec: np.ndarray | list[float]) -> np.ndarray:
         raise ValueError("Vector đặc trưng bộ nhớ không được rỗng")
     if not np.all(np.isfinite(arr)):
         raise ValueError("Vector đặc trưng bộ nhớ chứa NaN hoặc Inf")
-    norm = float(np.linalg.norm(arr))
+    with np.errstate(over="ignore"):
+        norm = float(np.linalg.norm(arr))
+    if not np.isfinite(norm):
+        # A finite float32 vector can overflow during the sum of squares.
+        wide = arr.astype(np.float64)
+        return (wide / np.linalg.norm(wide)).astype(np.float32)
     if norm <= 1e-8:
         raise ValueError("Vector đặc trưng bộ nhớ không được bằng 0")
     return (arr / norm).astype(np.float32)
@@ -114,10 +119,12 @@ class MemoryBank:
         return True
 
     def expire_at(self, current_tick: int) -> int:
+        if self.frozen:
+            raise RuntimeError("Frozen memory")
         expired = 0
         for item in self._items.values():
             if (
-                item.status == MemoryStatus.VERIFIED
+                item.status in (MemoryStatus.VERIFIED, MemoryStatus.CONFLICTED)
                 and item.expires_at_tick is not None
                 and current_tick > item.expires_at_tick
             ):

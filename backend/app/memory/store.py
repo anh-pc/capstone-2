@@ -20,7 +20,7 @@ def load_memory_bank_from_db(db: Session, frozen: bool = False) -> MemoryBank:
     items: list[MemoryItem] = []
     for r in rows:
         status = MemoryStatus(r.status)
-        if status == MemoryStatus.VERIFIED and r.expires_at is not None:
+        if status in (MemoryStatus.VERIFIED, MemoryStatus.CONFLICTED) and r.expires_at is not None:
             exp = r.expires_at if r.expires_at.tzinfo else r.expires_at.replace(tzinfo=UTC)
             if exp < now:
                 status = MemoryStatus.EXPIRED
