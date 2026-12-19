@@ -62,6 +62,7 @@ const STATUS_COLOR: Record<string, string> = {
 };
 
 export const TopologyPage: React.FC = () => {
+  const [positions, setPositions] = useState<Record<string, { x: number; y: number }>>({});
   const [view, setView] = useState<ViewLayer>('L7');
   const [data, setData] = useState<TopologyData | null>(null);
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
@@ -109,7 +110,7 @@ export const TopologyPage: React.FC = () => {
 
       return {
         id: a.id,
-        position: { x: (ZONE_X[a.zone_id] ?? 100) + (idx % 2) * 15, y: 40 + idx * 125 },
+        position: positions[a.id] ?? { x: (ZONE_X[a.zone_id] ?? 100) + (idx % 2) * 15, y: 40 + idx * 125 },
         data: {
           label: (
             <div style={{ textAlign: 'left', fontSize: 12 }}>
@@ -178,7 +179,7 @@ export const TopologyPage: React.FC = () => {
     }
 
     return { nodes: builtNodes, edges: builtEdges };
-  }, [data, view, selectedAssetId]);
+  }, [data, view, selectedAssetId, positions]);
 
   const selectedAsset = data?.assets.find((a) => a.id === selectedAssetId) || null;
 
@@ -206,6 +207,8 @@ export const TopologyPage: React.FC = () => {
               Góc nhìn {v}
             </button>
           ))}
+          <button type="button" className="btn btn-sm" disabled={!Object.keys(positions).length}
+            onClick={() => setPositions({})}>Đặt lại bố cục</button>
           {simulatedOutage.length > 0 && (
             <button type="button" className="btn btn-sm btn-success" onClick={() => setSimulatedOutage([])}>
               Khôi phục giả lập ({simulatedOutage.length})
@@ -250,6 +253,14 @@ export const TopologyPage: React.FC = () => {
           ) : (
             <ReactFlow
               nodes={nodes}
+              onNodesChange={changes => {
+                const moves = changes.filter(c => c.type === 'position' && c.position);
+                if (moves.length) setPositions(old => {
+                  const next = { ...old };
+                  for (const c of moves) if (c.type === 'position' && c.position) next[c.id] = c.position;
+                  return next;
+                });
+              }}
               edges={edges}
               fitView
               onNodeClick={(_ev, node) => setSelectedAssetId(node.id)}

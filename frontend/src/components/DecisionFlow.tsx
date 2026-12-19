@@ -11,6 +11,8 @@ export function DecisionFlow({ steps, replay }: { steps: StepRecord[]; replay: b
   const step = steps[active];
   const { memory_match: memory, blue_proposal: blue, control_outcome: control,
     response, service_impact: impact } = step.payload;
+  const policy = step.payload.policy_distribution;
+  const reward = step.payload.reward;
   const match = memory?.matches?.[0];
   const availability = impact?.availability;
   const decision = control?.decision === 'pending_approval' ? 'Chờ duyệt' : control?.decision;
@@ -37,6 +39,23 @@ export function DecisionFlow({ steps, replay }: { steps: StepRecord[]; replay: b
         <li><small>05 · Khả dụng</small><b>{typeof availability === 'number' ? `${(100 * availability).toFixed(1)}%` : 'N/A'}</b>
           Dịch vụ L7</li>
       </ol>
+      {step.payload.policy_fallback && <p role="status">Dùng bộ luật dự phòng · {step.payload.policy_fallback}</p>}
+      {policy?.top?.length > 0 && <details>
+        <summary>Ba lựa chọn PPO có xác suất cao nhất</summary>
+        <p>Entropy {policy.entropy_nats.toFixed(3)} nat · Xác suất chọn cặp thiết bị và hành động trước duyệt.
+          Xác suất này không dự đoán tỷ lệ thành công.</p>
+        {policy.top.map((p: { index: number; asset: string | null; action: string; probability: number }) =>
+          <div className="learning-ratio" key={p.index}>
+            <span>{p.asset ?? 'Ô trống'} · {p.action}</span>
+            <meter value={p.probability} max={1} aria-label={p.action} />
+            <strong>{(p.probability * 100).toFixed(2)}%</strong>
+          </div>)}
+        {policy.padding && <p>Ô trống được chuyển thành MONITOR.</p>}
+      </details>}
+      {reward && <details><summary>Reward theo thành phần · {reward.clipped_total ?? 'N/A'}</summary>
+        <p>Bảo vệ {reward.protect} · Bỏ sót {reward.miss} · Báo sai {reward.false_positive}
+          {' · '}Gián đoạn {reward.disruption} · Chi phí {reward.action_cost} · Tổng trước giới hạn {reward.raw_total}</p>
+      </details>}
       {match && <details><summary>Vì sao bộ nhớ khớp?</summary>
         <p>{match.approved_action} · {match.top_reasons?.join(' · ')}</p>
         <small>Điểm hỗ trợ kết hợp độ tương đồng và số lần xác minh. Đây là chỉ số tham khảo.</small>

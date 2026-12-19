@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest } from '../api/client';
+import { TrainingEvidence } from '../components/TrainingEvidence';
 import { useAuth } from '../hooks/useAuth';
 
 export const TrainingPage: React.FC = () => {
@@ -7,6 +8,7 @@ export const TrainingPage: React.FC = () => {
   const canTrain = user?.role === 'analyst' || user?.role === 'admin';
   const isAdmin = user?.role === 'admin';
 
+  const [focus, setFocus] = useState('');
   const [jobs, setJobs] = useState<any[]>([]);
   const [modelsData, setModelsData] = useState<any>(null);
   const [profile, setProfile] = useState<'smoke' | 'custom'>('smoke');
@@ -15,6 +17,8 @@ export const TrainingPage: React.FC = () => {
   const [useMemory, setUseMemory] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+
+  const current = modelsData?.items?.find((m: { id: string }) => m.id === focus) ?? modelsData?.items?.[0];
 
   const load = async () => {
     try {
@@ -167,6 +171,14 @@ export const TrainingPage: React.FC = () => {
       </div>
 
       <div className="card">
+        {current && <>
+          <label>Xem bằng chứng
+            <select className="input" value={current.id} onChange={e => setFocus(e.target.value)}>
+              {modelsData.items.map((m: { id: string }) => <option key={m.id}>{m.id}</option>)}
+            </select>
+          </label>
+          <TrainingEvidence data={current.validation_metrics ?? {}} />
+        </>}
         <h3>Kho Checkpoint & Phê duyệt đưa vào sử dụng (AC20)</h3>
         {!modelsData?.items?.length ? (
           <div style={{ color: '#94a3b8' }}>Chưa huấn luyện. Hãy chạy một smoke training job hoặc lệnh CLI <code>python -m app.cli train --profile smoke</code>.</div>

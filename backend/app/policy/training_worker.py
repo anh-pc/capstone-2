@@ -22,19 +22,12 @@ from app.persistence.models import ModelCheckpoint, TrainingJob, utcnow
 from app.policy.builder import build_ppo_model
 from app.policy.checkpoint import save_checkpoint
 from app.policy.model_config import ModelInnerConfig, ModelLayerConfig
+from app.policy.promotion import validation_gate
 from app.settings import get_settings, scrub_secrets
 from app.simulation.env import CyberImmuneEnv
 from app.simulation.topology import NetworkTopologyConfig
 
 logger = logging.getLogger(__name__)
-
-# Default promotion thresholds declared before training (AC20)
-DEFAULT_PROMOTION_CRITERIA = {
-    "min_f1": 0.15,
-    "min_availability": 0.65,
-    "max_f1_drop_vs_baseline": 0.35,
-}
-
 
 class _DBProgressCallback(BaseCallback):
     """Updates training_jobs progress in DB and honors cancel_requested cleanly."""
@@ -46,12 +39,38 @@ class _DBProgressCallback(BaseCallback):
         self.check_every = check_every
         self.episodes_completed = 0
         self.model_updates = 0
+        self.history: list[dict[str, Any]] = []
+        self.rewards: list[float] = []
+        self.rollout_complete = False
+
+    def _record_update(self) -> None:
+        if not self.rewards or not self.rollout_complete:
+            return
+        values = self.logger.name_to_value
+        point: dict[str, Any] = {
+            "steps": int(self.num_timesteps),
+            "reward": round(sum(self.rewards) / len(self.rewards), 6),
+        }
+        for key in ("loss", "value_loss", "entropy_loss", "approx_kl"):
+            value = values.get("train/" + key)
+            point[key] = round(float(value), 6) if value is not None else None
+        self.history.append(point)
+        self.rewards.clear()
+        self.rollout_complete = False
+        self.model_updates += 1
+
+    def _on_rollout_start(self) -> None:
+        self._record_update()
+
+    def _on_training_end(self) -> None:
+        self._record_update()
 
     def _on_rollout_end(self) -> None:
-        self.model_updates += 1
+        self.rollout_complete = True
         self._flush_progress()
 
     def _on_step(self) -> bool:
+        self.rewards.extend(float(r) for r in self.locals["rewards"])
         dones = self.locals.get("dones")
         if dones is not None and any(bool(d) for d in dones):
             self.episodes_completed += 1
@@ -169,22 +188,11 @@ def run_training_job_sync(
         )
 
         # Evaluate declared validation criteria (AC20)
-        f1_ppo = ppo_metrics["f1"] if ppo_metrics["f1"] is not None else 0.0
-        f1_base = baseline_metrics["f1"] if baseline_metrics["f1"] is not None else 0.0
-        avail_ppo = float(ppo_metrics["mean_availability"])
-        passed_validation = (
-            avail_ppo >= DEFAULT_PROMOTION_CRITERIA["min_availability"]
-            and (f1_ppo >= DEFAULT_PROMOTION_CRITERIA["min_f1"] or f1_ppo >= f1_base - DEFAULT_PROMOTION_CRITERIA["max_f1_drop_vs_baseline"])
-        )
-
+        gate = validation_gate(ppo_metrics, baseline_metrics)
+        passed_validation = gate["passed"]
         validation_summary = {
-            "criteria": DEFAULT_PROMOTION_CRITERIA,
-            "passed": passed_validation,
-            "train_seconds": train_seconds,
-            "ppo": ppo_metrics,
-            "baseline_rules": baseline_metrics,
-            "f1_delta_vs_baseline": round(f1_ppo - f1_base, 4),
-            "availability_delta_vs_baseline": round(avail_ppo - float(baseline_metrics["mean_availability"]), 4),
+            **gate, "train_seconds": train_seconds, "validation_seeds": val_seeds,
+            "ppo": ppo_metrics, "baseline_rules": baseline_metrics, "learning_curve": cb.history,
         }
 
         model_id = f"ppo-{profile}-s{seed}-{uuid.uuid4().hex[:8]}"
@@ -217,9 +225,14 @@ def run_training_job_sync(
                 library_versions=meta["library_versions"],
                 validation_metrics=validation_summary,
             )
-            db.add(ckpt_row)
             job = db.get(TrainingJob, job_id)
             assert job is not None
+            if job.cancel_requested:
+                job.status = TrainingJobStatus.CANCELLED.value
+                job.updated_at = utcnow()
+                db.commit()
+                return {"status": "cancelled"}
+            db.add(ckpt_row)
             job.status = TrainingJobStatus.COMPLETED.value
             job.current_timesteps = int(cb.num_timesteps)
             job.episodes_completed = int(cb.episodes_completed)

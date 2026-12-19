@@ -6,6 +6,7 @@ import logging
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+import torch
 from fastapi import WebSocket
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -25,10 +26,27 @@ from app.persistence.audit import record_audit
 from app.persistence.db import get_session_factory
 from app.persistence.models import ApprovalRequest, Asset, ModelCheckpoint, Run, StepRecord, utcnow
 from app.policy.checkpoint import load_verified_checkpoint
+from app.policy.promotion import eligible_for_simulation
 from app.simulation.engine import SimulationEngine
 from app.simulation.topology import NetworkTopologyConfig
 
 logger = logging.getLogger(__name__)
+
+
+def explain_policy(model: Any, engine: SimulationEngine, obs: Any) -> dict[str, Any]:
+    """Report the trained categorical policy, preserving padded slots in the distribution."""
+    model.policy.set_training_mode(False)
+    with torch.no_grad():
+        tensor, _ = model.policy.obs_to_tensor(obs)
+        distribution = model.policy.get_distribution(tensor).distribution
+        probs = distribution.probs[0].cpu().tolist()
+        entropy = float(distribution.entropy().item())
+    ranked = sorted(range(len(probs)), key=lambda i: -probs[i])
+    choices = []
+    for index in ranked[:3]:
+        asset, action = engine.decode_gym_action(index)
+        choices.append({"index": index, "asset": asset, "action": action.value, "probability": probs[index]})
+    return {"top": choices, "entropy_nats": entropy, "padding": choices[0]["asset"] is None}
 
 
 class RunEventHub:
@@ -75,6 +93,8 @@ class _ActiveRunContext:
         self.layers_cfg = layers_cfg
         self.snapshot = snapshot
         self.ppo_model = ppo_model
+        self.fallback: str | None = None
+        self.ppo_checksum: str | None = None
         self.owner_username = owner_username
         self.tick_interval_ms = tick_interval_ms
         self.seq = 0
@@ -107,9 +127,13 @@ class RunManager:
         mem_bank = load_memory_bank_from_db(db, frozen=False)
         # Load verified PPO model if L5 mode == ppo and model_id is set
         ppo_model = None
+        checksum = None
+        fallback = "Thiếu mã checkpoint" if layers_cfg.l5_decision.mode == "ppo" else None
         if layers_cfg.l5_decision.mode == "ppo" and layers_cfg.l5_decision.model_id:
             ckpt = db.get(ModelCheckpoint, layers_cfg.l5_decision.model_id)
-            if ckpt is not None:
+            if ckpt is None or not eligible_for_simulation(ckpt):
+                fallback = "Checkpoint chưa được duyệt, đã ngừng hoạt động hoặc thiếu bằng chứng validation"
+            else:
                 try:
                     ppo_model, checkpoint_info = load_verified_checkpoint(
                         ckpt.id, expected_checksum=ckpt.checksum, restore_memory=mem_bank,
@@ -118,7 +142,10 @@ class RunManager:
                         layers_cfg.l4_memory.enabled = False
                     elif checkpoint_info.get("memory_sha256"):
                         mem_bank.frozen = True
+                    checksum = ckpt.checksum
+                    fallback = None
                 except Exception as exc:
+                    fallback = "Không thể xác minh hoặc nạp checkpoint"
                     logger.warning("Không nạp được PPO checkpoint %s, dùng baseline rules: %s", ckpt.id, exc)
                     ppo_model = None
 
@@ -152,6 +179,8 @@ class RunManager:
             owner_username=run.owner_username,
             tick_interval_ms=run.tick_interval_ms,
         )
+        ctx.fallback = fallback
+        ctx.ppo_checksum = checksum
         ctx.seq = int(existing_max_seq)
         return ctx
 
@@ -226,10 +255,17 @@ class RunManager:
         applied_approvals = self._apply_approved_human_actions(db, ctx)
 
         # Build PPO proposal if configured and loaded
+        policy_info = None
         override_proposal: BlueProposal | None = None
+        if ctx.ppo_model is not None:
+            current = db.get(ModelCheckpoint, ctx.layers_cfg.l5_decision.model_id, populate_existing=True)
+            if current is None or current.checksum != ctx.ppo_checksum or not eligible_for_simulation(current):
+                ctx.ppo_model = None
+                ctx.fallback = "Checkpoint không còn hoạt động hoặc đã thay đổi"
         if ctx.layers_cfg.l5_decision.mode == "ppo" and ctx.ppo_model is not None:
             obs = ctx.engine.build_observation(mask_memory=(not ctx.layers_cfg.l4_memory.enabled))
-            act_int, _ = ctx.ppo_model.predict(obs, deterministic=True)
+            policy_info = explain_policy(ctx.ppo_model, ctx.engine, obs)
+            act_int = policy_info["top"][0]["index"]
             aid, act_enum = ctx.engine.decode_gym_action(int(act_int))
             if aid is None:
                 aid = ctx.engine.topology.asset_ids[0]
@@ -237,7 +273,7 @@ class RunManager:
             override_proposal = BlueProposal(
                 asset_id=aid,
                 action=act_enum,
-                confidence=0.9,
+                confidence=0.0 if policy_info["padding"] else policy_info["top"][0]["probability"],
                 source=DecisionSource.PPO,
                 reason=f"Chính sách PPO ({ctx.layers_cfg.l5_decision.model_id}) đề xuất {act_enum.value} trên {aid}",
             )
@@ -323,6 +359,8 @@ class RunManager:
             "detections": [d.to_dict() for d in out.detections],
             "memory_match": out.memory_result.to_dict(),
             "blue_proposal": out.proposal.to_dict(),
+            "policy_distribution": policy_info,
+            "policy_fallback": ctx.fallback,
             "control_outcome": out.control.to_dict(),
             "approval_id": approval_id,
             "response": out.response.to_dict() if out.response is not None else None,

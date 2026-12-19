@@ -78,7 +78,11 @@ def test_model_promotion_validation_gate_rollback_and_audit(db_session: Session)
             action_signature={"n": 40},
             model_config_payload={},
             library_versions={},
-            validation_metrics={"passed": status != ModelStatus.REJECTED_VALIDATION},
+            validation_metrics={
+                "passed": status != ModelStatus.REJECTED_VALIDATION,
+                "ppo": {"f1": 0.4, "mean_availability": 0.8},
+                "baseline_rules": {"f1": 0.5, "mean_availability": 0.9},
+            },
         )
         db_session.add(row)
         return row
@@ -94,10 +98,23 @@ def test_model_promotion_validation_gate_rollback_and_audit(db_session: Session)
             db_session, model_id="mdl-rejected", actor="admin1", reason="try bad", trace_id="t-rej"
         )
 
+    from app.policy.promotion import eligible_for_simulation
+
+    assert not eligible_for_simulation(db_session.get(ModelCheckpoint, "mdl-v1"))
     # Promote v1 -> active
     p1 = promote_model_checkpoint(
         db_session, model_id="mdl-v1", actor="admin1", reason="promote v1", trace_id="t-p1"
     )
+    assert p1.status == ModelStatus.ACTIVE.value
+    assert eligible_for_simulation(p1)
+
+    incomplete = _mk("mdl-incomplete", ModelStatus.VALIDATED)
+    incomplete.validation_metrics = {"passed": True}
+    db_session.commit()
+    with pytest.raises(ValueError, match="validation"):
+        promote_model_checkpoint(
+            db_session, model_id=incomplete.id, actor="admin1", reason="missing", trace_id="missing"
+        )
     assert p1.status == ModelStatus.ACTIVE.value
 
     # Promote v2 -> active, v1 becomes archived
@@ -107,6 +124,7 @@ def test_model_promotion_validation_gate_rollback_and_audit(db_session: Session)
     assert p2.status == ModelStatus.ACTIVE.value
     v1_after = db_session.get(ModelCheckpoint, "mdl-v1")
     assert v1_after is not None and v1_after.status == ModelStatus.ARCHIVED.value
+    assert not eligible_for_simulation(v1_after)
 
     # Rollback to v1 reactivates v1 and archives v2
     rb = rollback_model_checkpoint(
@@ -149,6 +167,10 @@ def test_training_job_sync_completion_and_single_job_lock(
     assert job.model_id is not None
     ckpt = db_session.get(ModelCheckpoint, job.model_id)
     assert ckpt is not None
+    summary = ckpt.validation_metrics
+    assert summary["learning_curve"][-1]["steps"] == job.current_timesteps
+    assert summary["learning_curve"][-1]["loss"] is not None
+    assert summary["passed"] == all(summary["checks"].values())
 
     # Insert a queued job to verify single-slot lock raises RuntimeError
     blocking = TrainingJob(
@@ -221,3 +243,39 @@ def test_websocket_ticket_rejection_single_use_and_after_seq_backfill(
     assert backfill.status_code == 200
     seqs = [item["seq"] for item in backfill.json()]
     assert seqs == [4, 5, 6]
+
+
+@pytest.mark.parametrize("score,base,avail,passed", [
+    (None, 0.1, 1, False), (0.9, None, 1, False), (0.0, 0.1, 1, False),
+    (0.2, 0.8, 1, False), (0.9, 1, 0.64, False), (0.15, 0.5, 0.65, True),
+])
+def test_validation_thresholds(score, base, avail, passed) -> None:
+    from app.policy.promotion import validation_gate
+
+    result = validation_gate({"f1": score, "mean_availability": avail}, {"f1": base})
+    assert result["passed"] is passed
+    if score is None or base is None:
+        assert result["f1_delta_vs_baseline"] is None
+
+
+def test_policy_evidence_matches_deterministic_ppo() -> None:
+    from app.experiments.runner import _load_default_configs
+    from app.policy.builder import build_ppo_model
+    from app.simulation.env import CyberImmuneEnv
+    from app.simulation.run_manager import explain_policy
+
+    topo, layers, cfg = _load_default_configs()
+    env = CyberImmuneEnv(topology_config=topo, layers_config=layers)
+    model = build_ppo_model(cfg, env, verbose=0)
+    obs, _ = env.reset(seed=42)
+    for _ in range(4):
+        info = explain_policy(model, env.engine, obs)
+        expected = int(model.predict(obs, deterministic=True)[0])
+        assert info["top"][0]["index"] == expected
+        assert info["entropy_nats"] >= 0
+        probs = [x["probability"] for x in info["top"]]
+        assert len(probs) == 3 and probs == sorted(probs, reverse=True) and sum(probs) <= 1.000001
+        obs, _, done, truncated, _ = env.step(expected)
+        if done or truncated:
+            break
+    env.close()

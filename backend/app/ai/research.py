@@ -45,6 +45,8 @@ def training(job: TrainingJob) -> dict[str, Any]:
     fields = ("f1", "recall", "fpr", "miss_rate", "mean_availability", "episodes_completed", "memory_hit_rate")
     return {
         "ppo": numbers(metrics["ppo"], *fields),
+        "defense": numbers(metrics["ppo"].get("diagnostics") or {},
+                           "defensive_proposals", "changed_defensive_actions"),
         "rules": numbers(metrics.get("baseline_rules") or {}, *fields),
         "config": {**numbers(job.model_config_snapshot, "learning_rate", "gamma", "batch_size", "n_steps"),
                    "timesteps": job.current_timesteps, "use_memory": job.use_memory},
@@ -160,6 +162,11 @@ def research_advice(task: str, facts: dict[str, Any]) -> tuple[str, list[str]]:
     text = (f'Validation có {_value(ppo["episodes_completed"])} episode. F1 PPO {_value(ppo["f1"])}, '
             f'F1 luật {_value(rules["f1"])}, tỷ lệ bỏ sót PPO {_value(ppo["miss_rate"])}.')
     actions = []
+    defense = facts.get("defense") or {}
+    if defense.get("changed_defensive_actions") and defense.get("defensive_proposals"):
+        text += (f' Có {defense["changed_defensive_actions"]}/{defense["defensive_proposals"]} '
+                 'đề xuất phòng vệ không thực thi ngay.')
+        actions.append("Đối chiếu cooldown và thời gian chờ duyệt trong báo cáo trước khi sửa reward.")
     if ppo["f1"] is None or rules["f1"] is None:
         actions.append("F1 còn thiếu. Kiểm tra TP, FP, FN và số hành động phòng thủ thực thi trước khi so sánh.")
     if ppo["miss_rate"] is not None and rules["miss_rate"] is not None and ppo["miss_rate"] > rules["miss_rate"]:
