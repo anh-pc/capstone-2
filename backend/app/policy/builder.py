@@ -48,6 +48,7 @@ def build_ppo_model(
         batch_size=model_cfg.batch_size,
         n_epochs=model_cfg.n_epochs,
         gamma=model_cfg.gamma,
+        ent_coef=model_cfg.ent_coef,
         seed=model_cfg.seed,
         device="cpu",
         policy_kwargs=policy_kwargs,

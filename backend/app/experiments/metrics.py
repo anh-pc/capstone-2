@@ -245,6 +245,7 @@ def evaluate_policy_on_episodes(
     prev_frozen = bank.frozen
     bank.frozen = True  # Strictly freeze memory during evaluation (AC33)
 
+    repeated = transitions = 0
     peak_eligible = limited_ticks = 0
     rewards: Counter[str] = Counter()
     endings: list[dict[str, Any]] = []
@@ -264,6 +265,7 @@ def evaluate_policy_on_episodes(
                 episode=ep_idx,
             )
             obs = engine.build_observation(mask_memory=mask_memory)
+            previous: tuple[str, ActionType] | None = None
             ep_reward = 0.0
 
             while True:
@@ -287,6 +289,13 @@ def evaluate_policy_on_episodes(
                         focus_asset_id=engine._last_events[0].asset_id if engine._last_events else None,
                     )
                 inf_ms = (time.perf_counter() - t0) * 1000.0
+
+                # Compare adjacent proposals within an episode, before approval or fallback actions.
+                current = (proposal.asset_id, proposal.action)
+                if previous is not None:
+                    transitions += 1
+                    repeated += int(current == previous)
+                previous = current
 
                 # Compare before approval, outside the latency timer. Never step the masked proposal.
                 changed = False
@@ -373,6 +382,8 @@ def evaluate_policy_on_episodes(
         bank.frozen = prev_frozen
 
     result = acc.compute()
+    result["repeat_rate"] = _safe_div(repeated, transitions)
+    result["diagnostics"].update(repeated_proposals=repeated, proposal_transitions=transitions)
     result["peak_eligible"] = peak_eligible
     result["limited_ticks"] = limited_ticks
     result["reward_per_tick"] = {k: _safe_div(v, len(acc.ticks)) for k, v in rewards.items()}

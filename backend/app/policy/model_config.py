@@ -35,6 +35,10 @@ class ModelInnerConfig(BaseModel):
         le=0.1,
         description="Tốc độ học (learning_rate > 0)",
     )
+    ent_coef: float = Field(
+        default=0.0, ge=0.0, le=1.0, allow_inf_nan=False,
+        description="Hệ số entropy của PPO khi huấn luyện",
+    )
     gamma: float = Field(
         default=0.99,
         gt=0.0,

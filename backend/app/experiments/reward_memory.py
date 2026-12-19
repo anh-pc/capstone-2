@@ -20,12 +20,12 @@ from app.experiments.runner import (
 from app.memory.bank import MemoryBank
 from app.simulation.splits import EpisodeManifest, episode_seed
 
-METRICS = ("f1", "miss_rate", "mean_availability", "mean_episode_reward", "fpr")
+METRICS = ("f1", "miss_rate", "mean_availability", "mean_episode_reward", "fpr", "repeat_rate")
 
 
 def run_experiment(
     output: Path, seeds: list[int], steps: int, episodes: int, penalty: float = 0.15,
-    *, variant: str = "cooldown",
+    *, variant: str = "cooldown", entropy: float = 0.01,
 ) -> dict[str, Any]:
     if not 0 < penalty <= 1 or not 1 <= episodes <= 100_000 or not 256 <= steps <= 200_000:
         raise ValueError("Invalid cooldown penalty, episode count or step budget")
@@ -34,12 +34,16 @@ def run_experiment(
     topo, layers, cfg = _load_default_configs()
     reference = RewardWeights()
     candidates = {
+        "entropy": reference,
         "cooldown": replace(reference, cooldown_penalty=penalty),
         "terminal": replace(reference, w_unresolved=0.5, w_early_loss=3.0),
     }
     if variant not in candidates:
         raise ValueError("Unknown experiment")
     variants = {"old": reference, "new": candidates[variant]}
+    configs = {"old": cfg, "new": cfg}
+    if variant == "entropy":
+        configs["new"] = type(cfg).model_validate({**cfg.model_dump(), "ent_coef": entropy})
     audit = EpisodeManifest(
         output / "manifest.json", seeds, [a.id for a in topo.assets], layers.l1_simulation.max_ticks,
     )
@@ -59,6 +63,7 @@ def run_experiment(
         if stats["episodes_completed"] != episodes:
             raise RuntimeError("Incomplete validation")
         rows.setdefault(name, []).append({
+            "ent_coef": model.ent_coef if model is not None else None,
             "seed": seed, "actual_steps": model.num_timesteps if model is not None else 0,
             "policy_sha256": _policy_digest(model) if model is not None else None,
             "by_end": stats["by_end"],
@@ -74,7 +79,7 @@ def run_experiment(
             for enabled in (False, True):
                 name = arm + ("_C" if enabled else "_B")
                 model, bank, _, _ = _train_ppo(
-                    topo=topo, layers=layers, model_cfg=cfg, seed=seed, timesteps=steps,
+                    topo=topo, layers=layers, model_cfg=configs[arm], seed=seed, timesteps=steps,
                     use_memory=enabled, reward_weights=weights, manifest=audit, condition=name,
                 )
                 bank.frozen = True
@@ -96,6 +101,7 @@ def run_experiment(
         "requested_steps": steps, "episodes_per_seed": episodes,
         "max_ticks": layers.l1_simulation.max_ticks, "scoring": asdict(reference),
         "variant": variant,
+        "model_configs": {k: c.model_dump() for k, c in configs.items()},
         "training": {name: asdict(w) for name, w in variants.items()}, "rows": rows,
         "paired": {
             f"{left}-{right}": {k: paired_stats(rows[left], rows[right], k) for k in METRICS}
@@ -115,9 +121,13 @@ def main() -> None:
     parser.add_argument("--steps", type=int, default=1024)
     parser.add_argument("--episodes", type=int, default=15)
     parser.add_argument("--penalty", type=float, default=0.15)
-    parser.add_argument("--variant", choices=["cooldown", "terminal"], default="cooldown")
+    parser.add_argument("--variant", choices=["cooldown", "terminal", "entropy"], default="cooldown")
+    parser.add_argument("--entropy", type=float, default=0.01)
     args = parser.parse_args()
-    run_experiment(args.output, args.seeds, args.steps, args.episodes, args.penalty, variant=args.variant)
+    run_experiment(
+        args.output, args.seeds, args.steps, args.episodes, args.penalty,
+        variant=args.variant, entropy=args.entropy,
+    )
     print(args.output / "summary.json")
 
 
