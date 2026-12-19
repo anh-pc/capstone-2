@@ -332,7 +332,8 @@ class SimulationEngine:
         # L7 Response
         executed_actions: list[ActionType] = []
         response: ResponseResult | None = None
-        action_asset_pairs: list[tuple[str, ActionType, np.ndarray]] = []
+        action_asset_pairs: list[tuple[str, ActionType, np.ndarray, list[str]]] = []
+        proposal_evidence = [e.event_id for e in events]
 
         q_vec_for_mem = encode_asset_vector(target_asset, cur_tick)
 
@@ -345,7 +346,7 @@ class SimulationEngine:
             )
             if response.executed:
                 executed_actions.append(proposal.action)
-                action_asset_pairs.append((proposal.asset_id, proposal.action, q_vec_for_mem))
+                action_asset_pairs.append((proposal.asset_id, proposal.action, q_vec_for_mem, proposal_evidence))
         elif control.decision == ControlDecision.PENDING_APPROVAL and self.use_simulated_approver:
             approved, sim_reason = self.sim_approver.decide(target_asset, proposal.action)
             if approved:
@@ -358,7 +359,7 @@ class SimulationEngine:
                     )
                     if response.executed:
                         executed_actions.append(proposal.action)
-                        action_asset_pairs.append((proposal.asset_id, proposal.action, q_vec_for_mem))
+                        action_asset_pairs.append((proposal.asset_id, proposal.action, q_vec_for_mem, proposal_evidence))
                 else:
                     self._pending_sim_approvals.append(
                         PendingSimApproval(
@@ -367,7 +368,7 @@ class SimulationEngine:
                             action=proposal.action,
                             approved=True,
                             reason=sim_reason,
-                            evidence_ids=[e.event_id for e in events],
+                            evidence_ids=proposal_evidence,
                             query_vector=q_vec_for_mem,
                         )
                     )
@@ -390,7 +391,7 @@ class SimulationEngine:
                 )
                 if r_delay.executed:
                     executed_actions.append(pa.action)
-                    action_asset_pairs.append((pa.asset_id, pa.action, pa.query_vector))
+                    action_asset_pairs.append((pa.asset_id, pa.action, pa.query_vector, pa.evidence_ids))
             else:
                 still_pending.append(pa)
         self._pending_sim_approvals = still_pending
@@ -402,7 +403,7 @@ class SimulationEngine:
 
         active_mal_assets = {inc.asset_id for inc in self.incidents.values() if inc.active}
 
-        for act_asset_id, act_type, act_vec in action_asset_pairs:
+        for act_asset_id, act_type, act_vec, evidence in action_asset_pairs:
             if act_type in (ActionType.FLAG, ActionType.RESTRICT_TEMP, ActionType.ISOLATE_LOGICAL):
                 if act_asset_id not in active_mal_assets:
                     actions_on_benign += 1
@@ -426,7 +427,9 @@ class SimulationEngine:
                                             self.memory_bank.add_verified_experience(
                                                 vector=act_vec,
                                                 approved_action=act_type,
-                                                evidence_ids=[f"{self.split}:{self.seed}:{e.event_id}" for e in events],
+                                                evidence_ids=[
+                                                    f"{self.split}:{self.seed}:{event_id}" for event_id in evidence
+                                                ],
                                                 outcome={
                                                     "verified_success": True,
                                                     "contained": True,
@@ -490,7 +493,7 @@ class SimulationEngine:
             "active_malicious_assets": sorted(active_mal_assets),
             "executed_action_asset": action_asset_pairs[0][0] if action_asset_pairs else None,
             "eligible_memories": mem_res.eligible_count,
-            "executions": [(aid, act.value) for aid, act, _ in action_asset_pairs],
+            "executions": [(aid, act.value) for aid, act, _, _ in action_asset_pairs],
             "proposal_outcome": outcome,
             "executed_action": executed_actions[0].value if executed_actions else ActionType.MONITOR.value,
             "proposed_asset": proposal.asset_id,
