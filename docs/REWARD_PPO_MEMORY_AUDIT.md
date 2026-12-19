@@ -1,5 +1,75 @@
 # Reward, PPO và Immune Memory · Simulation / Mô phỏng
 
+## 19/12/2026 · Triển khai P0 → P1 → P2
+
+Phần này cập nhật kết quả rà soát ban đầu bên dưới. Chỉ Blue học. Không kích hoạt checkpoint hay điều chỉnh tiêu chí duyệt.
+
+### P0 · Reward cuối lượt
+
+`RewardWeights` có thêm hai hệ số mặc định bằng 0. Biến thể `terminal` trừ 0,5 cho mỗi sự cố còn mở sau các phản hồi tại tick cuối. Nếu tài sản trọng yếu bị xâm phạm sớm, trừ thêm 3 × (số tick còn lại / giới hạn tick). Áp dụng trước khi chặn tổng ở [−10,10]. Hết ngân sách huấn luyện giữa episode không tạo phạt cuối lượt. Không đưa nhãn thật vào quan sát. Với Gymnasium, kết thúc do giới hạn thời gian vẫn là truncation. SB3 tiếp tục bootstrap ở trạng thái này.
+
+`by_end` ghi số lượt, tick, sự cố mở và reward/tick theo lý do kết thúc. Mọi nhóm dùng thang điểm tham chiếu cũ khi đánh giá. Vì vậy hai khoản mới bằng 0 trong báo cáo validation. Kiểm thử môi trường xác nhận chúng có hiệu lực khi học. Phạt thêm tại tick đã chạm sàn −10 có thể không đổi tín hiệu học.
+
+### P1 · Khám phá và lặp hành động
+
+`ModelInnerConfig.ent_coef` truyền trực tiếp vào PPO. Tăng hệ số khuyến khích phân phối hành động đa dạng khi học. Validation vẫn dự đoán deterministic. `repeat_rate` đếm tỷ lệ hai đề xuất liên tiếp trùng cả hành động lẫn tài sản, chia cho số lần chuyển trong từng episode rồi gộp số đếm theo seed. Không nối hai episode. Chỉ số này bao gồm MONITOR hợp lệ, nên phải đọc cùng F1, bỏ sót và availability.
+
+### P2 · Dung lượng, TTL và checkpoint
+
+- Bank mặc định giữ tối đa 256 bản ghi. Khi đầy, ưu tiên loại mẫu hết hạn, thu hồi hoặc không còn hiệu lực, sau đó loại mẫu ít bằng chứng nhất. Nếu hòa, loại mẫu cũ hơn. Mẫu mới không đủ support có thể không được giữ. Số lần loại được ghi ở `evictions`. Đây là giới hạn số bản ghi trong RAM, chưa phải giới hạn byte hay số bản ghi trong DB. Đường ghi DB vẫn đối chiếu toàn bộ lịch sử để xác định trùng và xung đột.
+- Clock mô phỏng tiếp tục từ `elapsed_ticks` đã lưu. Query không thể quay về trước mốc này. Hạn tick vẫn tính đến hết tick được ghi. Khi đánh giá, cùng một bank đóng băng được dùng lại cho mỗi episode. DB tương tác có thêm hạn theo UTC, độc lập với snapshot huấn luyện.
+- `policy/checkpoint.py` lưu `memory.json` phiên bản 1 cạnh `model.zip` với thứ tự mẫu, trạng thái, ID bằng chứng, vector, support, TTL, dung lượng và giới hạn truy xuất. SHA-256 của tệp này nằm trong ZIP và metadata. Checksum ZIP được đối chiếu với registry nếu có. Khôi phục kiểm tra trước khi thay bank. Job huấn luyện, mô phỏng PPO và suite forgetting dùng chung cơ chế này. Mô phỏng có snapshot dùng đúng bank đóng băng ngay từ tick 0. Mô hình B tắt L4. Checkpoint cũ thiếu snapshot vẫn có thể nạp nhưng không bảo đảm tái tạo bộ nhớ cũ. Lệnh eval cũ của CLI vẫn chủ động che bộ nhớ.
+- Thử nghiệm C với 16 thay cho 256 giữ 16 mẫu mỗi seed thay cho 31, 47, 45, 43 và 37. Số bản ghi bị loại lần lượt 15, 31, 29, 27 và 21. Chưa có bằng chứng về mức tiết kiệm RAM thực tế. Chọn 256 làm giới hạn mặc định để tránh loại mẫu trên 5 seed đã đo.
+
+### Thực nghiệm ghép cặp trên validation
+
+Mỗi lượt chạy gồm 5 seed 42–46, 4.096 bước mỗi mô hình, 4 mô hình/seed. Dùng 15 kịch bản validation mỗi seed, 7 điều kiện A, B, C, C-off và ba nhóm PPO tương ứng với thay đổi. Mỗi lượt có 525 episode đánh giá. Các lượt dùng lại cùng 75 kịch bản. Không cộng dồn thành các mẫu độc lập. Chỉ thay một yếu tố mỗi lượt. Mỗi thư mục dưới `artifacts/experiments` có `summary.json` và `manifest.json`.
+
+| Biến thể | Thư mục | B bỏ sót | C bỏ sót | B lặp | C lặp | C đổi đề xuất khi hit mẫu lặp |
+|---|---|---:|---:|---:|---:|---:|
+| Tham chiếu | reward-memory-b711, old | 85,88% | 89,91% | 94,41% | 96,83% | 19/103 |
+| P0 cuối lượt | reward-memory-b710 | 86,21% | 89,91% | chưa đo | chưa đo | 4/103 |
+| P1 entropy 0,01 | reward-memory-b711 | 85,88% | 89,91% | 94,31% | 96,98% | 15/103 |
+| P2 dung lượng 16 | reward-memory-b712 | 85,88% | 89,91% | 94,41% | 96,83% | 19/103 |
+| P1 bổ sung entropy 0,1 | reward-memory-b713 | 90,28% | 89,91% | 97,26% | 96,13% | 21/132 |
+
+A dùng luật có F1 0,10778, bỏ sót 49,70%. B tham chiếu F1 0,03066, C 0,02998 và C-off 0,02763. C trừ C-off tham chiếu có F1 ghép cặp +0,0024 và bỏ sót −0,17 điểm phần trăm. Ở entropy 0,1 hai chênh lệch lần lượt là +0,0047 và −0,87 điểm phần trăm. C-off thay đổi phân phối đầu vào. Chưa thể kết luận hiệu quả chung từ chênh lệch này.
+
+Cả bốn manifest đều đạt kiểm tra đầu vào. Mỗi so sánh bỏ sót đủ 5/5 cặp. F1 biến thể so với tham chiếu có 4/5 cặp cho C, 5/5 cho B trừ entropy 0,1 có 4/5. Không thay F1 thiếu bằng 0. P0 giữ nguyên 74/75 lượt kết thúc do xâm phạm ở cả B và C. P1 tăng entropy lên 0,1 giảm lặp của C khoảng 0,71 điểm phần trăm nhưng tăng bỏ sót của B 4,40 điểm phần trăm. Giữ hai phạt cuối lượt và entropy ở 0. Chưa có bằng chứng mô hình vượt luật. Hướng tiếp theo là đối chiếu đề xuất và hành động được thực thi trong các chuỗi lặp, đặc biệt ở seed 46.
+
+**Checkpoint đã kiểm tra.** `artifacts/experiments/immune-resume-b715/forgetting-smoke-20261219T163611Z-c19a11/checkpoints/round-{0,1,2}` có model.zip, metadata.json và memory.json. Nạp lại được cả ba mốc, lần lượt 13, 17, 21 bản ghi và 1.024, 1.536, 2.048 tick. Việc giữ ứng viên chỉ áp dụng trong thí nghiệm.
+
+**Kiểm thử.** Trước sửa có 49 test liên quan đạt. Sau sửa có 94 test backend đạt trên workspace, 87 đạt khi chỉ lấy mã commit. Workspace có thêm 7 test từ thay đổi có sẵn. Ruff đạt 17 file Python và mypy đạt 74 file app. Còn cảnh báo Starlette về httpx. Không chạy frontend, E2E, benchmark dài trên tập test hoặc API AI thật trong đợt này.
+
+### Chạy lại bằng PowerShell từ gốc repo
+
+Dùng uv và Python của dự án. Lệnh sync dùng khi clone sạch. Các lệnh còn lại chạy cục bộ, không cần đăng nhập hoặc khởi động dịch vụ. Thư mục kết quả luôn mới.
+
+```powershell
+Set-Location backend
+uv sync --frozen
+$env:AI_ENABLED = 'false'
+$env:AI_PROVIDER = 'mock'
+uv run --offline --no-sync python -m pytest -q
+foreach ($variant in 'terminal', 'entropy', 'capacity', 'entropy-high') {
+    $out = Join-Path '..\artifacts\experiments' ($variant + '-' + [guid]::NewGuid().ToString('N'))
+    $name = if ($variant -eq 'entropy-high') { 'entropy' } else { $variant }
+    $coef = if ($variant -eq 'entropy-high') { '0.1' } else { '0.01' }
+    uv run --offline --no-sync python -m app.experiments.reward_memory --variant $name --entropy $coef --output $out --seeds 42 43 44 45 46 --steps 4096 --episodes 15
+    if ($LASTEXITCODE) { throw "Experiment failed" }
+}
+@'
+from app.experiments.runner import run_forgetting_suite
+print(run_forgetting_suite(profile_name="smoke", train_timesteps_override=1024)["artifact_dir"])
+'@ | uv run --offline --no-sync python -
+```
+
+**Demo 7 phút.** Hai phút đầu đối chiếu `training` và `model_configs`. Hai phút tiếp đọc `by_end`, `repeat_rate` và `paired`. Hai phút kiểm tra `memory_sha256` của ba mốc và `elapsed_ticks` trong memory.json. Phút cuối xem seed 46 và lý do giữ mặc định.
+
+---
+
+## Bản rà soát trước khi triển khai P0–P2
+
 19/12/2026 · Blue học trên sự kiện tổng hợp. Chưa thay đổi trọng số mặc định, kiến trúc hoặc điều kiện duyệt mô hình.
 
 ## Luồng dữ liệu và cấu hình

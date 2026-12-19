@@ -1,5 +1,13 @@
 # CyberImmune – Trạng thái triển khai (STATUS)
 
+## 19/12/2026 · Simulation / Mô phỏng · Kết quả triển khai P0–P2
+
+Đã thêm hai khoản phạt cuối lượt, cấu hình entropy PPO, tỷ lệ lặp đề xuất, giới hạn dung lượng và khôi phục bank theo checkpoint. Giữ hai khoản phạt và entropy ở 0 theo validation. Bank mặc định 256 bản ghi. [Kết quả và cách chạy lại](REWARD_PPO_MEMORY_AUDIT.md).
+
+Bốn đối chứng dùng lại 75 kịch bản, tổng 2.100 lượt đánh giá. Chưa có biến thể giảm bỏ sót ổn định. PPO có Memory bỏ sót 89,91%, luật 49,70%. Khôi phục thành công cả ba checkpoint smoke và đồng hồ 1.024, 1.536, 2.048 tick.
+
+Backend đạt 94 test ở workspace và 87 test khi chỉ lấy mã commit. Chênh lệch đến từ thay đổi sẵn có ngoài phạm vi commit. Ruff đạt trên 17 file Python, mypy đạt 74 file app. Còn cảnh báo Starlette về httpx. Chưa kiểm tra UI hay E2E trong đợt này.
+
 ## 19/12/2026 · Simulation / Mô phỏng · Reward, PPO, Immune Memory
 
 Đã sửa seed và vòng điều chỉnh batch của worker, trọng số profile thí nghiệm, xử lý hết hạn xung đột, bảo vệ bank đóng băng, chuẩn hóa vector lớn và ID bằng chứng duyệt trễ. 38 test liên quan ban đầu và 49 test cuối đạt. Ruff và mypy đạt. Còn cảnh báo Starlette về httpx.

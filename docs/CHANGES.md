@@ -1,5 +1,36 @@
 # Danh sách file đã thêm/sửa (CHANGES)
 
+## 19/12/2026 · Simulation / Mô phỏng · Thực hiện P0, P1 và P2
+
+### P0 · Reward
+- backend/app/defense/reward.py — Tách phạt sự cố mở và kết thúc sớm.
+- backend/app/simulation/engine.py — Tính chi phí sau phản hồi ở tick cuối.
+- backend/app/experiments/metrics.py — Đo reward theo lý do dừng và tỷ lệ lặp đề xuất.
+- backend/tests/unit/test_terminal_costs.py — Kiểm thử phạt, clipping và chấm điểm chung.
+
+### P1 · PPO
+- backend/app/policy/model_config.py — Kiểm tra hệ số entropy.
+- backend/app/policy/builder.py — Truyền hệ số vào SB3.
+- backend/tests/unit/test_exploration.py — Kiểm tra model thật và ranh giới episode.
+
+### P2 · Immune Memory
+- backend/app/memory/bank.py — Giới hạn số mẫu, loại theo trạng thái, support, thứ tự và TTL.
+- backend/app/memory/store.py — Duy trì toàn bộ lịch sử DB khi kiểm tra trùng và xung đột.
+- backend/app/memory/snapshot.py — Lưu và kiểm tra cấu trúc bộ nhớ có phiên bản.
+- backend/app/policy/checkpoint.py — Gắn checksum của memory.json vào ZIP.
+- backend/app/policy/training_worker.py — Truyền bank khi lưu model.
+- backend/app/simulation/run_manager.py — Nạp và đóng băng đúng bank trước tick đầu.
+- backend/app/experiments/runner.py — Khôi phục bank từ checkpoint khi học tiếp.
+- backend/tests/unit/test_memory_capacity.py — Test sức chứa, TTL và giữ bằng chứng mạnh.
+- backend/tests/integration/test_checkpoint_memory.py — Test khôi phục, dữ liệu lỗi và thay đổi tệp.
+
+### Thí nghiệm và tài liệu
+- backend/app/experiments/reward_memory.py — Đối chứng riêng từng yếu tố trên cùng seed.
+- docs/REWARD_PPO_MEMORY_AUDIT.md — Thông số, số liệu validation và lệnh chạy lại.
+- docs/CHANGES.md — Danh sách thay đổi.
+- docs/AC_MATRIX.md — Đối chiếu tiêu chí liên quan.
+- docs/STATUS.md — Cập nhật kết quả và giới hạn.
+
 ## 19/12/2026 · Simulation / Mô phỏng · Reward, PPO và Immune Memory
 
 ### PPO

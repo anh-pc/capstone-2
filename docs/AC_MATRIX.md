@@ -1,5 +1,17 @@
 # Ma trận tiêu chí chấp nhận (AC01–AC44)
 
+## 19/12/2026 · Simulation / Mô phỏng · Kiểm chứng P0–P2
+
+| AC | Phạm vi | Kết quả | Mã nguồn và kiểm thử |
+|---|---|---|---|
+| AC16 | Chi phí cuối lượt, biên clip và cách chấm tham chiếu | Đạt | `defense/reward.py`, `simulation/engine.py`, `test_terminal_costs.py` |
+| AC08, AC15 | Cấu hình entropy trên PPO thật, đo lặp trong từng lượt | Đạt | `policy/builder.py`, `experiments/metrics.py`, `test_exploration.py` |
+| AC17, AC18 | Dung lượng, ưu tiên mẫu, TTL và đóng băng bộ nhớ | Đạt | `memory/bank.py`, `test_memory_capacity.py` |
+| AC10, AC37 | Nạp lại checkpoint và bank, phát hiện tệp bị đổi, tiếp tục từ mốc đã giữ | Đạt | `policy/checkpoint.py`, `memory/snapshot.py`, `test_checkpoint_memory.py`, `test_adaptation_checkpoints_and_no_test_training` |
+| AC32–35 | A/B/C/C-off ghép cặp trên validation | Đạt trong phạm vi validation | `experiments/reward_memory.py`, `test_paired_validation_is_reproducible`, [số cặp và lệnh](REWARD_PPO_MEMORY_AUDIT.md) |
+
+Không nâng mức kết luận về chất lượng học hay thay đổi trạng thái các phần chưa kiểm tra thủ công. Phân loại bắt buộc và nên có theo bảng AC01–44 bên dưới.
+
 ## 19/12/2026 · Simulation / Mô phỏng · Đối chứng reward và bộ nhớ
 
 | AC | Kiểm tra bổ sung | Trạng thái | Bằng chứng |
