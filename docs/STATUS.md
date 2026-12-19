@@ -1,5 +1,11 @@
 # CyberImmune – Trạng thái triển khai (STATUS)
 
+## 19/12/2026 · Simulation / Mô phỏng · Reward, PPO, Immune Memory
+
+Đã sửa seed và vòng điều chỉnh batch của worker, trọng số profile thí nghiệm, xử lý hết hạn xung đột, bảo vệ bank đóng băng, chuẩn hóa vector lớn và ID bằng chứng duyệt trễ. 38 test liên quan ban đầu và 49 test cuối đạt. Ruff và mypy đạt. Còn cảnh báo Starlette về httpx.
+
+[Đối chứng 2×2 và đề xuất chờ duyệt](REWARD_PPO_MEMORY_AUDIT.md) dùng 5 seed × 4.096 bước, 525 lượt validation. C thay đổi 19/103 đề xuất khi gặp lại mẫu bất thường, tất cả ở seed 44. Bỏ sót C 89,91%, B 85,88%, luật 49,70%. Phạt cooldown 0,15 chưa cải thiện các chỉ số chính. Giữ mặc định 0. Chưa thay đổi thiết kế hoặc đưa mô hình vào sử dụng.
+
 ## 19/12/2026 · Simulation / Mô phỏng · Lý do kết thúc episode
 
 Manifest ABC và forgetting mới có `end_reasons` cho từng điều kiện. [Phương pháp và cách đọc](EXPERIMENTS.md#episode-end-reasons). Không sửa các kết quả cũ.

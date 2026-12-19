@@ -1,5 +1,31 @@
 # Danh sách file đã thêm/sửa (CHANGES)
 
+## 19/12/2026 · Simulation / Mô phỏng · Reward, PPO và Immune Memory
+
+### PPO
+- backend/app/policy/model_config.py — Áp dụng seed và giới hạn vòng điều chỉnh batch.
+- backend/app/policy/training_worker.py — Dùng cấu hình hiệu lực của job.
+- backend/tests/unit/test_job_rollout.py — Kiểm tra 5 ngân sách và seed.
+
+### Reward và đối chứng
+- backend/app/experiments/runner.py — Dùng trọng số profile và tên điều kiện độc lập.
+- backend/tests/integration/test_reward_profile.py — Đối chiếu trọng số mọi tick.
+- backend/app/experiments/reward_memory.py — Chạy 2×2 cùng luật và C-off.
+- backend/tests/integration/test_reward_memory_experiment.py — Kiểm tra hai lần chạy, manifest và cặp hợp lệ.
+
+### Immune Memory
+- backend/app/memory/bank.py — Bảo vệ bank đóng băng, xử lý TTL và norm tràn số.
+- backend/app/memory/store.py — Loại xung đột quá hạn UTC khi đọc.
+- backend/app/simulation/engine.py — Gắn đúng bằng chứng khi phản hồi được duyệt trễ.
+- backend/tests/integration/test_memory_expiry.py — Kiểm tra TTL, đóng băng và vector lớn.
+- backend/tests/unit/test_memory_evidence.py — Tái hiện độ trễ một tick.
+
+### Tài liệu
+- docs/REWARD_PPO_MEMORY_AUDIT.md — Luồng dữ liệu, phân loại rủi ro, bằng chứng và đề xuất.
+- docs/STATUS.md — Kết quả kiểm thử và validation.
+- docs/AC_MATRIX.md — Đối chiếu phạm vi mới.
+- docs/CHANGES.md — Danh sách thay đổi.
+
 ## 19/12/2026 · Simulation / Mô phỏng · Ghi lý do kết thúc episode
 
 ### Mô phỏng và thí nghiệm

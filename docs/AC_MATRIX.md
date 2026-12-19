@@ -1,5 +1,16 @@
 # Ma trận tiêu chí chấp nhận (AC01–AC44)
 
+## 19/12/2026 · Simulation / Mô phỏng · Đối chứng reward và bộ nhớ
+
+| AC | Kiểm tra bổ sung | Trạng thái | Bằng chứng |
+|---|---|---|---|
+| AC08, AC10 | Cấu hình PPO, seed và đường lưu/nạp mô hình | Đạt | `policy/model_config.py`, `test_job_seed_and_short_rollout`, `test_model_ppo_checkpoint.py` |
+| AC16 | Trọng số reward đi qua train và eval | Đạt | `experiments/runner.py`, `test_profile_reward_reaches_every_train_and_evaluation_tick` |
+| AC17, AC18 | TTL, chuẩn hóa, đóng băng, bằng chứng duyệt trễ | Đạt | `memory/{bank,store}.py`, `simulation/engine.py`, `test_memory_expiry.py`, `test_delayed_memory_uses_evidence_from_the_proposal_tick` |
+| AC32–35 | Khả năng lặp đối chứng 2×2, A và C-off trên validation | Đạt | `experiments/reward_memory.py`, `test_paired_validation_is_reproducible`, [lệnh và số cặp](REWARD_PPO_MEMORY_AUDIT.md) |
+
+Đây là kiểm tra cơ chế thí nghiệm. Chưa chứng minh lợi ích chung của Memory hoặc phạt cooldown. Giữ nguyên phân loại và các mục khác trong bảng AC01–44 bên dưới.
+
 ## 19/12/2026 · Simulation / Mô phỏng · Kết thúc episode
 
 | AC | Phạm vi đã kiểm tra | Kết quả | File và bằng chứng |
