@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, Query, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -43,6 +43,13 @@ class ExperimentRunRequest(BaseModel):
     profile: str = Field(default="smoke", pattern="^(smoke|research)$")
     timesteps: int | None = Field(default=None, ge=256, le=50_000)
     eval_episodes: int | None = Field(default=None, ge=2, le=200)
+    cooldown_penalty: float = Field(default=0.0, ge=0, le=1, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def validate_penalty(self) -> ExperimentRunRequest:
+        if self.cooldown_penalty and self.suite != "forgetting":
+            raise ValueError("cooldown_penalty requires forgetting")
+        return self
 
 
 @router.get("/experiments")
@@ -89,6 +96,7 @@ def run_experiment_endpoint(
         )
     else:
         summary = run_forgetting_suite(
+            cooldown_penalty=body.cooldown_penalty,
             profile_name=body.profile,
             train_timesteps_override=body.timesteps,
         )

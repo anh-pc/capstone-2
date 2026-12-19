@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dataclasses import asdict, replace
+
 import numpy as np
 import pytest
 import yaml
@@ -9,11 +11,18 @@ from stable_baselines3.common.env_checker import check_env as sb3_check_env
 from app.ai.redaction import redact_and_minimize_payload
 from app.defense.rules import BlueProposal
 from app.domain.enums import ActionType, DecisionSource
-from app.experiments.metrics import EvaluationAccumulator, IncidentEvalRecord, TickObservationEval
+from app.experiments.metrics import (
+    EvaluationAccumulator,
+    IncidentEvalRecord,
+    ProposalComparison,
+    TickObservationEval,
+    evaluate_policy_on_episodes,
+)
 from app.layers.schemas import SystemLayersConfig
 from app.memory.bank import MEMORY_BLOCK_DIM, MemoryBank
-from app.memory.encoder import encode_raw_features, get_feature_schema
+from app.memory.encoder import encode_asset_vector, encode_raw_features, get_feature_schema
 from app.settings import CONFIGS_ROOT
+from app.simulation.catalog import RedSyntheticGenerator
 from app.simulation.engine import SimulationEngine
 from app.simulation.env import CyberImmuneEnv
 from app.simulation.splits import build_split_manifest
@@ -82,6 +91,55 @@ def test_ground_truth_separation_and_split_manifest_zero_overlap() -> None:
     assert manifest["overlap_check"]["overlapping_hashes"] == []
     assert "novel_burst" not in manifest["splits"]["train"]["families"]
     assert "novel_burst" in manifest["splits"]["test_novel"]["families"]
+
+
+def test_same_state_memory_counts_and_missing_denominators() -> None:
+    counts = ProposalComparison()
+    assert counts.summary()["change_rate"] is None
+    counts.record(changed=True, hit=False)
+    assert counts.summary()["change_rate_on_hit"] is None
+    counts.record(changed=False, hit=True)
+    counts.record(changed=True, hit=True)
+    assert counts.summary() == {
+        "ticks": 3, "changed": 2, "change_rate": 0.6667,
+        "hits": 2, "changed_on_hit": 1, "change_rate_on_hit": 0.5,
+    }
+
+
+def test_same_state_memory_only_masks_features_without_second_step() -> None:
+    topo, layers = _load_defaults()
+    bank = MemoryBank()
+    inputs: list[np.ndarray] = []
+
+    class FlagSensitivePolicy:
+        def predict(self, obs: np.ndarray, deterministic: bool) -> tuple[int, None]:
+            assert deterministic
+            inputs.append(obs.copy())
+            return (1 if obs[-1] else 0), None
+
+    def run(compare: bool) -> dict:
+        return evaluate_policy_on_episodes(
+            topology_config=topo, layers_config=layers, split="test_known_variant",
+            episode_seeds=[300101, 300102], mode="ppo", ppo_model=FlagSensitivePolicy(),
+            memory_bank=bank, max_ticks_override=40, compare_memory=compare,
+        )
+
+    original = run(False)
+    assert "same_state_memory" not in original
+    inputs.clear()
+    measured = run(True)
+    assert not bank.frozen
+    assert len(inputs) == 2 * original["total_ticks"]
+    for seen, masked in zip(inputs[::2], inputs[1::2], strict=True):
+        np.testing.assert_array_equal(seen[:-MEMORY_BLOCK_DIM], masked[:-MEMORY_BLOCK_DIM])
+        assert np.all(masked[-MEMORY_BLOCK_DIM:] == 0)
+    groups = measured.pop("same_state_memory")
+    assert groups["all"]["changed"] == original["total_ticks"]
+    assert groups["all"]["change_rate_on_hit"] is None
+    assert 0 < groups["repeated_anomaly"]["ticks"] < original["total_ticks"]
+    for key in original:
+        if not key.startswith("inference_latency_"):
+            assert measured[key] == original[key]
 
 
 def test_reward_isolate_everything_scores_lower_than_rules_baseline() -> None:
@@ -226,3 +284,82 @@ def test_metrics_hand_computed_fixture_and_zero_denominator_na() -> None:
     assert empty["recall"] is None
     assert empty["f1"] is None
     assert empty["miss_rate"] is None
+
+
+def test_observations_memory_and_ai_independent_of_hidden_labels(monkeypatch: pytest.MonkeyPatch) -> None:
+    topo, layers = _load_defaults()
+    generator = RedSyntheticGenerator(123, [a.id for a in topo.assets])
+    events, truths = generator.sample_tick_events(0)
+    seen = []
+    for malicious in (True, False):
+        truth = replace(truths[0], malicious=malicious, family="secret" if malicious else "other",
+                        incident_id="hidden" if malicious else None)
+
+        def emit(self, tick, episode, events_per_tick, current=truth):
+            return events, [current]
+
+        monkeypatch.setattr(RedSyntheticGenerator, "sample_tick_events", emit)
+        engine = SimulationEngine(topo, layers, seed=123, split="train")
+        asset = max(engine.assets.values(), key=lambda a: a.anomaly_score)
+        safe, _ = redact_and_minimize_payload({
+            "event": asdict(events[0]), "ground_truth": asdict(truth), "family": truth.family,
+            "features": asset.public_snapshot(0),
+        })
+        seen.append((engine.build_observation(), encode_asset_vector(asset, 0), safe))
+    np.testing.assert_array_equal(seen[0][0], seen[1][0])
+    np.testing.assert_array_equal(seen[0][1], seen[1][1])
+    assert seen[0][2] == seen[1][2]
+    assert "ground_truth" not in seen[0][2] and "family" not in seen[0][2]
+
+
+def test_missing_f1_diagnostics() -> None:
+    tick = TickObservationEval(
+        0, ["a"], {"a"}, None, ActionType.MONITOR, 1.0, False, True, 0.0, proposed_action=ActionType.FLAG
+    )
+    acc = EvaluationAccumulator(ticks=[tick])
+    result = acc.compute()
+    assert result["f1"] is None
+    assert result["diagnostics"] == {
+        "no_predicted_positives": True,
+        "no_actual_positives": False,
+        "defensive_proposals": 1,
+        "changed_defensive_actions": 1,
+        "defensive_outcomes": {"unknown": 1},
+        "proposals": {ActionType.FLAG.value: 1},
+        "uncontained_incidents": 0,
+    }
+    tick.action = ActionType.FLAG
+    tick.action_asset = "a"
+    tick.active_malicious_assets.clear()
+    result = acc.compute()
+    assert result["f1"] is None
+    assert result["diagnostics"]["no_actual_positives"]
+    assert not result["diagnostics"]["no_predicted_positives"]
+    assert result["diagnostics"]["changed_defensive_actions"] == 0
+    tick.active_malicious_assets.add("a")
+    assert acc.compute()["f1"] == 1.0
+
+
+def test_delayed_actions_count_once_per_actual_asset() -> None:
+    tick = TickObservationEval(
+        1, ["a", "b", "c"], {"b"}, "a", ActionType.FLAG, 1.0, False, True, 0.0,
+        proposed_action=ActionType.FLAG, outcome="deferred",
+        executions=[("b", ActionType.FLAG), ("b", ActionType.RESTRICT_TEMP), ("c", ActionType.FLAG)],
+    )
+    result = EvaluationAccumulator(ticks=[tick]).compute()
+    assert result["confusion_matrix"] == {"tp": 1, "fp": 1, "tn": 1, "fn": 0}
+    assert result["diagnostics"]["defensive_outcomes"] == {"deferred": 1}
+    assert result["diagnostics"]["changed_defensive_actions"] == 1
+
+
+def test_cooldown_penalty_is_opt_in() -> None:
+    from app.defense.reward import RewardWeights, compute_step_reward
+
+    def score(weight: float, skipped: bool) -> float:
+        return compute_step_reward(
+            contained_incidents=0, escalations=0, actions_on_benign=0, availability=1,
+            executed_actions=[], cooldown_skipped=skipped, weights=RewardWeights(cooldown_penalty=weight),
+        ).clipped_total
+
+    assert score(0, True) == score(0.15, False) == 0
+    assert score(0.15, True) == -0.15

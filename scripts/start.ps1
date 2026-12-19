@@ -33,11 +33,7 @@ $ErrLog = Join-Path $LogsDir "backend_stderr.log"
 $argsList = @("-m", "uvicorn", "app.main:app", "--host", $HostAddr, "--port", "$Port")
 $proc = Start-Process -FilePath $VenvPython -ArgumentList $argsList -WorkingDirectory $BackendDir -WindowStyle Hidden -RedirectStandardOutput $OutLog -RedirectStandardError $ErrLog -PassThru
 
-$procInfo = Get-Process -Id $proc.Id -ErrorAction SilentlyContinue
-$startTimeUtc = ""
-if ($null -ne $procInfo) {
-    $startTimeUtc = $procInfo.StartTime.ToUniversalTime().ToString("o")
-}
+$startTimeUtc = $proc.StartTime.ToUniversalTime().ToString("o")
 
 $pidRecord = @{
     pid = $proc.Id

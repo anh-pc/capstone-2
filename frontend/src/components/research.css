@@ -1,0 +1,13 @@
+.research .row { flex-wrap: wrap; }
+.research .row h3 { margin: 0; }
+.research .row + .row, .research-answer { margin-top: 14px; }
+.research-source .input { max-width: 100%; min-width: 0; flex: 1 1 260px; }
+.research-answer { padding: 16px; border-radius: 10px; background: var(--bg); overflow-wrap: anywhere; }
+.research-answer li { margin: 6px 0; }
+.research-answer small, .research-answer dt { color: var(--muted); }
+.research-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr)); gap: 10px; margin-bottom: 14px; }
+.research-facts > div { padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
+.research-facts strong { color: var(--primary); }
+.research-facts dl { margin: 6px 0 0; }
+.research-facts dl div { display: flex; justify-content: space-between; gap: 10px; padding-top: 4px; }
+.research-facts dd { margin: 0; font-variant-numeric: tabular-nums; }

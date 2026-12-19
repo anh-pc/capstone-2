@@ -5,6 +5,7 @@ import json
 import re
 from typing import Any
 
+from app.ai.research import PROMPTS
 from app.settings import scrub_secrets
 
 _FORBIDDEN_GROUND_TRUTH_KEYS = {
@@ -15,6 +16,10 @@ _FORBIDDEN_GROUND_TRUTH_KEYS = {
     "compromise_level",
     "incident_id",
     "true_label",
+    "split",
+    "family",
+    "family_hint",
+    "signal_channel",
 }
 
 _IPV4_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
@@ -100,6 +105,11 @@ def build_safe_messages(
         f"Chỉ được dùng evidence_ids nằm trong danh sách hợp lệ: {json.dumps(allowed_evidence_ids)}."
     )
 
+    if task in PROMPTS:
+        system_prompt = (
+            PROMPTS[task] + " Viết tiếng Việt, viện dẫn ID bằng chứng. Chỉ tư vấn, mọi thay đổi cần người duyệt. "
+            "Không suy diễn số liệu từ giá trị null. " + system_prompt
+        )
     user_prompt = (
         f"Tác vụ: {task} (prompt_version={prompt_version}, injection_signal={injection_detected})\n"
         "<<<BEGIN_UNTRUSTED_SIMULATION_DATA>>>\n"

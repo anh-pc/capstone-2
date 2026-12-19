@@ -72,6 +72,10 @@ def persist_verified_memory(
     if resolution == "deduplicated":
         row = db.get(MemoryRecord, item.id)
         assert row is not None
+        if item.support_count > row.support_count:
+            row.expires_at = datetime.now(UTC) + timedelta(hours=ttl_hours)
+            row.expires_at_tick = item.expires_at_tick
+            row.evidence_ids = item.evidence_ids
         row.support_count = item.support_count
         db.commit()
         db.refresh(row)

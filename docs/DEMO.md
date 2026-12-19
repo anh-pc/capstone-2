@@ -24,6 +24,8 @@
    - Lưu **Draft**, bấm **Diff** so sánh với phiên bản active và giải thích vì sao thay đổi kiến trúc bắt buộc phải huấn luyện checkpoint mới (kiểm tra checksum + signature).
 
 ## Phút 2–3: Chạy mô phỏng seed cố định & Truy vết quyết định
+
+Kéo thanh chọn bước trong luồng quyết định, chỉ rõ tài sản, điểm khớp và đề xuất trước duyệt. Chọn Theo dõi mới nhất để trở lại tick hiện tại. Khi phát lại, chọn một bước cũ và mở Xem bằng chứng.
 1. Mở trang **Mô phỏng**, tạo phiên mới với `seed = 42`, bấm **Start** (hoặc **+1 Tick** vài lần) rồi **Pause**.
 2. Nhấn **Xem Trace →** trên một sự kiện bất thường để mở chuỗi đầy đủ L1 → L8 (`trace_id`, đặc trưng L3, truy xuất L4, đề xuất Blue L5, cổng L6, tác động L7/L8).
 3. Bấm **AI giải thích quyết định Blue** để minh họa giải thích kèm bằng chứng `evidence_ids` (hiển thị rõ nhãn `Offline` / `Giải thích theo luật (offline)` hoặc `Mock`/`Live` theo cấu hình `.env`).
@@ -42,8 +44,12 @@
 3. Nâng `min_similarity = 0.99` (với vector truy vấn hơi lệch `anomaly_score=0.70`) và bấm **Truy xuất Cosine** → hệ thống trả đúng thông điệp **`Không đủ tương đồng`** và thay đổi đúng feature block 22 chiều.
 
 ## Phút 5–6: Kết quả thực nghiệm A/B/C, Small/Base/Deep & Phát lại
-1. Mở trang **Thí nghiệm** để trình bày số liệu đo thực tế từ `artifacts/experiments/` (A = luật cố định, B = PPO tắt bộ nhớ, C = PPO bật bộ nhớ, C-off tách riêng, và Small/Base/Deep).
+1. Trang **Thí nghiệm** đọc lịch sử của DB đang mở. Demo tạo DB riêng. Nếu DB này trống, chạy smoke ABC và Học tiếp trước buổi trình bày. Với kết quả research, mở [báo cáo đã lưu](PPO_MEMORY_RESULTS.md) hoặc dùng server với DB đã chạy CLI. Chọn seed 404 và nhóm lặp lại trong ABC research, cho xem 72/455 tick đổi đề xuất, sau đó chọn seed 101 để đối chiếu. Mở thí nghiệm học tiếp, giải thích vì sao giữ mốc 0 khi thiếu F1.
 2. Mở trang **Trình chiếu** (hoặc nút **Phát lại (Replay)** trên trang Mô phỏng) để phát lại phiên đã ghi có gắn nhãn rõ **`Phát lại`** (chỉ đọc từ CSDL, không gọi lại AI hay thực thi lại hành động).
+
+### Tùy chọn minh họa trợ lý nghiên cứu
+
+Trong Trợ lý AI, chọn So sánh ABC khi DB đang dùng đã có thí nghiệm. Chỉ ra số cặp hợp lệ trong phần bằng chứng, sau đó mở Kho bộ nhớ và tải TXT. Phân biệt nhận xét Offline theo luật với câu trả lời Live. Không cần kết nối trả phí khi trình diễn.
 
 ## Phút 6–7: Rollback, Xuất báo cáo & Hạn chế thực nghiệm
 1. Quay lại trang **Cấu hình layer**, bấm **Rollback về v1** để tạo phiên bản mới khôi phục cấu hình gốc.

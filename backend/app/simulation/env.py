@@ -12,6 +12,7 @@ from app.domain.enums import ACTION_ORDER, DecisionSource
 from app.layers.schemas import SystemLayersConfig
 from app.memory.bank import MEMORY_BLOCK_DIM, MemoryBank
 from app.simulation.engine import SimulationEngine
+from app.simulation.splits import EpisodeManifest, episode_seed
 from app.simulation.state import MAX_ASSET_SLOTS
 from app.simulation.topology import NetworkTopologyConfig
 
@@ -38,6 +39,9 @@ class CyberImmuneEnv(gym.Env[np.ndarray, Any]):
         reward_weights: RewardWeights | None = None,
         record_verified_memory: bool = True,
         default_seed: int = 42,
+        manifest: EpisodeManifest | None = None,
+        condition: str = "",
+        scenario_block: int | None = None,
     ) -> None:
         super().__init__()
         self.topology_config = topology_config
@@ -47,6 +51,9 @@ class CyberImmuneEnv(gym.Env[np.ndarray, Any]):
         self.reward_weights = reward_weights or RewardWeights()
         self.record_verified_memory = record_verified_memory
         self.memory_bank = memory_bank if memory_bank is not None else MemoryBank(frozen=False)
+        self.manifest = manifest
+        self.condition = condition
+        self.scenario_block = scenario_block
         self._default_seed = default_seed
         self._episode_num = 0
 
@@ -83,6 +90,9 @@ class CyberImmuneEnv(gym.Env[np.ndarray, Any]):
         else:
             self._episode_num += 1
             ep_seed = self._default_seed + self._episode_num
+        if self.manifest is not None:
+            block = self.scenario_block if self.scenario_block is not None else self.manifest.seeds.index(self._default_seed)
+            ep_seed = episode_seed(self.split, block, self._episode_num - 1)
         obs = self.engine.reset(seed=ep_seed, episode=self._episode_num)
         if self.mask_memory:
             obs = self.engine.build_observation(mask_memory=True)
@@ -118,6 +128,8 @@ class CyberImmuneEnv(gym.Env[np.ndarray, Any]):
             mask_memory_in_obs=self.mask_memory,
             record_verified_memory=self.record_verified_memory and (not self.mask_memory),
         )
+        if self.manifest is not None:
+            self.manifest.record(self.split, self.engine.seed, self._default_seed, self.condition, out.events)
         obs = np.clip(out.observation, 0.0, 1.0).astype(np.float32)
         info: dict[str, Any] = {
             "tick": out.tick,

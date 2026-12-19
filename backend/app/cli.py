@@ -165,6 +165,8 @@ def cmd_experiment(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
+    if sys.platform == "win32" and not sys.stdout.isatty() and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(prog="cyberimmune-cli", description="CyberImmune CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 

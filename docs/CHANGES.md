@@ -1,5 +1,55 @@
 # Danh sách file đã thêm/sửa (CHANGES)
 
+## 19/12/2026 · Simulation / Mô phỏng · Đánh giá PPO và bộ nhớ
+
+Danh sách tệp trong bản nâng cấp theo module.
+
+- `CyberImmune_Master_Prompt.md`
+- `backend/app/ai/mock.py`
+- `backend/app/ai/openai_compat.py`
+- `backend/app/ai/redaction.py`
+- `backend/app/ai/research.py`
+- `backend/app/ai/service.py`
+- `backend/app/api/routers/ai_router.py`
+- `backend/app/api/routers/experiments_audit_exports.py`
+- `backend/app/cli.py`
+- `backend/app/defense/reward.py`
+- `backend/app/experiments/metrics.py`
+- `backend/app/experiments/runner.py`
+- `backend/app/memory/bank.py`
+- `backend/app/memory/store.py`
+- `backend/app/settings.py`
+- `backend/app/simulation/catalog.py`
+- `backend/app/simulation/engine.py`
+- `backend/app/simulation/env.py`
+- `backend/app/simulation/splits.py`
+- `backend/tests/contracts/test_research_assistant.py`
+- `backend/tests/integration/test_memory_comparison.py`
+- `backend/tests/unit/test_adaptive_protocol.py`
+- `backend/tests/unit/test_env_reward_memory.py`
+- `docs/AC_MATRIX.md`
+- `docs/API_AI.md`
+- `docs/CHANGES.md`
+- `docs/DEMO.md`
+- `docs/EXPERIMENTS.md`
+- `docs/PPO_MEMORY_RESULTS.md`
+- `docs/STATUS.md`
+- `frontend/e2e/cyberimmune.spec.ts`
+- `frontend/src/components/DecisionFlow.tsx`
+- `frontend/src/components/LearningResults.tsx`
+- `frontend/src/components/ResearchAssistant.tsx`
+- `frontend/src/components/learning.css`
+- `frontend/src/components/research.css`
+- `frontend/src/pages/AIPage.tsx`
+- `frontend/src/pages/ExperimentsPage.tsx`
+- `frontend/src/pages/SimulationPage.tsx`
+- `frontend/src/test/LearningResults.test.tsx`
+- `scripts/setup.ps1`
+- `scripts/start.ps1`
+- `scripts/stop.ps1`
+- `scripts/test-stop.ps1`
+- `scripts/test.ps1`
+
 ## Root, Config & CI
 - `CyberImmune_Master_Prompt.md` – Bản sao đặc tả gốc dự án Capstone 2 CyberImmune
 - `AGENTS.md` – Quy tắc phạm vi, an toàn và lệnh tiếp tục khi đổi phiên
@@ -159,3 +209,108 @@
 - `docs/EXPERIMENTS.md` – Thiết kế thực nghiệm luận án, câu hỏi nghiên cứu và số liệu thực đo
 - `docs/DEMO.md` – Kịch bản demo hội đồng trong 7 phút
 - `docs/LIMITATIONS.md` – Giới hạn mô phỏng và phân định phần nhóm tự phát triển
+
+## 18/12/2026
+### PowerShell
+- scripts/start.ps1 — Lấy thời gian từ chính tiến trình vừa mở.
+- scripts/stop.ps1 — Xác minh thư mục, thời gian, Python và tham số trước khi dừng. Giữ hồ sơ nếu không khớp.
+- scripts/test-stop.ps1 — Thêm bảy ca giả lập.
+- scripts/test.ps1 — Chạy kiểm thử dừng dịch vụ.
+### Backend
+- backend/app/cli.py — Xuất UTF-8 khi chuyển hướng stdout trên Windows.
+- backend/app/experiments/runner.py — Escape Unicode cho JSON in ra console.
+### Tài liệu
+- docs/STATUS.md — Ghi kết quả chạy lại.
+- docs/AC_MATRIX.md — Bổ sung bằng chứng và giới hạn.
+- docs/CHANGES.md — Liệt kê thay đổi.
+
+### Bổ sung sau E2E
+- scripts/setup.ps1 — Bổ sung UTF-8 BOM.
+- backend/app/settings.py — Che ticket trong log Uvicorn.
+
+## 18/12/2026 — Đối chứng PPO và bộ nhớ trên cùng trạng thái
+
+### Đặc tả
+- CyberImmune_Master_Prompt.md — Làm rõ giả thuyết, phép đối chứng, quy tắc kiểm chứng và demo.
+
+### Backend
+- backend/app/experiments/metrics.py — So sánh đề xuất trước duyệt khi che bộ nhớ, đếm riêng tình huống lặp lại.
+- backend/app/experiments/runner.py — Ghi kết quả theo seed và tập vào JSON và Markdown.
+- backend/tests/unit/test_env_reward_memory.py — Kiểm tra mẫu số, mask và tính bất biến của quỹ đạo.
+- backend/tests/integration/test_memory_comparison.py — Kiểm tra báo cáo với PPO thật.
+
+### Tài liệu
+- docs/EXPERIMENTS.md — Phương pháp, kết quả smoke và giới hạn của số liệu cũ.
+- docs/AC_MATRIX.md — Đánh giá lại AC13 và AC32–37.
+- docs/STATUS.md — Kết quả kiểm thử và phần còn thiếu.
+- docs/CHANGES.md — Ghi danh sách thay đổi.
+
+## 18/12/2026 — Hướng D
+
+### Nghiên cứu và mô phỏng
+- CyberImmune_Master_Prompt.md — Ghi bốn ưu tiên và yêu cầu kiểm chứng.
+- backend/app/ai/redaction.py — Lọc thông tin họ và tập.
+- backend/app/experiments/metrics.py — Ghi nhận từng tick đánh giá.
+- backend/app/experiments/runner.py — Đối chứng, đo RSS, lưu checkpoint và đánh giá học tiếp.
+- backend/app/memory/bank.py — Điểm hỗ trợ, chống đếm trùng, xung đột và hết hạn.
+- backend/app/memory/store.py — Đồng bộ bằng chứng mới khi gộp.
+- backend/app/simulation/catalog.py — Tập adaptation và gợi ý từ quan sát.
+- backend/app/simulation/engine.py — Tuổi bộ nhớ cộng dồn và ID bằng chứng.
+- backend/app/simulation/env.py — Tách seed học và seed tình huống.
+- backend/app/simulation/splits.py — Băm đầu vào thực tế và kiểm tra trùng.
+
+### Giao diện
+- frontend/src/components/DecisionFlow.tsx — Chọn tick, theo dõi đề xuất và tác động.
+- frontend/src/components/LearningResults.tsx — So sánh seed và mốc học.
+- frontend/src/components/learning.css — Bố cục luồng quyết định.
+- frontend/src/pages/SimulationPage.tsx — Kết nối luồng trực tiếp và phát lại.
+- frontend/src/pages/ExperimentsPage.tsx — Hiển thị mẫu hợp lệ, kết quả và lịch sử.
+
+### Kiểm thử
+- backend/tests/integration/test_memory_comparison.py — Kiểm tra checkpoint và tập học.
+- backend/tests/unit/test_adaptive_protocol.py — Seed, manifest, bộ nhớ và điều kiện giữ ứng viên.
+- backend/tests/unit/test_env_reward_memory.py — Đổi nhãn ẩn trên cùng quan sát.
+- frontend/src/test/LearningResults.test.tsx — Trường hợp thiếu dữ liệu và rollback.
+- frontend/e2e/cyberimmune.spec.ts — Phát lại và chạy thí nghiệm qua UI.
+
+### Tài liệu
+- docs/AC_MATRIX.md — Phạm vi kiểm chứng mới.
+- docs/STATUS.md — Tiến độ sau nghiên cứu.
+- docs/DEMO.md — Phân biệt dữ liệu demo và research.
+- docs/EXPERIMENTS.md — Giao thức mới và phân tách lịch sử.
+- docs/PPO_MEMORY_RESULTS.md — Báo cáo từ artifact thực đo.
+- docs/CHANGES.md — Danh sách file.
+
+## Trợ lý nghiên cứu AI · Lựa chọn D
+
+### Backend
+- backend/app/ai/research.py — Tạo dữ liệu đối chiếu, kiểm tra cosine và gợi ý từ chỉ số.
+- backend/app/ai/service.py — Xác minh bằng chứng, giới hạn thử lại và đo độ trễ.
+- backend/app/ai/mock.py — Phản hồi thử nghiệm nghiên cứu.
+- backend/app/ai/redaction.py — Ràng buộc riêng theo tác vụ.
+- backend/app/ai/openai_compat.py — Giữ đúng trường usage nhà cung cấp trả.
+- backend/app/api/routers/ai_router.py — Kiểm quyền phiên và cung cấp dữ liệu nghiên cứu.
+
+### Giao diện và kiểm thử
+- frontend/src/pages/AIPage.tsx — Mở trang nghiên cứu và hiển thị mức dùng.
+- frontend/src/components/ResearchAssistant.tsx — Chọn nguồn, bảng bằng chứng, tải TXT.
+- frontend/src/components/research.css — Bố cục kết quả.
+- backend/tests/contracts/test_research_assistant.py — Phân quyền, giới hạn dữ liệu, phản hồi và quota.
+- frontend/e2e/cyberimmune.spec.ts — Kiểm tra tư vấn, tải và quyền Viewer.
+
+### Tài liệu
+- CyberImmune_Master_Prompt.md — Ràng buộc trợ lý nghiên cứu.
+- docs/API_AI.md — Hướng dẫn, giới hạn và API.
+- docs/DEMO.md — Cách minh họa tư vấn.
+- docs/STATUS.md — Kết quả chạy lại.
+- docs/AC_MATRIX.md — Bằng chứng liên quan.
+- docs/CHANGES.md — Nhật ký thay đổi.
+
+
+## 19/12/2026 · Simulation / Mô phỏng · Chẩn đoán F1
+
+- backend/app/experiments/metrics.py — diagnostics phân biệt hai mẫu số F1 bằng 0, đếm sự cố chưa khống chế và đề xuất phòng vệ có hành động thực thi khác (changed_defensive_actions). episode_endings ghi seed, số tick và lý do kết thúc trong kết quả đánh giá.
+- backend/tests/unit/test_env_reward_memory.py — kiểm tra ba trường hợp F1.
+- docs/STATUS.md — tiến độ backend.
+- docs/AC_MATRIX.md — bằng chứng AC34.
+- docs/CHANGES.md — lịch sử thay đổi.

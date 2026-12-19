@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest, downloadTextFile } from '../api/client';
+import { LearningResults } from '../components/LearningResults';
 import { useAuth } from '../hooks/useAuth';
 
 export const ExperimentsPage: React.FC = () => {
@@ -8,6 +9,8 @@ export const ExperimentsPage: React.FC = () => {
   const [items, setItems] = useState<any[]>([]);
   const [selected, setSelected] = useState<any>(null);
   const [suite, setSuite] = useState<'abc' | 'arch' | 'forgetting'>('abc');
+  const [penalty, setPenalty] = useState(0);
+  const [steps, setSteps] = useState(512);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -32,7 +35,8 @@ export const ExperimentsPage: React.FC = () => {
     try {
       const res = await apiRequest('/api/v1/experiments/run', {
         method: 'POST',
-        body: JSON.stringify({ suite, profile: 'smoke', timesteps: 512, eval_episodes: 4 }),
+        body: JSON.stringify({ suite, profile: 'smoke', timesteps: steps,
+          ...(suite === 'forgetting' ? { cooldown_penalty: penalty } : { eval_episodes: 4 }) }),
       });
       await load();
       setSelected({ id: (res as any).exp_id, suite, profile: 'smoke', summary: res });
@@ -62,11 +66,21 @@ export const ExperimentsPage: React.FC = () => {
       {canRun && (
         <div className="card">
           <div className="row">
-            <select className="input" value={suite} onChange={(e) => setSuite(e.target.value as any)}>
+            <select aria-label="Loại thí nghiệm" className="input" value={suite} onChange={(e) => setSuite(e.target.value as any)}>
               <option value="abc">Suite A / B / C / C-off (So sánh có & không bộ nhớ)</option>
               <option value="arch">Suite Small / Base / Deep (So sánh kiến trúc mạng)</option>
-              <option value="forgetting">Suite Forgetting (Đo suy giảm khi học thêm họ mới)</option>
+              <option value="forgetting">Học tiếp và đánh giá khả năng ghi nhớ (Forgetting)</option>
             </select>
+            <label>Bước học ban đầu
+              <select className="input" disabled={busy} value={steps} onChange={e => setSteps(Number(e.target.value))}>
+                {[512, 1024, 2048, 4096].map(n => <option key={n}>{n}</option>)}
+              </select>
+            </label>
+            {suite === 'forgetting' && <label>Phạt cooldown
+              <select className="input" disabled={busy} value={penalty} onChange={e => setPenalty(Number(e.target.value))}>
+                <option value={0}>0 · Mặc định</option><option value={0.15}>0,15 · Thử nghiệm</option>
+              </select>
+            </label>}
             <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void runSmoke()}>
               {busy ? 'Đang chạy smoke experiment...' : 'Chạy Smoke Experiment (ngoại tuyến)'}
             </button>
@@ -78,7 +92,7 @@ export const ExperimentsPage: React.FC = () => {
         </div>
       )}
 
-      <div className="grid-2" style={{ gridTemplateColumns: '1fr 2fr' }}>
+      <div className="grid-2" style={{ gridTemplateColumns: 'minmax(215px, 1fr) minmax(0, 2.5fr)' }}>
         <div className="card">
           <h3>Lịch sử thí nghiệm ({items.length})</h3>
           {!items.length ? (
@@ -90,7 +104,7 @@ export const ExperimentsPage: React.FC = () => {
                   key={e.id}
                   type="button"
                   className={`btn ${selected?.id === e.id ? 'btn-primary' : ''}`}
-                  style={{ textAlign: 'left' }}
+                  style={{ textAlign: 'left', overflowWrap: 'anywhere', whiteSpace: 'normal' }}
                   onClick={() => setSelected(e)}
                 >
                   <div><strong>{e.suite.toUpperCase()}</strong> ({e.profile})</div>
@@ -110,6 +124,13 @@ export const ExperimentsPage: React.FC = () => {
               <div style={{ fontSize: 12, color: '#94a3b8', marginBottom: 8 }}>
                 ID: <code>{selected.id}</code> • Suite: <strong>{selected.suite}</strong> • Profile: <strong>{selected.profile}</strong>
               </div>
+              {selected.summary && <LearningResults key={selected.id} data={selected.summary} />}
+              {selected.summary?.episode_counts && (
+                <p>Seed tình huống phân biệt · Quen {selected.summary.episode_counts.test_known_variant?.unique_seeds}
+                  {' · '}Mới {selected.summary.episode_counts.test_novel?.unique_seeds}.
+                  {' '}Số seed học có F1 hợp lệ có thể khác nhau giữa các điều kiện.
+                </p>
+              )}
               {selected.summary?.conditions && (
                 <div className="table-wrap" style={{ marginBottom: 12 }}>
                   <table>
@@ -129,13 +150,17 @@ export const ExperimentsPage: React.FC = () => {
                       {Object.entries(selected.summary.conditions).map(([cname, c]: [string, any]) => (
                         <tr key={cname}>
                           <td><strong>{cname}</strong></td>
-                          <td>{c.f1_mean ?? 'N/A'} ± {c.f1_std ?? 'N/A'}</td>
+                          <td>{c.f1_mean ?? 'N/A'} ± {c.f1_std ?? 'N/A'}
+                            {c.f1_valid != null && <div>{c.f1_valid}/{c.seeds_count} seed</div>}
+                          </td>
                           <td>{c.precision_mean ?? 'N/A'}</td>
                           <td>{c.recall_mean ?? 'N/A'}</td>
                           <td>{c.mean_availability_mean ?? 'N/A'}</td>
                           <td>{c.miss_rate_mean ?? 'N/A'}</td>
                           <td>{c.memory_hit_rate_mean ?? 'N/A'}</td>
-                          <td>{c.novel_f1_mean ?? 'N/A'}</td>
+                          <td>{c.novel_f1_mean ?? 'N/A'}
+                            {c.novel_f1_valid != null && <div>{c.novel_f1_valid}/{c.seeds_count} seed</div>}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -163,7 +188,7 @@ export const ExperimentsPage: React.FC = () => {
                           <td><strong>{r.preset}</strong></td>
                           <td>{r.trainable_params?.toLocaleString()}</td>
                           <td>{r.train_seconds}</td>
-                          <td>{r.peak_ram_mb}</td>
+                          <td>{r.peak_ram_mb}{!selected.summary.rss_sample_interval_ms && ' (đầu/cuối)'}</td>
                           <td>{r.inference_p50_ms} / {r.inference_p95_ms}</td>
                           <td>{r.f1 ?? 'N/A'}</td>
                           <td>{r.mean_availability ?? 'N/A'}</td>
@@ -174,7 +199,7 @@ export const ExperimentsPage: React.FC = () => {
                 </div>
               )}
 
-              <pre className="code-block">{JSON.stringify(selected.summary, null, 2)}</pre>
+              <details><summary>Dữ liệu JSON</summary><pre className="code-block">{JSON.stringify(selected.summary, null, 2)}</pre></details>
             </div>
           )}
         </div>

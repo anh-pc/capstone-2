@@ -1,9 +1,38 @@
 # CyberImmune – Trạng thái triển khai (STATUS)
 
-## Test nền
-- Chưa có test nền (dự án khởi tạo mới trên `d:\cap2`).
+## 19/12/2026 · Simulation / Mô phỏng · Đánh giá PPO và bộ nhớ
 
-## Tiến độ hiện tại
+Kiểm tra cục bộ bằng `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -E2E` đạt 58 pytest (1 cảnh báo Starlette), 6 Vitest, 3 Playwright, Ruff, mypy, ESLint, build và smoke ABC. Chưa kiểm chứng Docker, CI từ xa, API thật hay toàn bộ roadmap.
+
+Trong Thí nghiệm → Học tiếp, chọn bước PPO và mức phạt, xem từng mốc rồi tải CSV. So sánh F1 của mốc giữ lại với ứng viên cuối. Chưa thay model đang chạy.
+
+Từ backend chạy `uv run --offline python -m app.experiments.runner --suite forgetting --profile research --timesteps 4096 --cooldown-penalty 0.15` rồi đối chiếu mức 0. Hai lần thăm dò cùng 1 seed và 15 episode validation mỗi mốc trước khi bổ sung kiểm tra xung đột lặp lại. Mức 0 giữ mốc 0 với F1 0,0413 (forgetting-research-20261219T085733Z-c45589). Mức 0,15 giữ mốc 2 với F1 0,0411 (forgetting-research-20261219T085753Z-cc2af4). Khả dụng cùng 0,5465. Giữ mặc định 0. Xem artifacts/experiments/<id>/summary.json và checkpoints/round-* trên máy chạy.
+
+Smoke abc-smoke-20261219T090356Z-f14920 ghi nhận 10/64 tick quen và 4/41 tick mới đổi đề xuất khi che bộ nhớ. F1 C trừ B trên tập quen bằng 0 với 1 cặp hợp lệ. Chưa đủ bằng chứng về hiệu quả.
+
+## Hiện tại · Trợ lý nghiên cứu AI · Simulation / Mô phỏng
+
+Bổ sung ba tác vụ tư vấn trên UI và API, tải báo cáo TXT, kiểm quyền phiên riêng, lọc dữ liệu và giới hạn thử lại. Xem [hướng dẫn](API_AI.md). Chưa chọn nhà cung cấp. Dùng Offline, Mock và HTTP giả lập. Không kết nối API AI thật, không thay đổi PPO hay bộ nhớ qua trợ lý. Chưa kiểm chứng API native, phí thật và hạn mức khi có nhiều yêu cầu đồng thời.
+
+Kết quả `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -E2E` exit 0. PowerShell 7, pytest 54 (1 cảnh báo Starlette), Vitest 5, Playwright 3. Ruff, mypy 72 file, ESLint, TypeScript, build và smoke ABC đạt. Không chạy lại benchmark độc lập hoặc research dài trong lượt trợ lý AI.
+
+## Lịch sử 18/12/2026 · Simulation / Mô phỏng
+
+Đã triển khai cả bốn phần theo lựa chọn D. [Kết quả, giới hạn và lệnh chạy](PPO_MEMORY_RESULTS.md). Đã chạy smoke rồi research cho ABC, forgetting và arch. Mỗi tập ABC có 1.000 seed tình huống và 4.000 lượt đánh giá. Chỉ 2/5 cặp F1 quen và 1/5 cặp F1 mới đủ hai vế khi so C với B. Giữ checkpoint gốc trong thí nghiệm học tiếp. Không thay model đang hoạt động.
+
+`powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -E2E` exit 0. PowerShell 7, pytest 47, Vitest 5, Playwright 2. Ruff, mypy, ESLint, TypeScript và build qua. Có một cảnh báo Starlette/httpx. Smoke cuối `abc-smoke-20261218T150624Z-154bd5`. Chưa kiểm tay toàn bộ UI, clone sạch, benchmark độc lập, Docker và AI thật trong lượt này.
+
+Ưu tiên tiếp theo là phân tích F1 thiếu, tỷ lệ bỏ sót và hành động bị chặn trên validation. Chưa dùng các tập test vừa đo để tinh chỉnh. Ghi thêm lý do kết thúc từng episode trong manifest khi mở rộng.
+
+## Lịch sử trước nâng cấp D ngày 18/12/2026
+
+Đã nâng cấp prompt, giữ 44 AC và thêm phép đo đề xuất PPO khi che bộ nhớ trên cùng trạng thái của C. Xem [phương pháp và kết quả](EXPERIMENTS.md#so-sanh-cung-trang-thai). Từ backend chạy `uv run --offline ruff check .`, `uv run --offline mypy app`, `uv run --offline pytest -q` đều đạt (39 test, 1 cảnh báo Starlette). Lệnh `uv run --offline python -m app.experiments.runner --profile smoke --suite abc` tạo `abc-smoke-20261218T143836Z-222b09`. Trên tập quen có 2/100 tick khớp đổi đề xuất, riêng họ lặp lại là 0/8. Chưa chạy lại research, benchmark, frontend hay E2E sau thay đổi này.
+
+Kế tiếp kiểm tra nhãn gián tiếp AC13, sửa manifest AC33 trước khi tái lập nghiên cứu. Các vấn đề AC32–37 được ghi ở đầu AC_MATRIX. Các kết quả dưới đây thuộc phiên bản trước.
+
+## Lịch sử khởi tạo
+
+## Tiến độ ghi nhận trước khi nâng cấp prompt
 - Đã hoàn tất triển khai toàn bộ hệ thống Backend, Frontend, CLI, PowerShell scripts (UTF-8 BOM), CI workflow, kiểm thử unit/integration/contract/Vitest/Playwright E2E, tài liệu chuyên sâu và chạy xong toàn bộ thực nghiệm luận án (`abc` 5 seed × 200 ep, `arch`, `forgetting`) + `benchmark.ps1` trực tiếp trên máy đích Dell Vostro 15 3510 (i5-1135G7, RAM 23.74 GiB).
 
 ## Lệnh đã chạy & kết quả thực
@@ -19,6 +48,14 @@
 - `scripts\benchmark.ps1`: PASS (`benchmark_20261217T171527Z.json`: 1.000 ep eval trong 15.999s, `.venv` 763.13 MB, `artifacts` 2.48 MB).
 - Kiểm chứng bản sao clone sạch trong đường dẫn có dấu cách (`D:\cyber immune clone`): `setup.ps1` + `test.ps1` + `start.ps1`/`/ready`/`stop.ps1` + `demo.ps1 -NoBrowser`/`/ready`/`stop.ps1` đều PASS (exit 0) và đã dọn dẹp thư mục tạm.
 
-## Trạng thái hoàn tất
+## Đánh giá lịch sử theo prompt cũ
 - Toàn bộ AC bắt buộc **AC01–AC40** đã triển khai và kiểm chứng (ghi chú rõ AC22/AC24 kiểm chứng bằng MockTransport/Offline, chưa gọi API AI trả phí thật).
 - Phần nên có: **AC42**, **AC43** Đạt; **AC41** Đạt ở tầng Lab Adapter unit test, Chưa kiểm chứng Docker runtime do máy không cài Docker; **AC44** đã tài liệu hóa quy trình mở rộng native adapter (Chưa đạt vì chưa có tài liệu nhà cung cấp cụ thể).
+
+## Kiểm tra lại ngày 18/12/2026 (Simulation / Mô phỏng)
+Kết luận AC01–40 ở trên là báo cáo cũ. Lần này scripts/test.ps1 -E2E exit 0 sau khi sửa lỗi CP1252 ở runner và CLI seed. PowerShell 7 ca, pytest 36 (1 cảnh báo Starlette), Vitest 3, Playwright 1 (31,0 giây), lint, typecheck, build và abc-smoke-20261218T142906Z-326835 đều qua. Start/ready/stop cổng 18763 thành công. Chưa chạy lại clone sạch, benchmark, nghiên cứu dài, Docker, AI thật hay kiểm tay toàn bộ UI. Đã che ticket trong cả hai dòng log WebSocket của E2E. Đã bổ sung BOM và kiểm tra cú pháp setup.ps1.
+
+
+## 19/12/2026 · Simulation / Mô phỏng · Chẩn đoán F1
+
+Backend thêm diagnostics và episode_endings cho kết quả đánh giá mới. Pytest 54 → 55 đạt, 1 cảnh báo Starlette. Chưa chạy lại research. Giữ nguyên PPO và F1.

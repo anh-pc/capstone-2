@@ -1,18 +1,20 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.ai import research
 from app.ai.service import AIService
 from app.api.errors import AppError, get_trace_id
+from app.api.routers.runs_events import _get_visible_run_or_404
 from app.api.security import get_current_user, require_roles
 from app.domain.enums import Role
 from app.persistence.db import get_db
-from app.persistence.models import AIRequestLog, Run, StepRecord, User
+from app.persistence.models import AIRequestLog, ExperimentRun, StepRecord, TrainingJob, User
 
 router = APIRouter(prefix="/ai", tags=["ai"])
 
@@ -90,6 +92,7 @@ def explain_event(
         rec = db.get(StepRecord, body.step_id)
         if rec is None:
             raise AppError("EVENT_NOT_FOUND", f"Không tìm thấy bước {body.step_id}", status_code=404)
+        _get_visible_run_or_404(db, user, rec.run_id)
         ev_data = (rec.payload or {}).get("event", {})
         raw = {
             "event_id": rec.event_id,
@@ -130,6 +133,7 @@ def explain_blue_decision(
     rec = db.get(StepRecord, body.step_id)
     if rec is None:
         raise AppError("EVENT_NOT_FOUND", f"Không tìm thấy bước {body.step_id}", status_code=404)
+    _get_visible_run_or_404(db, user, rec.run_id)
     p = rec.payload or {}
     raw = {
         "event_id": rec.event_id,
@@ -162,9 +166,7 @@ def summarize_run(
     user: User = Depends(require_roles(Role.ANALYST, Role.ADMIN)),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    run = db.get(Run, body.run_id)
-    if run is None:
-        raise AppError("RUN_NOT_FOUND", f"Không tìm thấy phiên mô phỏng {body.run_id}", status_code=404)
+    run = _get_visible_run_or_404(db, user, body.run_id)
     steps = (
         db.execute(
             select(StepRecord).where(StepRecord.run_id == run.id).order_by(StepRecord.seq.desc()).limit(10)
@@ -172,9 +174,8 @@ def summarize_run(
         .scalars()
         .all()
     )
-    allowed = [s.event_id for s in steps] or [run.id]
+    allowed = [s.event_id for s in steps] or ["run_metrics"]
     raw = {
-        "run_id": run.id,
         "seed": run.seed,
         "status": run.status,
         "current_tick": run.current_tick,
@@ -190,3 +191,62 @@ def summarize_run(
         actor=user.username,
         trace_id=get_trace_id(request),
     )
+
+
+class ResearchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    source: Literal["training", "experiment", "memory"]
+    source_id: str | None = Field(default=None, min_length=1, max_length=64)
+
+
+@router.get("/research-sources")
+def research_sources(
+    _user: User = Depends(require_roles(Role.ANALYST, Role.ADMIN)),
+    db: Session = Depends(get_db),
+) -> list[dict[str, str]]:
+    jobs = db.scalars(select(TrainingJob).where(
+        TrainingJob.status == "completed"
+    ).order_by(TrainingJob.created_at.desc()).limit(30))
+    options = [
+        {"source": "training", "id": job.id,
+         "label": f"PPO · {job.profile} · seed {job.seed} · {job.id[:8]}"}
+        for job in jobs if (job.validation_metrics or {}).get("ppo")
+    ]
+    runs = db.scalars(select(ExperimentRun).where(
+        ExperimentRun.status == "completed", ExperimentRun.suite == "abc"
+    ).order_by(ExperimentRun.created_at.desc()).limit(30))
+    options.extend({"source": "experiment", "id": exp.id, "label": exp.id} for exp in runs
+                   if exp.summary.get("paired_differences"))
+    return options
+
+
+@router.post("/research")
+def review_research(
+    body: ResearchRequest,
+    request: Request,
+    user: User = Depends(require_roles(Role.ANALYST, Role.ADMIN)),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    if body.source == "memory":
+        if body.source_id is not None:
+            raise AppError("INVALID_SOURCE", "Chỉ hỗ trợ tổng hợp kho bộ nhớ.", status_code=422)
+        facts = research.memory(db)
+    elif body.source == "training":
+        job = db.get(TrainingJob, body.source_id) if body.source_id else None
+        if job is None:
+            raise AppError("JOB_NOT_FOUND", "Không tìm thấy lần huấn luyện.", status_code=404)
+        facts = research.training(job)
+    else:
+        exp = db.get(ExperimentRun, body.source_id) if body.source_id else None
+        if exp is None:
+            raise AppError("EXPERIMENT_NOT_FOUND", "Không tìm thấy thí nghiệm.", status_code=404)
+        facts = research.experiment(exp)
+
+    task = f"review_{body.source}"
+    _, checklist = research.research_advice(task, facts)
+    service = AIService()
+    answer = service.explain(
+        db, task=task, raw_payload=facts, allowed_evidence_ids=list(facts),
+        actor=user.username, trace_id=get_trace_id(request),
+    )
+    return {**answer, "evidence": facts, "checklist": checklist, "advisory_only": True}

@@ -98,6 +98,8 @@ test('CyberImmune E2E: login, layer workflow, simulation, approvals, replay, exp
   // 5. Replay shows "Phát lại" badge
   await page.getByRole('button', { name: 'Phát lại (Replay)' }).click();
   await expect(page.getByTestId('replay-badge')).toContainText('Phát lại');
+  await expect(page.getByRole('region', { name: 'Luồng quyết định Blue' })).toBeVisible();
+  await expect(page.getByRole('slider', { name: 'Chọn bước quan sát' })).toBeVisible();
 
   // 6. Switch to admin -> Approvals: reject first pending request (verify asset state unchanged) & approve second
   await logout(page);
@@ -155,4 +157,49 @@ test('CyberImmune E2E: login, layer workflow, simulation, approvals, replay, exp
   await page.getByRole('link', { name: 'Mô phỏng', exact: true }).click();
   await expect(page.getByText(/Vai trò Viewer chỉ có quyền quan sát/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Start' })).toHaveCount(0);
+});
+
+test('Analyst compares memory and reviews offline learning checkpoints', async ({ page }) => {
+  await loginAs(page, 'e2e_analyst');
+  await page.getByRole('link', { name: 'Thí nghiệm', exact: true }).click();
+  const run = page.getByRole('button', { name: /Chạy Smoke Experiment/ });
+  await run.click();
+  const comparison = page.getByRole('region', { name: 'Đối chứng bộ nhớ' });
+  await expect(comparison).toBeVisible({ timeout: 45000 });
+  await expect(comparison.getByText('Đổi khi khớp')).toBeVisible();
+  await comparison.getByLabel('Chọn nhóm đối chứng').selectOption('3');
+  await expect(comparison.getByText(/Không có sự kiện/)).toBeVisible();
+  await page.getByLabel('Loại thí nghiệm').selectOption('forgetting');
+  await page.getByLabel('Phạt cooldown').selectOption('0.15');
+  await run.click();
+  const learning = page.getByRole('region', { name: 'Kết quả học tiếp' });
+  await expect(learning).toBeVisible({ timeout: 45000 });
+  await expect(learning.getByRole('row')).toHaveCount(4);
+  await expect(learning.getByText(/Phạt cooldown khi học 0.15/)).toBeVisible();
+  await learning.getByLabel('Chọn checkpoint').selectOption('2');
+  await expect(learning.getByRole('link', { name: 'Tải CSV' })).toBeVisible();
+  await expect(learning.getByText(/Giữ mốc [012]/)).toBeVisible();
+  await expect(page.getByTestId('mode-label')).toContainText('Simulation');
+});
+
+test('Analyst reviews simulated memory offline without applying changes', async ({ page }) => {
+  await loginAs(page, 'e2e_analyst');
+  await page.getByRole('link', { name: 'Trợ lý AI', exact: true }).click();
+  const area = page.getByRole('region', { name: 'Phân tích nghiên cứu' });
+  await area.getByRole('button', { name: 'Kho bộ nhớ' }).click();
+  await area.getByRole('button', { name: 'Phân tích ngay' }).click();
+  const answer = area.getByRole('article', { name: 'Kết quả tư vấn' });
+  await expect(answer).toContainText('Offline');
+  await expect(answer).toContainText('Mâu thuẫn');
+  await expect(answer).toContainText('Chưa áp dụng thay đổi nào');
+  const download = page.waitForEvent('download');
+  await answer.getByRole('button', { name: 'Tải báo cáo TXT' }).click();
+  expect((await download).suggestedFilename()).toBe('cyberimmune-review.txt');
+  await area.getByRole('button', { name: 'Huấn luyện PPO' }).click();
+  await expect(answer).toHaveCount(0);
+  await logout(page);
+  await loginAs(page, 'e2e_viewer');
+  await page.goto('/ai');
+  await expect(page.getByRole('heading', { name: 'Trợ lý nghiên cứu AI' })).toBeVisible();
+  await expect(area).toHaveCount(0);
 });

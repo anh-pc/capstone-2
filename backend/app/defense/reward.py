@@ -15,6 +15,7 @@ class RewardWeights:
     w_cost: float = 0.2
     clip_min: float = -10.0
     clip_max: float = 10.0
+    cooldown_penalty: float = 0.0
 
 
 @dataclass
@@ -47,6 +48,7 @@ def compute_step_reward(
     availability: float,
     executed_actions: list[ActionType],
     invalid_slot_penalty: float = 0.0,
+    cooldown_skipped: bool = False,
     weights: RewardWeights | None = None,
 ) -> RewardBreakdown:
     """
@@ -67,6 +69,8 @@ def compute_step_reward(
     cost_sum = sum(ACTION_COST.get(a, 0.0) for a in executed_actions)
     cost_term = -w.w_cost * cost_sum - float(invalid_slot_penalty)
 
+    if cooldown_skipped:
+        cost_term -= w.cooldown_penalty
     raw_total = protect_term + miss_term + fp_term + disrupt_term + cost_term
     clipped_total = max(w.clip_min, min(w.clip_max, raw_total))
     return RewardBreakdown(

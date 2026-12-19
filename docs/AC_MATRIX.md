@@ -1,6 +1,57 @@
 # Ma trận tiêu chí chấp nhận (AC01–AC44)
 
-## Phần bắt buộc (AC01–AC40)
+## 19/12/2026 · Simulation / Mô phỏng · Đánh giá PPO và bộ nhớ
+
+Bổ sung bằng chứng cho AC16–18, AC34–35 và AC37. Chạy scripts/test.ps1 -E2E. test_cooldown_penalty_is_opt_in kiểm tra mặc định. test_delayed_actions_count_once_per_actual_asset đếm theo thiết bị thực thi. test_different_actions_quarantine_all_conflicting_records kiểm tra xung đột lặp lại. test_bootstrap_uses_complete_seed_pairs dùng bootstrap phân vị 95% trên 10.000 mẫu ghép theo seed, seed lấy mẫu 42, dưới 5 cặp trả N/A. Đây là lựa chọn thăm dò. test_adaptation_checkpoints_and_no_test_training và Playwright kiểm tra mốc giữ lại và giao diện validation. Không mở rộng kết luận sang duyệt Admin hay CI.
+
+## Trợ lý AI · Kiểm tra bổ sung
+
+| AC | Phạm vi | Trạng thái | File và bằng chứng |
+|---|---|---|---|
+| AC04 | Phiên riêng và phân quyền trợ lý | Đạt | ai_router.py, test_private_run_not_visible_to_other_analyst, test_research_roles_and_input |
+| AC21–22 | Cấu hình Offline và mock HTTP | Đạt | service.py, test_ai_contracts_and_canary.py. Kết nối Live chưa kiểm chứng |
+| AC23 | Phân tích PPO, ABC, bộ nhớ chỉ đọc | Đạt | research.py, test_review_validation_and_paired_results, test_local_cross_check_does_not_change_verified_records, test_only_aggregates_leave_memory_and_evidence_is_required |
+| AC24 | Lượt thử còn lại và usage thiếu | Đạt | openai_compat.py, test_one_remaining_attempt_and_partial_token_usage. Chưa thử đồng thời |
+| AC29/38 | UI, tải TXT và Viewer | Đạt | ResearchAssistant.tsx, cyberimmune.spec.ts, 3 Playwright qua trên máy local |
+| AC44 | Adapter native | Chưa kiểm chứng | Chưa có thông tin nhà cung cấp |
+
+Từ backend chạy `uv run --offline pytest -q tests/contracts`. Từ gốc chạy `powershell -ExecutionPolicy Bypass -File scripts/test.ps1 -E2E`. Không gọi nhà cung cấp thật.
+
+## Cập nhật sau hướng D · 18/12/2026
+
+Bảng này ưu tiên hơn các đánh giá cũ bên dưới. Trạng thái áp dụng cho phạm vi đã kiểm tra trong từng dòng. [Báo cáo research](PPO_MEMORY_RESULTS.md) ghi lệnh, số liệu và file thực đo. Từ backend chạy `uv run --offline pytest -q`. Từ gốc chạy `powershell -ExecutionPolicy Bypass -File scripts/test.ps1 -E2E`.
+
+| AC | Trạng thái | Phạm vi và bằng chứng |
+|---|---|---|
+| AC13 | Đạt | catalog.py, redaction.py, test_observations_memory_and_ai_independent_of_hidden_labels, giữ nguyên quan sát và đổi nhãn trong fixture |
+| AC17–18 | Đạt | bank.py, engine.py, test_memory_support_expiry_and_freezing và test_different_actions_quarantine_all_conflicting_records |
+| AC19–20 | Chưa kiểm chứng | Đã kiểm tra nhánh học tiếp riêng bằng test_offline_retention_gate. Không kích hoạt model ứng dụng hoặc kiểm tay quy trình Admin trong lượt này |
+| AC29–30 | Chưa kiểm chứng | DecisionFlow.tsx, LearningResults.tsx, cyberimmune.spec.ts, 2 E2E qua. Chưa kiểm tay mọi kích thước và bàn phím |
+| AC32 | Đạt | metrics.py, runner.py, test_abc_same_state_report, ABC research ghép đủ 4 điều kiện trên hai tập |
+| AC33 | Đạt | splits.py, env.py, test_real_duplicate_with_changed_ids_fails, test_disjoint_episode_seeds_and_adaptation. Hai manifest ABC và forgetting không báo trùng |
+| AC34 | Đạt | metrics.py, runner.py, test_metrics_hand_computed_fixture_and_zero_denominator_na. Hiệu F1 thiếu trong forgetting giữ null |
+| AC35 | Đạt | runner.py, test_pairing_by_seed_with_zero_and_missing, 5 seed × 200 episode mỗi tập và điều kiện. Số cặp F1 hợp lệ ghi riêng |
+| AC36 | Đạt | runner.py, arch research 3 preset, 1 seed, đo RSS mỗi 20 ms |
+| AC37 | Đạt | runner.py, test_adaptation_checkpoints_and_no_test_training. Hai ứng viên cùng đánh giá lại 15 seed validation, học trên adaptation |
+| AC38 | Chưa kiểm chứng | Bộ test local exit 0, chưa chạy CI từ xa |
+
+## Lịch sử rà soát trước hướng D ngày 18/12/2026
+
+Bảng sau thay thế đánh giá cũ cho các AC liên quan. Các dòng lịch sử còn lại chưa được xác minh lại trong lượt này. Phép đo mới chỉ hoàn thành một phần AC32.
+
+| AC | Trạng thái | Bằng chứng và kiểm tra cần làm |
+|---|---|---|
+| AC13 | Chưa kiểm chứng | `catalog.py` tạo gợi ý từ nhãn. Cần thử đổi nhãn trong fixture giữ nguyên quan sát, kiểm tra toàn bộ đầu vào PPO, bộ nhớ và AI. Chưa kết luận Blue nhận nhãn. |
+| AC32 | Chưa kiểm chứng | `experiments/metrics.py`, `runner.py`. Phép so sánh cùng trạng thái đã đạt theo 3 test dưới đây. Cần chứng minh lịch ngoại sinh ghép cặp bằng manifest đầy đủ. |
+| AC33 | Chưa đạt | `runner.py` tạo manifest từ `seeds[0]`. `simulation/splits.py` băm cả tên tập và seed. Cần lưu mọi seed và test âm với nội dung trùng mang ID khác. |
+| AC34 | Chưa đạt | `run_forgetting_suite` thay F1 thiếu bằng 0 khi tính hiệu. Cần giữ N/A nếu thiếu một vế. |
+| AC35 | Chưa đạt | `run_abc_suite` chưa công bố số cặp hợp lệ và seed bị thiếu cho từng phép so sánh. Cần đối chiếu 1.000 lượt với số seed tình huống phân biệt, xem EXPERIMENTS. |
+| AC36 | Chưa đạt | `_train_ppo` chỉ lấy max RAM trước và sau học. Cần đo trong khi học để báo đỉnh. |
+| AC37 | Chưa đạt | `run_forgetting_suite` dùng `test_novel` cho giai đoạn học thêm của suite này. Cần tập adaptation độc lập. |
+
+Từ `backend`, chạy `uv run --offline pytest -q -k same_state` cho `test_same_state_memory_counts_and_missing_denominators`, `test_same_state_memory_only_masks_features_without_second_step` và `test_abc_same_state_report`. Cả ba đã qua trong bộ 39 test. Bằng chứng smoke nằm trong `artifacts/experiments/abc-smoke-20261218T143836Z-222b09/{summary.json,report.md}`.
+
+## Lịch sử phần bắt buộc (AC01–AC40)
 
 | AC | Nhóm | Trạng thái | File liên quan | Test ID | Lệnh kiểm chứng | Bằng chứng |
 |---|---|---|---|---|---|---|
@@ -53,3 +104,17 @@
 | AC42 | Compare Runs + SVG | Đạt | `backend/app/api/routers/runs_events.py`, `svg.py`, `ComparePage.tsx` | Build + API routes | `/api/v1/runs/compare`, `/api/v1/runs/compare.svg` | So sánh diff layer/model/metrics hai run và xuất biểu đồ SVG luận án |
 | AC43 | Presentation Mode | Đạt | `frontend/src/pages/PresentationPage.tsx` | Build + UI route | `/presentation` | Có timeline trượt, chú thích 8 lớp, nút phát lại gắn nhãn `Phát lại` |
 | AC44 | Native AI Adapter | Chưa đạt – chưa có tài liệu nhà cung cấp | `docs/API_AI.md` | - | - | Đã tài liệu hóa giao thức mở rộng `AIProvider`; không suy đoán giao thức từ tên khóa API |
+
+## Bằng chứng bổ sung 18/12/2026
+Các dòng trên là kết quả lịch sử. Các kiểm tra sau chỉ xác nhận phạm vi ghi trong bảng.
+
+| AC | Phạm vi | Kết quả | File | Test ID | Lệnh | Bằng chứng |
+|---|---|---|---|---|---|---|
+| AC01 | Dừng tiến trình | Đạt | scripts/start.ps1, scripts/stop.ps1 | test-stop.ps1 | scripts/test.ps1 | 7/7 và cổng 18763 hết LISTEN sau stop |
+| AC38 | Offline Windows | Đạt | backend/app/cli.py, backend/app/experiments/runner.py | abc smoke, cyberimmune.spec.ts | scripts/test.ps1 -E2E | exit 0, abc-smoke-20261218T142906Z-326835, Playwright 1/1 |
+| AC04/28 | Che ticket trong log | Đạt | backend/app/settings.py | Playwright | scripts/test.ps1 -E2E | 2/2 dòng chứa ticket=[REDACTED] |
+
+
+## 19/12/2026 · Simulation / Mô phỏng · Chẩn đoán F1
+
+AC34 bổ sung test_missing_f1_diagnostics trong backend/tests/unit/test_env_reward_memory.py. Từ backend chạy uv run --offline pytest -q. Đã kiểm tra thiếu dự đoán dương, thiếu mẫu dương và F1 hợp lệ.

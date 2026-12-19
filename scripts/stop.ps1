@@ -27,14 +27,17 @@ if ($null -ne $cimProc -and $null -ne $cimProc.CommandLine) {
     $cmdLine = [string]$cimProc.CommandLine
 }
 
-$startMatches = ($rec.start_time_utc -eq "") -or ($actualStartUtc -eq $rec.start_time_utc)
-$cmdMatches = ($cmdLine -like "*uvicorn*") -and ($cmdLine -like "*app.main:app*")
+$expectedPython = Join-Path $RepoRoot "backend\.venv\Scripts\python.exe"
+$expectedArgs = "-m uvicorn app.main:app --host $($rec.host) --port $($rec.port)"
+$commandPattern = '^"?' + [regex]::Escape($expectedPython) + '"?\s+' + [regex]::Escape($expectedArgs) + '$'
+$startMatches = $actualStartUtc -eq $rec.start_time_utc
+$cmdMatches = ($rec.repo_root -eq $RepoRoot) -and ($rec.marker -eq "uvicorn app.main:app") -and
+    ($cimProc.ExecutablePath -eq $expectedPython) -and ($cmdLine.TrimEnd() -match $commandPattern)
 
-if ($startMatches -and $cmdMatches) {
-    Stop-Process -Id $targetPid -Force
-    Write-Host "Da dung an toan tien trinh CyberImmune PID=$targetPid." -ForegroundColor Green
-} else {
-    Write-Warning "PID=$targetPid khong khop thoi diem khoi tao hoac dong lenh cua CyberImmune; bo qua de tranh dung nham tien trinh khac."
+if (-not ($startMatches -and $cmdMatches)) {
+    throw "Khong xac minh duoc PID=$targetPid cua CyberImmune. Giu lai pids.json de kiem tra."
 }
 
+Stop-Process -InputObject $proc -Force
+Write-Host "Da dung an toan tien trinh CyberImmune PID=$targetPid." -ForegroundColor Green
 Remove-Item -LiteralPath $PidFile -Force

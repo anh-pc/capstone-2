@@ -1,4 +1,4 @@
-param(
+﻿param(
     [switch]$WithE2E
 )
 

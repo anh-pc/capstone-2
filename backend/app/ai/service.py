@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import time
 import uuid
 from datetime import UTC, datetime
 from typing import Any
@@ -14,10 +15,11 @@ from app.ai.mock import MockAIProvider
 from app.ai.openai_compat import OpenAICompatProvider
 from app.ai.provider import AIProvider, AIProviderError, validate_ai_json_response
 from app.ai.redaction import build_safe_messages, redact_and_minimize_payload
+from app.ai.research import PROMPTS, research_advice
 from app.persistence.models import AICacheEntry, AIRequestLog
 from app.settings import Settings, get_settings, scrub_object, scrub_secrets
 
-PROMPT_VERSION = "v1.0"
+PROMPT_VERSION = "v1.1"
 
 
 def _today_utc() -> str:
@@ -26,7 +28,7 @@ def _today_utc() -> str:
 
 def _compute_optional_cost(settings: Settings, usage: dict[str, int] | None) -> float | None:
     """Compute cost ONLY if both unit prices are configured AND provider returned usage (AC24)."""
-    if not usage:
+    if not usage or "prompt_tokens" not in usage or "completion_tokens" not in usage:
         return None
     if not settings.ai_input_cost_per_1k.strip() or not settings.ai_output_cost_per_1k.strip():
         return None
@@ -49,7 +51,11 @@ def _rule_based_fallback(
     fallback_reason: str,
 ) -> dict[str, Any]:
     """Deterministic Vietnamese rule-based fallback clearly labeled offline (AC24)."""
-    if task == "explain_blue_decision":
+    started = time.perf_counter()
+    if task in PROMPTS:
+        summary, _ = research_advice(task, raw_payload)
+        rec_review = True
+    elif task == "explain_blue_decision":
         action = raw_payload.get("proposal", {}).get("action", "MONITOR")
         summary = (
             f"Giải thích theo luật (offline): Blue đề xuất {action} dựa trên điểm bất thường hiện tại "
@@ -58,9 +64,12 @@ def _rule_based_fallback(
         rec_review = action in ("ISOLATE_LOGICAL", "RESTRICT_TEMP")
     elif task == "post_run_summary":
         ticks = raw_payload.get("current_tick", 0)
+        metrics = raw_payload.get("summary_metrics") or {}
         summary = (
-            f"Giải thích theo luật (offline): Phiên mô phỏng đã xử lý {ticks} tick. "
-            f"Toàn bộ quyết định được lưu kèm trace_id và nhật ký kiểm toán. ({fallback_reason})."
+            f"Phiên mô phỏng đã xử lý {ticks} tick. "
+            f"Cảnh báo: {metrics.get('alerts_count', 'N/A')}. "
+            f"Yêu cầu duyệt đã tạo: {metrics.get('pending_approvals_created', 'N/A')}. "
+            f"Độ khả dụng trung bình: {metrics.get('mean_availability', 'N/A')}."
         )
         rec_review = False
     else:
@@ -79,7 +88,7 @@ def _rule_based_fallback(
         "cache_hit": False,
         "provider": "rules_fallback",
         "model": "deterministic-rules",
-        "latency_ms": 0.2,
+        "latency_ms": round((time.perf_counter() - started) * 1000, 4),
         "usage": None,
         "estimated_cost_usd": None,
         "dropped_evidence_ids": [],
@@ -141,7 +150,7 @@ class AIService:
         ).scalar_one()
         return int(val or 0)
 
-    def _build_provider(self) -> tuple[AIProvider | None, str]:
+    def _build_provider(self, remaining: int) -> tuple[AIProvider | None, str]:
         s = self.settings
         if not s.ai_enabled:
             return None, "Offline"
@@ -154,6 +163,7 @@ class AIService:
                 "model": s.ai_model,
                 "timeout_seconds": s.ai_timeout_seconds,
                 "transport": self._http_transport,
+                "max_retries": min(2, max(0, remaining - 1)),
             }
             if self._sleep_fn is not None:
                 kwargs["sleep_fn"] = self._sleep_fn
@@ -176,17 +186,18 @@ class AIService:
         allowed_set = set(allowed_evidence_ids)
         s = self.settings
 
-        if not s.ai_enabled:
+        empty_memory = task == "review_memory" and sanitized["records"]["total"] == 0
+        if not s.ai_enabled or empty_memory:
             fb = _rule_based_fallback(
                 task=task,
                 raw_payload=sanitized,
                 allowed_evidence_ids=allowed_evidence_ids,
-                fallback_reason="AI_ENABLED=false (chế độ ngoại tuyến)",
+                fallback_reason="Kho chưa có dữ liệu" if empty_memory else "AI_ENABLED=false (chế độ ngoại tuyến)",
             )
             self._log_request(
                 db, task=task, provider="rules_fallback", model_name="deterministic-rules",
                 status="fallback_offline", attempt_count=0, cache_hit=False,
-                latency_ms=0.2, usage=None, cost=None, error_code=None, actor=actor, trace_id=tid,
+                latency_ms=fb["latency_ms"], usage=None, cost=None, error_code=None, actor=actor, trace_id=tid,
             )
             return fb
 
@@ -199,21 +210,26 @@ class AIService:
                 "model": model_key,
                 "prompt_version": PROMPT_VERSION,
                 "provider": s.ai_provider,
+                "endpoint": s.ai_base_url,
             },
             sort_keys=True,
             ensure_ascii=False,
         )
         cache_key = hashlib.sha256(cache_input.encode("utf-8")).hexdigest()
 
+        started = time.perf_counter()
         if not bypass_cache:
             cached = db.get(AICacheEntry, cache_key)
             if cached is not None:
                 resp = dict(cached.response_payload)
                 resp["cache_hit"] = True
+                resp["latency_ms"] = round((time.perf_counter() - started) * 1000, 4)
+                resp["usage"] = None
+                resp["estimated_cost_usd"] = None
                 self._log_request(
                     db, task=task, provider=s.ai_provider, model_name=model_key,
                     status="cache_hit", attempt_count=0, cache_hit=True,
-                    latency_ms=0.5, usage=None, cost=None, error_code=None, actor=actor, trace_id=tid,
+                    latency_ms=resp["latency_ms"], usage=None, cost=None, error_code=None, actor=actor, trace_id=tid,
                 )
                 return resp
 
@@ -230,7 +246,7 @@ class AIService:
             self._log_request(
                 db, task=task, provider="rules_fallback", model_name=model_key,
                 status="quota_exceeded", attempt_count=0, cache_hit=False,
-                latency_ms=0.2, usage=None, cost=None, error_code="AI_QUOTA_EXCEEDED", actor=actor, trace_id=tid,
+                latency_ms=fb["latency_ms"], usage=None, cost=None, error_code="AI_QUOTA_EXCEEDED", actor=actor, trace_id=tid,
             )
             return fb
 
@@ -242,10 +258,17 @@ class AIService:
         )
 
         try:
-            provider, mode_label = self._build_provider()
+            provider, mode_label = self._build_provider(s.ai_daily_request_limit - used)
             assert provider is not None
             ai_res = provider.complete(messages, max_tokens=s.ai_max_output_tokens)
-            parsed_out, dropped_ids = validate_ai_json_response(ai_res.text, allowed_set)
+            try:
+                parsed_out, dropped_ids = validate_ai_json_response(ai_res.text, allowed_set)
+            except AIProviderError as error:
+                error.attempt_count = ai_res.attempt_count
+                raise
+            if task in PROMPTS and not parsed_out.evidence_ids:
+                raise AIProviderError("AI_NO_EVIDENCE", "Phân tích thiếu bằng chứng hợp lệ.",
+                                      attempt_count=ai_res.attempt_count)
             cost = _compute_optional_cost(s, ai_res.usage)
 
             response_payload: dict[str, Any] = scrub_object(
@@ -287,13 +310,13 @@ class AIService:
             self._log_request(
                 db, task=task, provider=s.ai_provider, model_name=model_key,
                 status="error_fallback", attempt_count=exc.attempt_count, cache_hit=False,
-                latency_ms=0.0, usage=None, cost=None, error_code=exc.code, actor=actor, trace_id=tid,
+                latency_ms=round((time.perf_counter() - started) * 1000, 4), usage=None, cost=None, error_code=exc.code, actor=actor, trace_id=tid,
             )
             fb = _rule_based_fallback(
                 task=task,
                 raw_payload=sanitized,
                 allowed_evidence_ids=allowed_evidence_ids,
-                fallback_reason=f"{exc.code}: {exc.message}",
+                fallback_reason=f"{exc.code}: Không nhận được phản hồi AI hợp lệ.",
             )
             fb["error_code"] = exc.code
             return fb

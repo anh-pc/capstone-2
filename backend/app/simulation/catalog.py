@@ -134,6 +134,18 @@ def get_family_profiles_for_split(split: str) -> dict[str, FamilyProfile]:
                 description_vi=p.description_vi,
             )
         return out
+    if split == "adaptation":
+        return {
+            "normal_activity": TRAIN_FAMILIES["normal_activity"],
+            "load_spike": TRAIN_FAMILIES["load_spike"],
+            "adaptation_drift": FamilyProfile(
+                family="adaptation_drift", malicious=True, severity=Severity.HIGH,
+                event_rate_range=(0.32, 0.55), error_rate_range=(0.37, 0.61),
+                priv_anomaly_range=(0.68, 0.84), health_delta_range=(-0.18, -0.08),
+                target_pool=("api-01", "file-01", "ws-02"),
+                description_vi="Sai lệch kết hợp trong giai đoạn học thêm",
+            ),
+        }
     if split == "test_novel":
         return {
             "normal_activity": TRAIN_FAMILIES["normal_activity"],
@@ -208,8 +220,8 @@ class RedSyntheticGenerator:
                 self._incident_counter += 1
                 incident_id = f"inc-{episode}-{self._incident_counter}"
 
-            # Observable hint does NOT leak ground_truth malicious boolean or incident_id
-            obs_hint = "traffic_pattern" if not profile.malicious else "behavioral_signal"
+            # Derive the visible hint only from the observed values.
+            obs_hint = "traffic_pattern" if event_rate >= priv_anomaly else "behavioral_signal"
             ev = SyntheticEvent(
                 event_id=event_id,
                 tick=tick,
@@ -220,10 +232,9 @@ class RedSyntheticGenerator:
                 error_rate=round(error_rate, 4),
                 priv_anomaly=round(priv_anomaly, 4),
                 health_delta=round(health_delta, 4),
-                summary=f"[Mô phỏng] {profile.description_vi} trên {asset_id}",
+                summary=f"[Mô phỏng] {asset_id} · tải {event_rate:.2f} · lỗi {error_rate:.2f}",
                 attributes={
                     "synthetic_only": True,
-                    "split": self.split,
                     "signal_channel": obs_hint,
                 },
             )

@@ -36,7 +36,11 @@ class MockAIProvider:
             except Exception:
                 allowed_ids = []
 
-        if "explain_blue_decision" in user_content:
+        if user_content.startswith("Tác vụ: review_"):
+            summary = "[Mock AI] Đối chiếu số liệu mô phỏng và danh sách kiểm tra trước khi đề xuất thay đổi."
+            recommended = True
+            uncertainty = "high"
+        elif "explain_blue_decision" in user_content:
             summary = (
                 "[Mock AI] Đề xuất của Blue dựa trên điểm bất thường quan sát được và ngữ cảnh bộ nhớ miễn dịch mô phỏng. "
                 "Người vận hành nên đối chiếu tác động khả dụng dịch vụ L7 trước khi phê duyệt."

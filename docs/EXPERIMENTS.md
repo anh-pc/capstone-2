@@ -4,6 +4,35 @@
 
 ---
 
+## Giao thức hiện tại và kết quả 18/12/2026
+
+Xem [kết quả PPO và bộ nhớ](PPO_MEMORY_RESULTS.md) cho toàn bộ số liệu mới, mẫu số hợp lệ và lệnh tái lập. Seed PPO độc lập với seed sự kiện. Mỗi tập dùng vùng seed riêng và mỗi vị trí seed học được cấp khối 100.000 giá trị. ABC và forgetting ghi manifest từ các tick thực dùng. SHA-256 dựa trên tick, tài sản, mức độ và bốn tín hiệu quan sát. ID sự kiện, nhãn, tên tập, seed và hành động không tham gia băm. Khi độ dài khác nhau, kiểm tra nội dung từng tick chung và ghi số tick mỗi điều kiện. Trùng chuỗi ngoài cặp thiết kế hoặc lệch đầu vào chung sẽ dừng báo cáo. Việc này chưa loại trừ tình huống gần giống nhau.
+
+Điểm hỗ trợ của một bản ghi bằng cosine nhân n/(n+1), n là số lần có bằng chứng xác minh bổ sung tính cả lần đầu. Dùng để giải thích. Khi cosine bằng nhau, ưu tiên bản ghi có nhiều lần xác minh hơn. PPO vẫn nhận khối bộ nhớ 22 chiều. Tick tuổi bộ nhớ được cộng dồn trong khi học, đánh giá dùng bản đóng băng và đồng hồ riêng từng episode. Phép so sánh C với C-off tách khỏi đối chứng trên từng trạng thái.
+
+## Lịch sử trước khi thay đổi giao thức
+
+Các mục bên dưới lưu mô tả và kết quả cũ, gồm cách chia seed cũ và cách học thêm từng dùng test_novel. Khi tái lập, dùng hướng dẫn ở báo cáo mới phía trên.
+
+<a id="so-sanh-cung-trang-thai"></a>
+
+## Đối chứng PPO trên cùng trạng thái — Simulation / Mô phỏng
+
+Trong suite ABC, tại mỗi tick của C, giữ nguyên quan sát gốc và tạo một bản sao với 22 giá trị cuối bằng 0, gồm mask và cờ bật bộ nhớ. Cùng model dự đoán tất định hai lần. So sánh cặp (tài sản, hành động) sau xử lý slot không hợp lệ, trước duyệt. Chỉ đưa đề xuất gốc vào mô phỏng. Thời gian suy luận báo cáo loại lần dự đoán phụ. C-off vẫn chạy độc lập cả episode. Đổi đề xuất có thể do cả cờ bật thay đổi, chưa thể quy riêng cho nội dung một ký ức.
+
+Chạy từ `backend` bằng `uv run --offline python -m app.experiments.runner --profile smoke --suite abc`. Đọc `same_state_memory` trong `summary.json` và bảng trong `report.md`. Mỗi dòng theo seed, tập và nhóm. Tỷ lệ đổi là `changed/ticks`, tỷ lệ đổi khi khớp là `changed_on_hit/hits`. Mẫu số 0 cho `null` và `N/A`. Họ `repeated_anomaly` là một nhóm con của toàn tập do bộ chấm điểm xác định sau dự đoán. Nhãn này chưa chứng minh cùng sự cố đã từng được lưu.
+
+Smoke `abc-smoke-20261218T143836Z-222b09`, seed 42, 1.024 bước học mỗi model, 5 episode mỗi điều kiện trên mỗi tập.
+
+| Tập | Nhóm | Đổi / tổng tick | Đổi khi khớp / tick khớp |
+|---|---|---|---|
+| Known | Tất cả | 2/102 | 2/100 |
+| Known | repeated_anomaly | 0/8 | 0/8 |
+| Novel | Tất cả | 0/68 | 0/68 |
+| Novel | repeated_anomaly | N/A | N/A |
+
+Chỉ dùng smoke để kiểm tra cơ chế. Các mục nghiên cứu bên dưới là lịch sử theo giao thức cũ. Trong `abc-research-20261217T170711Z-2e32ba/per_seed.csv`, B, C và C-off mỗi điều kiện có 4/5 F1 Novel hợp lệ. Theo công thức seed học + offset tập + chỉ số episode, 5 dải 200 giá trị cách nhau 101 chỉ có 604 seed tình huống phân biệt mỗi tập. Không suy ra số chuỗi sự kiện phân biệt từ con số này. Manifest cũ chỉ chứa seed học đầu tiên và băm cả tên tập. Cần kiểm tra lại trước khi kết luận về độ độc lập. Số RAM cũ chỉ dựa trên hai thời điểm. Trong suite forgetting cũ, model được học thêm trên test_novel, cần dùng tập adaptation riêng ở lần sau.
+
 ## 1. Câu hỏi nghiên cứu (Research Questions)
 
 - **RQ1 (Tác động của Bộ nhớ miễn dịch – A/B/C/C-off):** Trong cùng kiến trúc PPO Base `[64,64]`, ngân sách bước học, hàm reward, seed ghép cặp và bộ duyệt giả lập, việc bổ sung khối đặc trưng bộ nhớ miễn dịch cosine (`C`) thay đổi như thế nào tới F1, khả dụng dịch vụ, tỷ lệ bỏ sót và tổng quát hóa sang họ bất thường mới (`test_novel`) so với baseline luật cố định (`A`) và PPO tắt bộ nhớ (`B`)?

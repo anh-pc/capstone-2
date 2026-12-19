@@ -9,6 +9,8 @@ $RepoRoot = Split-Path -Parent $ScriptDir
 $BackendDir = Join-Path $RepoRoot "backend"
 $FrontendDir = Join-Path $RepoRoot "frontend"
 
+& (Join-Path $ScriptDir "test-stop.ps1")
+
 # Force offline/mock AI during automated tests (AC22, AC38)
 $env:AI_ENABLED = "false"
 $env:AI_PROVIDER = "mock"

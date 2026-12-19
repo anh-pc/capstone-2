@@ -104,7 +104,7 @@ def scrub_secrets(text: str, extra_secrets: list[str] | None = None) -> str:
     if not text:
         return text
     settings = get_settings()
-    result = text
+    result = re.sub(r"(?i)([?&]ticket=)[^&\s#]+", r"\1[REDACTED]", text)
     secrets_to_mask: list[str] = []
     if settings.ai_api_key and len(settings.ai_api_key) >= 4:
         secrets_to_mask.append(settings.ai_api_key)
@@ -163,6 +163,10 @@ def configure_logging() -> None:
     root_logger = logging.getLogger()
     root_logger.setLevel(getattr(logging, settings.log_level.upper(), logging.INFO))
     scrub_filter = SecretScrubFilter()
+    for name in ("uvicorn.error", "uvicorn.access"):
+        logger = logging.getLogger(name)
+        if not any(isinstance(f, SecretScrubFilter) for f in logger.filters):
+            logger.addFilter(scrub_filter)
     if not root_logger.handlers:
         handler = logging.StreamHandler()
         handler.setFormatter(

@@ -2,10 +2,14 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
+import threading
 import time
 import uuid
 from collections.abc import Sequence
+from copy import deepcopy
+from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -21,11 +25,12 @@ from app.experiments.svg import render_comparison_bar_svg
 from app.layers.schemas import SystemLayersConfig
 from app.memory.bank import MemoryBank
 from app.policy.builder import build_ppo_model
+from app.policy.checkpoint import load_verified_checkpoint, save_checkpoint
 from app.policy.inspector import inspect_ppo_model
 from app.policy.model_config import MODEL_PRESETS, ModelInnerConfig, ModelLayerConfig
 from app.settings import CONFIGS_ROOT, get_settings
 from app.simulation.env import CyberImmuneEnv
-from app.simulation.splits import write_split_manifest
+from app.simulation.splits import EpisodeManifest, episode_seed
 from app.simulation.topology import NetworkTopologyConfig
 
 
@@ -52,6 +57,33 @@ def _agg_stats(values: Sequence[float | None]) -> tuple[float | None, float | No
     return round(float(np.mean(valid)), 4), round(float(np.std(valid)), 4)
 
 
+def paired_stats(left: list[dict[str, Any]], right: list[dict[str, Any]], key: str) -> dict[str, Any]:
+    x = {row["seed"]: row.get(key) for row in left}
+    y = {row["seed"]: row.get(key) for row in right}
+    if len(x) != len(left) or len(y) != len(right):
+        raise ValueError("Duplicate training seed")
+    diffs: list[float | None] = []
+    missing: list[int] = []
+    valid: list[int] = []
+    for seed in sorted(x.keys() | y.keys()):
+        a, b = x.get(seed), y.get(seed)
+        if a is None or b is None:
+            missing.append(seed)
+        else:
+            valid.append(seed)
+            diffs.append(round(float(a) - float(b), 4))
+    mean, std = _agg_stats(diffs)
+    interval = None
+    if len(valid) >= 5:
+        rng = np.random.default_rng(42)
+        values = np.asarray(diffs, dtype=float)
+        samples = rng.choice(values, size=(10000, len(values)), replace=True).mean(axis=1)
+        interval = np.quantile(samples, [0.025, 0.975]).round(4).tolist()
+    return {"bootstrap_ci95": interval, "per_seed": diffs, "mean": mean, "std": std, "valid_seeds": valid,
+            "valid_pairs": len(valid), "total_pairs": len(valid) + len(missing),
+            "missing_seeds": missing, "missing_reason": "missing metric or episode" if missing else None}
+
+
 def _train_ppo(
     *,
     topo: NetworkTopologyConfig,
@@ -61,6 +93,9 @@ def _train_ppo(
     timesteps: int,
     use_memory: bool,
     split: str = "train",
+    manifest: EpisodeManifest | None = None,
+    adaptation_round: int = 0,
+    cooldown_penalty: float = 0.0,
     existing_model: Any | None = None,
     memory_bank: MemoryBank | None = None,
 ) -> tuple[Any, MemoryBank, float, float]:
@@ -71,7 +106,7 @@ def _train_ppo(
     eff_dict = model_cfg.model_dump()
     eff_dict["seed"] = seed
     if eff_dict["n_steps"] > timesteps:
-        eff_dict["n_steps"] = max(64, timesteps)
+        eff_dict["n_steps"] = max(64, (timesteps // 16) * 16)
         while eff_dict["n_steps"] % eff_dict["batch_size"] != 0:
             eff_dict["batch_size"] = max(16, eff_dict["batch_size"] // 2)
     eff_cfg = ModelInnerConfig.model_validate(eff_dict)
@@ -83,9 +118,12 @@ def _train_ppo(
         split=split,
         memory_bank=bank,
         mask_memory=(not use_memory),
-        reward_weights=RewardWeights(),
+        reward_weights=RewardWeights(cooldown_penalty=cooldown_penalty),
         record_verified_memory=use_memory,
         default_seed=seed,
+        manifest=manifest,
+        condition=f"adapt-{adaptation_round}" if adaptation_round else ("C" if use_memory else "B"),
+        scenario_block=adaptation_round or None,
     )
     t0 = time.perf_counter()
     if existing_model is None:
@@ -93,11 +131,25 @@ def _train_ppo(
     else:
         model = existing_model
         model.set_env(env)
-    model.learn(total_timesteps=timesteps, progress_bar=False)
+    stop = threading.Event()
+    peak = mem_before
+
+    def sample_memory() -> None:
+        nonlocal peak
+        while not stop.wait(0.02):
+            peak = max(peak, proc.memory_info().rss / (1024 * 1024))
+
+    sampler = threading.Thread(target=sample_memory, daemon=True)
+    sampler.start()
+    try:
+        model.learn(total_timesteps=timesteps, progress_bar=False, reset_num_timesteps=existing_model is None)
+    finally:
+        stop.set()
+        sampler.join()
+        env.close()
     elapsed = round(time.perf_counter() - t0, 3)
     mem_after = proc.memory_info().rss / (1024 * 1024)
-    env.close()
-    return model, bank, elapsed, round(max(mem_before, mem_after), 2)
+    return model, bank, elapsed, round(max(peak, mem_after), 2)
 
 
 def run_abc_suite(
@@ -126,9 +178,12 @@ def run_abc_suite(
     fig_dir = exp_dir / "figures"
     fig_dir.mkdir(parents=True, exist_ok=True)
 
-    manifest = write_split_manifest(exp_dir / "manifest.json", base_seed=seeds[0], episodes_per_split=eval_episodes)
+    if eval_episodes < 1 or train_timesteps < 1:
+        raise ValueError("Episode and training budgets must be positive")
+    audit = EpisodeManifest(exp_dir / "manifest.json", seeds, [a.id for a in topo.assets], max_ticks)
 
     per_seed_rows: list[dict[str, Any]] = []
+    comparisons: list[dict[str, Any]] = []
     cond_buckets: dict[str, list[dict[str, Any]]] = {
         "A_rules": [],
         "B_ppo_no_memory": [],
@@ -138,18 +193,18 @@ def run_abc_suite(
 
     total_eval_episodes_completed = 0
 
-    for seed in seeds:
-        known_seeds = [seed + 300_000 + i for i in range(eval_episodes)]
-        novel_seeds = [seed + 400_000 + i for i in range(eval_episodes)]
+    for block, seed in enumerate(seeds):
+        known_seeds = [episode_seed("test_known_variant", block, i) for i in range(eval_episodes)]
+        novel_seeds = [episode_seed("test_novel", block, i) for i in range(eval_episodes)]
 
         # Train B (memory masked) and C (memory enabled) with identical architecture, budget, reward, seed
         model_b, _bank_b, time_b, ram_b = _train_ppo(
             topo=topo, layers=layers, model_cfg=base_model_cfg,
-            seed=seed, timesteps=train_timesteps, use_memory=False,
+            seed=seed, timesteps=train_timesteps, use_memory=False, manifest=audit,
         )
         model_c, bank_c, time_c, ram_c = _train_ppo(
             topo=topo, layers=layers, model_cfg=base_model_cfg,
-            seed=seed, timesteps=train_timesteps, use_memory=True,
+            seed=seed, timesteps=train_timesteps, use_memory=True, manifest=audit,
         )
         bank_c.frozen = True  # Strictly freeze before test splits
 
@@ -170,6 +225,8 @@ def run_abc_suite(
                 ppo_model=mdl,
                 memory_bank=mbank,
                 mask_memory=mask_mem,
+                compare_memory=cond_name == "C_ppo_with_memory",
+                manifest=audit, training_seed=seed, condition=cond_name,
                 max_ticks_override=max_ticks,
             )
             m_novel = evaluate_policy_on_episodes(
@@ -181,8 +238,14 @@ def run_abc_suite(
                 ppo_model=mdl,
                 memory_bank=mbank,
                 mask_memory=mask_mem,
+                compare_memory=cond_name == "C_ppo_with_memory",
+                manifest=audit, training_seed=seed, condition=cond_name,
                 max_ticks_override=max_ticks,
             )
+            if cond_name == "C_ppo_with_memory":
+                for split, measured in (("test_known_variant", m_known), ("test_novel", m_novel)):
+                    for group, values in measured["same_state_memory"].items():
+                        comparisons.append({"seed": seed, "split": split, "group": group, **values})
             total_eval_episodes_completed += int(m_known["episodes_completed"])
 
             row = {
@@ -211,6 +274,13 @@ def run_abc_suite(
             per_seed_rows.append(row)
             cond_buckets[cond_name].append(row)
 
+    manifest = audit.finish()
+    for test_split in ("test_known_variant", "test_novel"):
+        episodes = manifest["splits"][test_split]["episodes"]
+        if len(episodes) != len(seeds) * eval_episodes or any(
+            set(ep["consumed"]) != set(cond_buckets) for ep in episodes
+        ):
+            raise ValueError(f"Incomplete pairing for {test_split}")
     # Aggregate mean/std and paired differences (C - B, C - A, C - C_off)
     conditions_summary: dict[str, Any] = {}
     metric_fields = [
@@ -226,20 +296,16 @@ def run_abc_suite(
         }
         for mf in metric_fields:
             m, s = _agg_stats([r.get(mf) for r in rows])
+            agg[f"{mf}_valid"] = sum(r.get(mf) is not None for r in rows)
             agg[f"{mf}_mean"] = m
             agg[f"{mf}_std"] = s
         conditions_summary[cond_name] = agg
 
     def _paired_diff(cond_x: str, cond_y: str, key: str) -> dict[str, Any]:
-        diffs: list[float] = []
-        for rx, ry in zip(cond_buckets[cond_x], cond_buckets[cond_y], strict=True):
-            vx, vy = rx.get(key), ry.get(key)
-            if vx is not None and vy is not None:
-                diffs.append(round(float(vx) - float(vy), 4))
-        m, s = _agg_stats(diffs)
-        return {"per_seed": diffs, "mean": m, "std": s}
+        return paired_stats(cond_buckets[cond_x], cond_buckets[cond_y], key)
 
     paired_diffs = {
+        "C_minus_B_novel_f1": _paired_diff("C_ppo_with_memory", "B_ppo_no_memory", "novel_f1"),
         "C_minus_B_f1": _paired_diff("C_ppo_with_memory", "B_ppo_no_memory", "f1"),
         "C_minus_B_availability": _paired_diff("C_ppo_with_memory", "B_ppo_no_memory", "mean_availability"),
         "C_minus_A_f1": _paired_diff("C_ppo_with_memory", "A_rules", "f1"),
@@ -290,9 +356,22 @@ def run_abc_suite(
         "train_timesteps": train_timesteps,
         "eval_episodes_per_seed_per_split": eval_episodes,
         "episodes_completed_total_known": total_eval_episodes_completed,
+        "episodes_completed_total_novel": sum(r["episodes_novel"] for r in per_seed_rows),
+        "rss_sample_interval_ms": 20,
+        "episode_counts": {
+            name: {
+                "unique_seeds": group["episode_count"],
+                "distinct_consumed_sequences": {
+                    cond: len({row["hashes"][cond] for row in group["episodes"]})
+                    for cond in cond_buckets
+                },
+            }
+            for name, group in manifest["splits"].items() if name.startswith("test_")
+        },
         "split_overlap_passed": manifest["overlap_check"]["passed"],
         "conditions": conditions_summary,
         "paired_differences": paired_diffs,
+        "same_state_memory": comparisons,
         "notes": [
             "C-off dùng cùng checkpoint C nhưng che bộ nhớ khi suy luận; báo cáo riêng vì đây là thay đổi phân phối đầu vào (distribution shift).",
             "Không đặt tiêu chí nghiệm thu là C phải thắng; trình bày trung thực kết quả đo được.",
@@ -309,15 +388,43 @@ def run_abc_suite(
         f"- **Số episode đánh giá hoàn thành (test_known_variant tổng các điều kiện):** `{total_eval_episodes_completed}` ({eval_episodes} ep/seed/điều kiện)",
         f"- **Kiểm tra trùng hash split:** `{'ĐẠT' if manifest['overlap_check']['passed'] else 'LỖI'}`",
         "",
+        f"- **Lượt hoàn tất trên Novel (mọi điều kiện):** {summary['episodes_completed_total_novel']}",
+        f"- **Seed tình huống phân biệt mỗi tập:** {len(seeds) * eval_episodes}",
+        "- F1 dùng các seed có đủ dữ liệu của từng điều kiện. So sánh C với B bằng các cặp hợp lệ bên dưới.",
+        "",
         "| Điều kiện | F1 (Known) | Availability | Miss Rate | Memory Hit | F1 (Novel) |",
         "|---|---|---|---|---|---|",
     ]
     for cname, ci in conditions_summary.items():
         md_lines.append(
-            f"| {cname} | {ci.get('f1_mean')} ± {ci.get('f1_std')} | {ci.get('mean_availability_mean')} | {ci.get('miss_rate_mean')} | {ci.get('memory_hit_rate_mean')} | {ci.get('novel_f1_mean')} |"
+            (f"| {cname} | {ci['f1_mean']} ± {ci['f1_std']} ({ci['f1_valid']}/{len(seeds)}) "
+             f"| {ci['mean_availability_mean']} | {ci['miss_rate_mean']} | {ci['memory_hit_rate_mean']} "
+             f"| {ci['novel_f1_mean']} ({ci['novel_f1_valid']}/{len(seeds)}) |").replace("None", "N/A")
         )
     md_lines.append("")
+    md_lines.extend([
+        "## Simulation / Mô phỏng — Khi nào bộ nhớ làm đổi đề xuất của C?",
+        "",
+        "Trên cùng trạng thái của C, che toàn bộ khối bộ nhớ (kể cả cờ bật) và dự đoán lại. "
+        "Đếm thay đổi tài sản hoặc hành động trước duyệt. Chỉ đề xuất gốc được xử lý. "
+        "C-off chạy cả episode riêng. Đổi đề xuất chưa chứng minh kết quả tốt hơn.",
+        "",
+        "| Seed | Tập | Nhóm sự kiện | Đổi / tick | Đổi khi khớp / tick có khớp |",
+        "|---|---|---|---|---|",
+    ])
+    for item in comparisons:
+        overall = f"{item['changed']}/{item['ticks']}" if item["ticks"] else "N/A"
+        on_hit = f"{item['changed_on_hit']}/{item['hits']}" if item["hits"] else "N/A"
+        md_lines.append(f"| {item['seed']} | {item['split']} | {item['group']} | {overall} | {on_hit} |")
+    md_lines.append("")
     md_lines.append("## Chênh lệch theo cặp (Paired Differences)")
+    md_lines.append("| Phép đo | Trung bình | Cặp hợp lệ | Seed bị thiếu |")
+    md_lines.append("|---|---|---|---|")
+    for label, stats in paired_diffs.items():
+        value = stats["mean"] if stats["mean"] is not None else "N/A"
+        missing = ", ".join(map(str, stats["missing_seeds"])) or "—"
+        md_lines.append(f"| {label} | {value} | {stats['valid_pairs']}/{stats['total_pairs']} | {missing} |")
+    md_lines.append("")
     md_lines.append(f"```json\n{json.dumps(paired_diffs, indent=2, ensure_ascii=False)}\n```")
     (exp_dir / "report.md").write_text("\n".join(md_lines), encoding="utf-8")
 
@@ -413,6 +520,7 @@ def run_arch_suite(
         "seed": seed,
         "train_timesteps": train_timesteps,
         "eval_episodes": eval_episodes,
+        "rss_sample_interval_ms": 20,
         "memory_setting_fixed": True,
         "results": rows,
         "artifact_dir": str(exp_dir),
@@ -422,8 +530,32 @@ def run_arch_suite(
     return summary
 
 
+def _memory_snapshot(bank: MemoryBank) -> bytes:
+    records = [{**asdict(it), "vector": it.vector.tolist()} for it in bank.items]
+    return json.dumps({"elapsed_ticks": bank.elapsed_ticks, "items": records}, sort_keys=True).encode()
+
+
+def _policy_digest(model: Any) -> str:
+    digest = hashlib.sha256()
+    for name, tensor in sorted(model.policy.state_dict().items()):
+        digest.update(name.encode())
+        digest.update(tensor.detach().cpu().numpy().tobytes())
+    return digest.hexdigest()
+
+
+def retention_decision(previous: dict[str, Any], candidate: dict[str, Any]) -> str:
+    """Offline selection only. Never promote a policy or modify the application registry."""
+    keys = ("f1", "mean_availability")
+    if any(row[k] is None for row in (previous, candidate) for k in keys):
+        return "insufficient_data"
+    if any(candidate[k] < previous[k] for k in keys):
+        return "rollback"
+    return "retain_candidate"
+
+
 def run_forgetting_suite(
     *,
+    cooldown_penalty: float = 0.0,
     profile_name: str = "smoke",
     output_root: Path | None = None,
     train_timesteps_override: int | None = None,
@@ -431,9 +563,11 @@ def run_forgetting_suite(
     """
     Evaluate retention / catastrophic forgetting (AC37):
     1) Train on train split, evaluate on validation split per family.
-    2) Continue training on test_novel family stream.
+    2) Train two candidates sequentially on independent adaptation blocks.
     3) Re-evaluate on the EXACT same validation split and report per-family delta (keeping negative results).
     """
+    if not 0 <= cooldown_penalty <= 1:
+        raise ValueError("cooldown_penalty must be in [0, 1]")
     topo, layers, base_model_cfg = _load_default_configs()
     prof = _load_profile(profile_name)
     seed = int(prof["seeds"][0])
@@ -446,33 +580,78 @@ def run_forgetting_suite(
     exp_dir = (output_root or get_settings().experiments_dir) / exp_id
     exp_dir.mkdir(parents=True, exist_ok=True)
 
-    val_seeds = [seed + 200_000 + i for i in range(eval_eps)]
+    val_seeds = [episode_seed("validation", 0, i) for i in range(eval_eps)]
+    audit = EpisodeManifest(exp_dir / "manifest.json", [seed], [a.id for a in topo.assets], max_ticks)
+    root = exp_dir / "checkpoints"
+    rounds: list[dict[str, Any]] = []
+
+    def assess(model: Any, bank: MemoryBank, index: int, parent: int | None) -> dict[str, Any]:
+        name = f"round-{index}"
+        memory = _memory_snapshot(bank)
+        policy_hash = _policy_digest(model)
+        metrics = evaluate_policy_on_episodes(
+            topology_config=topo, layers_config=layers, split="validation",
+            episode_seeds=val_seeds, mode="ppo", ppo_model=model,
+            memory_bank=bank, mask_memory=False, max_ticks_override=max_ticks,
+            manifest=audit, training_seed=seed, condition=name,
+        )
+        if _memory_snapshot(bank) != memory or _policy_digest(model) != policy_hash:
+            raise RuntimeError("Evaluation mutated the model or memory")
+        cfg = base_model_cfg.model_copy(update={
+            "seed": seed, "n_steps": model.n_steps, "batch_size": model.batch_size,
+            "total_timesteps": model.num_timesteps,
+        })
+        metadata = save_checkpoint(
+            model_id=name, model=model, model_cfg=cfg, seed=seed, use_memory=True,
+            validation_metrics=metrics, checkpoints_root=root,
+        )
+        (root / name / "memory.json").write_bytes(memory)
+        rounds.append({
+            "round": index, "parent": parent, "checkpoint": name, "checksum": metadata["checksum"],
+            "policy_sha256": policy_hash, "memory_sha256": hashlib.sha256(memory).hexdigest(),
+            "timesteps": model.num_timesteps, "memory_items": len(bank.items),
+            "f1": metrics["f1"], "mean_availability": metrics["mean_availability"],
+            "validation": {k: metrics[k] for k in (
+                "diagnostics", "confusion_matrix", "reward_per_tick", "memory_hit_rate",
+                "miss_rate", "total_ticks", "total_incidents", "episode_endings",
+            )},
+            "memory_status": {status: sum(item.status.value == status for item in bank.items)
+                              for status in sorted({item.status.value for item in bank.items})},
+            "families": metrics["per_family_containment"], "decision": "baseline",
+        })
+        return metrics
 
     model, bank, t1, _ = _train_ppo(
         topo=topo, layers=layers, model_cfg=base_model_cfg,
-        seed=seed, timesteps=steps, use_memory=True, split="train",
+        seed=seed, timesteps=steps, use_memory=True, split="train", manifest=audit,
+        cooldown_penalty=cooldown_penalty,
     )
-    before = evaluate_policy_on_episodes(
-        topology_config=topo, layers_config=layers, split="validation",
-        episode_seeds=val_seeds, mode="ppo", ppo_model=model,
-        memory_bank=bank, mask_memory=False, max_ticks_override=max_ticks,
-    )
-
-    # Continue training on novel family stream
-    bank.frozen = False
-    model, bank, t2, _ = _train_ppo(
-        topo=topo, layers=layers, model_cfg=base_model_cfg,
-        seed=seed + 1, timesteps=max(256, steps // 2), use_memory=True,
-        split="test_novel", existing_model=model, memory_bank=bank,
-    )
-    after = evaluate_policy_on_episodes(
-        topology_config=topo, layers_config=layers, split="validation",
-        episode_seeds=val_seeds, mode="ppo", ppo_model=model,
-        memory_bank=bank, mask_memory=False, max_ticks_override=max_ticks,
-    )
-
-    f1_before = before["f1"] or 0.0
-    f1_after = after["f1"] or 0.0
+    before = assess(model, bank, 0, None)
+    retained = 0
+    t2 = 0.0
+    after = before
+    for index in (1, 2):
+        parent = rounds[retained]
+        # Reload only a local checkpoint written and checksummed by this experiment.
+        candidate, _ = load_verified_checkpoint(
+            parent["checkpoint"], expected_checksum=parent["checksum"], checkpoints_root=root,
+        )
+        if _policy_digest(candidate) != parent["policy_sha256"]:
+            raise RuntimeError("Policy did not survive checkpoint reload")
+        candidate, candidate_bank, elapsed, _ = _train_ppo(
+            topo=topo, layers=layers, model_cfg=base_model_cfg,
+            seed=seed, timesteps=max(256, steps // 2), use_memory=True, manifest=audit,
+            split="adaptation", existing_model=candidate, memory_bank=deepcopy(bank),
+            adaptation_round=index, cooldown_penalty=cooldown_penalty,
+        )
+        t2 += elapsed
+        after = assess(candidate, candidate_bank, index, retained)
+        decision = retention_decision(parent, rounds[index])
+        rounds[index]["decision"] = decision
+        if decision == "retain_candidate":
+            retained, bank = index, candidate_bank
+    audit.finish()
+    f1_before, f1_after = before["f1"], after["f1"]
     fam_deltas: dict[str, Any] = {}
     all_fams = sorted(set(before["per_family_containment"].keys()) | set(after["per_family_containment"].keys()))
     for fam in all_fams:
@@ -491,7 +670,18 @@ def run_forgetting_suite(
         "phase2_adapt_seconds": t2,
         "f1_before": before["f1"],
         "f1_after": after["f1"],
-        "f1_delta": round(f1_after - f1_before, 4),
+        "f1_delta": round(f1_after - f1_before, 4) if f1_after is not None and f1_before is not None else None,
+        "mode_label": "Simulation / Mô phỏng",
+        "adaptation_split": "adaptation",
+        "rounds": rounds,
+        "retained_round": retained,
+        "comparison_round": 2,
+        "retained_f1": rounds[retained]["f1"],
+        "retained_availability": rounds[retained]["mean_availability"],
+        "registry_updated": False,
+        "training_cooldown_penalty": cooldown_penalty,
+        "validation_seeds": val_seeds,
+        "retention_rule": "F1 và availability đều có dữ liệu và không giảm so với mốc đang giữ.",
         "availability_before": before["mean_availability"],
         "availability_after": after["mean_availability"],
         "per_family_delta": fam_deltas,
@@ -525,7 +715,7 @@ def persist_experiment_summary(
         ep_completed = int(summary.get("eval_episodes", 0)) * len(summary.get("results", []))
     else:
         seeds = [int(summary.get("seed", 42))]
-        ep_completed = int(summary.get("eval_episodes", 0))
+        ep_completed = int(summary.get("eval_episodes", 0)) * len(summary.get("rounds", [0]))
 
     row = ExperimentRun(
         id=str(summary["exp_id"]),
@@ -556,7 +746,10 @@ def main() -> None:
     parser.add_argument("--suite", choices=["abc", "arch", "forgetting"], default="abc")
     parser.add_argument("--timesteps", type=int, default=None)
     parser.add_argument("--eval-episodes", type=int, default=None)
+    parser.add_argument("--cooldown-penalty", type=float, default=0.0)
     args = parser.parse_args()
+    if args.cooldown_penalty and args.suite != "forgetting":
+        parser.error("--cooldown-penalty requires --suite forgetting")
 
     if args.suite == "abc":
         res = run_abc_suite(
@@ -572,11 +765,12 @@ def main() -> None:
         )
     else:
         res = run_forgetting_suite(
+            cooldown_penalty=args.cooldown_penalty,
             profile_name=args.profile,
             train_timesteps_override=args.timesteps,
         )
     persist_experiment_summary(res, suite=args.suite, profile=args.profile, created_by="cli")
-    print(json.dumps(res, indent=2, ensure_ascii=False))
+    print(json.dumps(res, indent=2, ensure_ascii=True))
 
 
 if __name__ == "__main__":

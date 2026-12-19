@@ -37,8 +37,14 @@ class MemoryMatch:
     top_reasons: list[str]
     support_count: int
 
+    @property
+    def evidence_score(self) -> float:
+        # Bounded support heuristic, not a calibrated probability.
+        return round(self.similarity * self.support_count / (self.support_count + 1), 4)
+
     def to_dict(self) -> dict[str, Any]:
         return {
+            "evidence_score": self.evidence_score,
             "memory_id": self.memory_id,
             "similarity": round(self.similarity, 4),
             "approved_action": self.approved_action.value,
@@ -86,6 +92,7 @@ class MemoryBank:
 
     def __init__(self, frozen: bool = False) -> None:
         self.frozen = frozen
+        self.elapsed_ticks = 0
         self._items: dict[str, MemoryItem] = {}
 
     @property
@@ -96,6 +103,8 @@ class MemoryBank:
         self._items = {it.id: it for it in items}
 
     def revoke(self, memory_id: str) -> bool:
+        if self.frozen:
+            raise RuntimeError("Frozen memory")
         item = self._items.get(memory_id)
         if item is None:
             return False
@@ -125,6 +134,7 @@ class MemoryBank:
         encoder_version: str = ENCODER_VERSION,
         expires_at_tick: int | None = None,
         memory_id: str | None = None,
+        current_tick: int | None = None,
     ) -> tuple[MemoryItem, str]:
         """
         Store a verified experience. Rejects empty/zero/NaN vectors or unverified outcomes.
@@ -133,41 +143,48 @@ class MemoryBank:
         if self.frozen:
             raise RuntimeError("Bộ nhớ đang bị đóng băng (frozen) trong giai đoạn test, không cho phép ghi")
 
-        if not outcome.get("verified_success", False):
+        if outcome.get("verified_success") is not True or not evidence_ids:
             raise ValueError("Chỉ kinh nghiệm đã xác minh thành công mới được lưu vào bộ nhớ truy xuất")
 
         norm_vec = validate_and_normalize_vector(vector)
 
-        # Check existing verified records with same encoder_version
+        if memory_id is not None and memory_id in self._items:
+            raise ValueError("Duplicate memory ID")
+        if current_tick is not None and expires_at_tick is not None and current_tick > expires_at_tick:
+            raise ValueError("Expired evidence")
+        duplicate = None
+        conflicts = []
+        # Scan all candidates before accepting a duplicate. Quarantine opposing evidence.
         for existing in self._items.values():
-            if existing.status != MemoryStatus.VERIFIED:
+            if existing.status not in (MemoryStatus.VERIFIED, MemoryStatus.CONFLICTED):
                 continue
             if existing.encoder_version != encoder_version:
                 continue
             if existing.vector.shape != norm_vec.shape:
                 continue
+            if current_tick is not None and existing.expires_at_tick is not None and current_tick > existing.expires_at_tick:
+                existing.status = MemoryStatus.EXPIRED
+                continue
             sim = float(np.dot(existing.vector, norm_vec))
+            if existing.status == MemoryStatus.CONFLICTED:
+                if sim >= CONFLICT_COSINE_THRESHOLD and existing.approved_action != approved_action:
+                    conflicts.append(existing)
+                continue
             if sim >= DEDUP_COSINE_THRESHOLD and existing.approved_action == approved_action:
-                existing.support_count += 1
-                if expires_at_tick is not None:
-                    existing.expires_at_tick = max(existing.expires_at_tick or 0, expires_at_tick)
-                return existing, "deduplicated"
+                duplicate = existing
             if sim >= CONFLICT_COSINE_THRESHOLD and existing.approved_action != approved_action:
-                existing.status = MemoryStatus.CONFLICTED
-                conflicted = MemoryItem(
-                    id=memory_id or str(uuid.uuid4()),
-                    vector=norm_vec,
-                    encoder_version=encoder_version,
-                    evidence_ids=list(evidence_ids),
-                    approved_action=approved_action,
-                    outcome=dict(outcome),
-                    status=MemoryStatus.CONFLICTED,
-                    support_count=1,
-                    provenance=dict(provenance),
-                    expires_at_tick=expires_at_tick,
-                )
-                self._items[conflicted.id] = conflicted
-                return conflicted, "conflicted"
+                conflicts.append(existing)
+
+        if conflicts:
+            for other in conflicts:
+                other.status = MemoryStatus.CONFLICTED
+        elif duplicate is not None:
+            if set(evidence_ids).difference(duplicate.evidence_ids):
+                duplicate.support_count += 1
+                duplicate.evidence_ids = list(dict.fromkeys([*duplicate.evidence_ids, *evidence_ids]))
+                if expires_at_tick is not None:
+                    duplicate.expires_at_tick = max(duplicate.expires_at_tick or 0, expires_at_tick)
+            return duplicate, "deduplicated"
 
         new_item = MemoryItem(
             id=memory_id or str(uuid.uuid4()),
@@ -176,13 +193,13 @@ class MemoryBank:
             evidence_ids=list(evidence_ids),
             approved_action=approved_action,
             outcome=dict(outcome),
-            status=MemoryStatus.VERIFIED,
+            status=MemoryStatus.CONFLICTED if conflicts else MemoryStatus.VERIFIED,
             support_count=1,
             provenance=dict(provenance),
             expires_at_tick=expires_at_tick,
         )
         self._items[new_item.id] = new_item
-        return new_item, "added"
+        return new_item, "conflicted" if conflicts else "added"
 
     def query(
         self,
@@ -223,7 +240,7 @@ class MemoryBank:
 
         eligible: list[MemoryItem] = []
         for it in self._items.values():
-            if it.status != MemoryStatus.VERIFIED:
+            if it.status != MemoryStatus.VERIFIED or it.outcome.get("verified_success") is not True or not it.evidence_ids:
                 continue
             if it.encoder_version != encoder_version:
                 continue
@@ -246,8 +263,9 @@ class MemoryBank:
             )
 
         matrix = np.stack([it.vector for it in eligible], axis=0)  # (N, D)
-        sims = matrix @ q_vec  # Cosine similarity because both are L2-normalized
-        order = np.argsort(-sims)
+        sims = np.clip(matrix @ q_vec, -1.0, 1.0)  # Cosine similarity because both are L2-normalized
+        # Preserve cosine ordering and break ties by verified support.
+        order = np.lexsort(([-it.support_count for it in eligible], -sims))
         best_sim = float(sims[order[0]])
 
         matches: list[MemoryMatch] = []

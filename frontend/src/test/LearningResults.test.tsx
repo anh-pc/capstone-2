@@ -1,0 +1,38 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { expect, it } from 'vitest';
+import { LearningResults } from '../components/LearningResults';
+
+it('separates no change from missing observations', () => {
+  const row = { seed: 10, split: 'test_novel', group: 'all', ticks: 9, hits: 4, changed: 1, changed_on_hit: 0 };
+  render(<LearningResults data={{ same_state_memory: [row, { ...row, group: 'repeated_anomaly', ticks: 0, hits: 0, changed: 0 }] }} />);
+  expect(screen.getByText('0/4 · 0.0%')).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('Chọn nhóm đối chứng'), { target: { value: '1' } });
+  expect(screen.getByText(/Không có sự kiện thuộc nhóm/)).toBeInTheDocument();
+});
+
+it('labels retained checkpoint and rollback separately', () => {
+  render(<LearningResults data={{ retained_round: 0, rounds: [
+    { round: 1, parent: 0, timesteps: 512, memory_items: 3, f1: 0, mean_availability: 0.4, decision: 'rollback' }
+  ] }} />);
+  expect(screen.getByText('Giữ mốc 0')).toBeInTheDocument();
+  expect(screen.getByText('Quay về mốc trước')).toBeInTheDocument();
+});
+
+
+it('switches validation evidence and exports all rounds', () => {
+  const rounds = [0, 1].map(round => ({
+    round, parent: null, timesteps: 256, memory_items: 0, f1: null, mean_availability: 1, decision: 'baseline',
+    validation: {
+      diagnostics: { defensive_proposals: 3, changed_defensive_actions: round,
+        defensive_outcomes: { response_skipped: round }, proposals: { FLAG: 3 },
+        no_actual_positives: true, no_predicted_positives: false },
+      confusion_matrix: { tp: 0, fp: 3 - round, tn: 1, fn: 0 },
+      memory_hit_rate: 0, miss_rate: null, total_ticks: 3, reward_per_tick: {}, episode_endings: [],
+    },
+  }));
+  render(<LearningResults data={{ rounds, training_cooldown_penalty: 0 }} />);
+  expect(screen.getByText(/Không có mẫu dương/)).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('Chọn checkpoint'), { target: { value: '1' } });
+  expect(screen.getByText('Bỏ qua do cooldown 1')).toBeInTheDocument();
+  expect(decodeURIComponent(screen.getByText('Tải CSV').getAttribute('href') ?? '')).toContain('1,0,,1,,0,0,2,1,0,3,1');
+});

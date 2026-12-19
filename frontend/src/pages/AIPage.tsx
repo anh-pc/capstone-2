@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest } from '../api/client';
+import { ResearchAssistant } from '../components/ResearchAssistant';
 import { useAuth } from '../hooks/useAuth';
 import type { AIStatus } from '../types/api';
 
@@ -46,7 +47,7 @@ export const AIPage: React.FC = () => {
   return (
     <div>
       <div className="row" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
-        <h2 style={{ margin: 0 }}>Trợ lý Giải thích AI (An toàn & Giới hạn Hạn mức)</h2>
+        <h2 style={{ margin: 0 }}>Trợ lý nghiên cứu AI</h2>
         {isAdmin && (
           <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void handleTestConnection()}>
             {busy ? 'Đang kiểm tra...' : 'Kiểm tra kết nối (dữ liệu tổng hợp)'}
@@ -84,9 +85,13 @@ export const AIPage: React.FC = () => {
       </div>
 
       <div className="alert-info" style={{ fontSize: 12 }}>
-        Trợ lý AI chỉ thực hiện 3 tác vụ giải thích (sự kiện, đề xuất Blue, tổng kết phiên) với dữ liệu đã ẩn danh.
+        Mở Truy vết để giải thích sự kiện và đề xuất Blue. Tại đây, bạn có thể tổng kết phiên, kiểm tra kết quả PPO và rà soát bộ nhớ.
         AI không quyết định severity, quyền phê duyệt, nhãn thật, reward hay hành động cuối. Khóa API chỉ đọc tại backend từ file <code>.env</code>.
       </div>
+
+      {status && (user?.role === 'admin' || user?.role === 'analyst') && (
+        <ResearchAssistant status={status} refresh={load} />
+      )}
 
       {testResult && (
         <div className="card" style={{ borderColor: '#38bdf8' }}>
@@ -115,6 +120,8 @@ export const AIPage: React.FC = () => {
                   <th>Lần thử</th>
                   <th>Cache</th>
                   <th>Độ trễ (ms)</th>
+                  <th>Token đầu vào / ra</th>
+                  <th>Ước tính USD</th>
                   <th>Người gọi</th>
                 </tr>
               </thead>
@@ -128,6 +135,8 @@ export const AIPage: React.FC = () => {
                     <td>{r.attempt_count}</td>
                     <td>{r.cache_hit ? 'Hit' : 'Miss'}</td>
                     <td>{r.latency_ms}</td>
+                    <td>{r.usage?.prompt_tokens ?? 'N/A'} / {r.usage?.completion_tokens ?? 'N/A'}</td>
+                    <td>{r.estimated_cost_usd ?? 'N/A'}</td>
                     <td>{r.actor}</td>
                   </tr>
                 ))}

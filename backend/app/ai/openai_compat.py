@@ -121,10 +121,9 @@ class OpenAICompatProvider:
                     usage: dict[str, int] | None = None
                     if isinstance(raw_usage, dict):
                         usage = {
-                            "prompt_tokens": int(raw_usage.get("prompt_tokens", 0)),
-                            "completion_tokens": int(raw_usage.get("completion_tokens", 0)),
-                            "total_tokens": int(raw_usage.get("total_tokens", 0)),
-                        }
+                            key: raw_usage[key] for key in ("prompt_tokens", "completion_tokens", "total_tokens")
+                            if type(raw_usage.get(key)) is int and raw_usage[key] >= 0
+                        } or None
                     latency_ms = round((time.perf_counter() - t0) * 1000.0, 3)
                     return AIResult(
                         text=str(content),

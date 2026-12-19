@@ -93,6 +93,7 @@ class SimulationEngine:
         self.use_simulated_approver = use_simulated_approver
         self.sim_approver = SimulatedApprover(anomaly_threshold=0.58, delay_ticks=0)
         self.memory_bank = memory_bank if memory_bank is not None else MemoryBank(frozen=False)
+        self._memory_offset = self.memory_bank.elapsed_ticks
         self.episode = episode
 
         self.collector = TelemetryCollector(layers_config.l2_telemetry)
@@ -126,6 +127,7 @@ class SimulationEngine:
             self.seed = seed
         self.episode = episode
         self.tick = 0
+        self._memory_offset = self.memory_bank.elapsed_ticks
         self.collector.reset()
         self.detector.reset()
         self.red = RedSyntheticGenerator(
@@ -209,7 +211,7 @@ class SimulationEngine:
             enabled=self.layers_config.l4_memory.enabled,
             top_k=self.layers_config.l4_memory.top_k,
             min_similarity=self.layers_config.l4_memory.min_similarity,
-            current_tick=tick,
+            current_tick=self._memory_offset + tick,
             encoder_version=ENCODER_VERSION,
         )
 
@@ -370,6 +372,12 @@ class SimulationEngine:
                         )
                     )
 
+        outcome = control.decision.value
+        if response is not None:
+            outcome = "executed" if response.executed else "response_skipped"
+        elif control.decision == ControlDecision.PENDING_APPROVAL and self.use_simulated_approver:
+            outcome = "deferred" if approved else "approval_denied"
+
         # Apply any matured simulated approvals
         still_pending: list[PendingSimApproval] = []
         for pa in self._pending_sim_approvals:
@@ -418,7 +426,7 @@ class SimulationEngine:
                                             self.memory_bank.add_verified_experience(
                                                 vector=act_vec,
                                                 approved_action=act_type,
-                                                evidence_ids=[e.event_id for e in events],
+                                                evidence_ids=[f"{self.split}:{self.seed}:{e.event_id}" for e in events],
                                                 outcome={
                                                     "verified_success": True,
                                                     "contained": True,
@@ -430,7 +438,8 @@ class SimulationEngine:
                                                     "tick": cur_tick,
                                                     "asset_id": act_asset_id,
                                                 },
-                                                expires_at_tick=cur_tick + self.layers_config.l4_memory.ttl_ticks,
+                                                current_tick=self._memory_offset + cur_tick,
+                                                expires_at_tick=self._memory_offset + cur_tick + self.layers_config.l4_memory.ttl_ticks,
                                             )
 
         # Escalate uncontained active incidents & mark recovered ones
@@ -453,6 +462,7 @@ class SimulationEngine:
             actions_on_benign=actions_on_benign,
             availability=float(avail_info["availability"]),
             executed_actions=executed_actions,
+            cooldown_skipped=outcome == "response_skipped",
             invalid_slot_penalty=invalid_slot_penalty,
             weights=self.reward_weights,
         )
@@ -463,6 +473,8 @@ class SimulationEngine:
             for st in self.assets.values()
         )
         self.tick += 1
+        if record_verified_memory and not self.memory_bank.frozen:
+            self.memory_bank.elapsed_ticks = self._memory_offset + self.tick
         truncated = (not terminated) and (self.tick >= self.layers_config.l1_simulation.max_ticks)
 
         assets_snapshot = {aid: st.public_snapshot(cur_tick) for aid, st in self.assets.items()}
@@ -476,7 +488,9 @@ class SimulationEngine:
         # Per-tick ground-truth metrics record (for evaluation harness only)
         incident_metrics_tick = {
             "active_malicious_assets": sorted(active_mal_assets),
-            "executed_action_asset": proposal.asset_id if executed_actions else None,
+            "executed_action_asset": action_asset_pairs[0][0] if action_asset_pairs else None,
+            "executions": [(aid, act.value) for aid, act, _ in action_asset_pairs],
+            "proposal_outcome": outcome,
             "executed_action": executed_actions[0].value if executed_actions else ActionType.MONITOR.value,
             "proposed_asset": proposal.asset_id,
             "proposed_action": proposal.action.value,

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest, downloadTextFile } from '../api/client';
+import { DecisionFlow } from '../components/DecisionFlow';
 import { SvgLineChart } from '../components/SvgLineChart';
 import { useAuth } from '../hooks/useAuth';
 import { useRunStream } from '../hooks/useRunStream';
@@ -256,6 +257,7 @@ export const SimulationPage: React.FC = () => {
             </div>
           </div>
 
+          <DecisionFlow key={`${selectedRunId}-${replayMode}`} steps={displayedSteps} replay={replayMode} />
           <SvgLineChart title="Độ khả dụng dịch vụ L7 theo tick" points={availPoints} color="#4ade80" maxY={1} />
 
           <h3 style={{ marginTop: 14 }}>Nhật ký sự kiện & Quyết định Blue ({displayedSteps.length})</h3>

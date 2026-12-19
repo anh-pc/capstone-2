@@ -16,7 +16,29 @@ Mốc bảo vệ dự kiến tháng 5/2027. Máy đích Windows 11 Home, i5-1135
 
 Red là bộ phát sự kiện tổng hợp đã định nghĩa trước, chỉ thao tác trên trạng thái giả lập. Cho phép lấy mẫu các nhóm sự kiện theo seed và lịch độ khó cố định. Blue là chính sách phòng thủ học được. Hệ thống chỉ phát sinh hiệu ứng trong mô phỏng. Không xây agent khai thác, quét, thu thập thông tin đăng nhập, leo quyền, di chuyển ngang, né phát hiện, điều khiển host thật hoặc lấy dữ liệu thật. Không cho LLM chạy lệnh hay gọi công cụ hệ thống.
 
-Gọi đúng kết quả là huấn luyện phòng thủ thích nghi trước kịch bản mô phỏng. Không ghi “co-evolution/self-play” nếu chỉ Blue học. Chỉ dùng nhãn “digital twin” khi có ánh xạ tài sản và đồng bộ trạng thái từ lab kèm bằng chứng độ trễ, sai lệch và mất đồng bộ. Nếu chưa có, hiển thị “Simulation” trên UI và báo cáo. Phân biệt dữ liệu tổng hợp, quan sát lab và kết quả đánh giá.
+Gọi đúng kết quả là huấn luyện phòng thủ thích nghi trước kịch bản mô phỏng. Không ghi “co-evolution/self-play” nếu chỉ Blue học. Chỉ dùng nhãn “digital twin” khi có ánh xạ tài sản và đồng bộ trạng thái từ lab kèm bằng chứng độ trễ, sai lệch và mất đồng bộ. Nếu chưa có, hiển thị “Simulation / Mô phỏng” trên UI và báo cáo. Phân biệt dữ liệu tổng hợp, quan sát lab và kết quả đánh giá.
+
+## Hướng triển khai đã chọn
+
+1. Kiểm chứng lịch tình huống và đo theo cặp seed trước khi tối ưu PPO. Nếu các episode kết thúc khác tick, so khớp đầu vào ngoại sinh trên phần chung, ghi riêng độ dài đã tiêu thụ và lý do kết thúc.
+2. Bộ nhớ ghi nhận thêm bằng chứng mới cho cùng hành động, bỏ qua bằng chứng lặp, cách ly các bản ghi mâu thuẫn và theo dõi hạn dùng xuyên các episode học. Giải thích điểm hỗ trợ và độ tương đồng riêng. Chỉ gọi một đại lượng là xác suất khi đã kiểm định hiệu chuẩn.
+3. Học tiếp theo đợt ngoại tuyến. Từ checkpoint đang giữ, sao chép bộ nhớ và huấn luyện ứng viên trên tập adaptation riêng. Đo trên cùng validation. Nếu F1 hoặc availability giảm hay thiếu dữ liệu thì giữ mốc cũ. Lưu từng ứng viên và nguồn gốc của nó. Mọi kích hoạt thực tế phải theo AC20.
+4. Dashboard cho phép chọn tick, xem luồng quyết định khi chạy và phát lại, so sánh khi che bộ nhớ theo seed và xem lịch sử từng mốc học. Gắn nhãn dữ liệu thiếu. Dùng Playwright để kiểm tra với backend thật trong môi trường mô phỏng.
+
+## Trọng tâm khi bảo vệ
+
+Câu hỏi chính của đề tài là **khi nào bộ nhớ miễn dịch giúp Blue nhận biết sự cố lặp lại, và khi nào nó làm tăng cảnh báo sai hoặc gián đoạn dịch vụ?** Đánh giá bằng dữ liệu mô phỏng. Dùng A cho luật cố định, B cho PPO không có bộ nhớ, C cho PPO có bộ nhớ và C-off cho model C bị che bộ nhớ lúc suy luận. Chấp nhận kết quả tốt hơn, không đổi, kém hơn hoặc chưa đủ bằng chứng.
+
+| Câu hỏi | So sánh | Bằng chứng cần trình bày |
+|---|---|---|
+| Bổ sung bộ nhớ trong cả quá trình học và suy luận có ích ở đâu? | C với B, đặt A bên cạnh làm mốc | Chênh lệch F1 và availability theo từng cặp seed, kèm FPR, tỷ lệ bỏ sót và chi phí. Tách tình huống lặp lại, biến thể quen, họ mới và tải hợp lệ. |
+| Với cùng model C, tín hiệu từ bộ nhớ có làm thay đổi đề xuất? | C với bản sao quan sát đã che bộ nhớ | Trên cùng trạng thái của C, so sánh cặp (tài sản, hành động) trước duyệt khi bật và khi che toàn bộ khối bộ nhớ. Báo số lần đổi trên tổng tick, trên tick có khớp và riêng họ `repeated_anomaly`. Đánh giá C-off trong episode riêng vì trạng thái sau mỗi hành động có thể khác nhau. |
+| Đổi kiến trúc có đáng với chi phí CPU? | Small, Base, Deep | Giữ cùng chế độ bộ nhớ và ngân sách học. Đối chiếu hiệu năng, RAM và độ trễ trên cùng máy. |
+| Học thêm có làm giảm khả năng xử lý tình huống cũ? | Trước và sau giai đoạn học thêm | Đánh giá lại đúng các episode validation cũ theo từng họ. Báo cả mức giảm và trường hợp không tính được. |
+
+Trước đợt nghiên cứu chính, ghi vào `docs/EXPERIMENTS.md` cách xác định từng nhóm, chỉ số chính, chiều chênh lệch, ngân sách và quy tắc chọn model. Chỉ dùng train và validation để điều chỉnh. Nếu đã xem kết quả test và dựa vào đó để sửa mô hình, ghi rõ đây là phân tích thăm dò và dành tập đánh giá mới cho kết luận tiếp theo.
+
+Trên dashboard, cho phép lần theo **một sự kiện cụ thể** từ dấu hiệu quan sát được đến bản ghi nhớ đã xác minh, điểm khớp, ngưỡng, đề xuất của Blue, kết quả duyệt và tác động lên dịch vụ. Gắn đúng phiên bản cấu hình và checkpoint. Phân biệt ba sự kiện có thể xảy ra độc lập gồm truy xuất được bản ghi, thay đổi đề xuất và cải thiện kết quả. Khi không có thay đổi, hiển thị đúng điều đó.
 
 # STACK VÀ MÃ NGUỒN MỞ
 
@@ -132,6 +154,12 @@ Cho chỉnh topology logic gồm vùng người dùng, dịch vụ ứng dụng,
 - AC25. Tài sản quan trọng hoặc hành động rủi ro cao luôn chờ người duyệt dù policy hay memory đề xuất gì. Người đề xuất không tự duyệt. Yêu cầu có TTL, lý do, bằng chứng và tác động dự kiến. Hết hạn hoặc bị từ chối thì không đổi trạng thái. Kiểm tra lại phiên bản tài sản trước khi áp dụng.
 - AC26. Chống thực thi trùng bằng idempotency key và transaction. Hai lượt duyệt đồng thời chỉ gây một chuyển trạng thái. Audit lưu trước/sau, actor, lý do, nguồn quyết định, trace_id. Tách quyết định của người thật và bộ duyệt giả lập dùng trong benchmark.
 
+### Trợ lý nghiên cứu AI theo lựa chọn D
+
+- Giữ ba tác vụ AC23. Bổ sung phân tích validation PPO so với luật, đối chiếu kết quả ABC ghép cặp và rà soát kho bộ nhớ. Trình bày dữ liệu thiếu, số cặp hợp lệ, mức bất định, nguồn và bằng chứng. Cho tải bản tư vấn.
+- Đề xuất thay đổi reward và siêu tham số dưới dạng giả thuyết thử riêng trên train và validation. Không dùng số liệu test để chọn cấu hình. Không cho AI sửa tham số, bộ nhớ, chạy huấn luyện, kích hoạt checkpoint hoặc phê duyệt. Mọi thay đổi đi qua quy trình hiện có.
+- Analyst và Admin chủ động yêu cầu. Kiểm quyền xem run trước khi lấy dữ liệu giải thích. Chỉ gửi các chỉ số cần thiết của nghiên cứu, so khớp vector ngay trên máy. Khi không có khóa, hết hạn mức, API lỗi hoặc không có bằng chứng hợp lệ, dùng luật cục bộ và gắn nhãn rõ ràng.
+
 ## E. API, dashboard và báo cáo
 
 - AC27. REST /api/v1 bao phủ auth, assets, topology, configurations, runs, events, training-jobs, models, memories, approvals, ai, experiments, audit và exports. Tạo OpenAPI và ví dụ request/response. Phân trang, filter theo run, thời gian, mức độ, tìm kiếm và sắp xếp ổn định. Test dữ liệu rỗng và sai định dạng.
@@ -152,6 +180,14 @@ Cho chỉnh topology logic gồm vùng người dùng, dịch vụ ứng dụng,
 - AC39. Tài liệu gồm README hướng dẫn Windows, docs/ARCHITECTURE.md, LAYERS.md, API_AI.md, THREAT_MODEL.md, EXPERIMENTS.md, DEMO.md, LIMITATIONS.md. Có Mermaid kiến trúc, ERD, sequence diagram duyệt hành động, từ điển feature, câu hỏi nghiên cứu, cách tái lập kết quả và phân biệt phần nhóm viết với thư viện.
 - AC40. Có một lệnh demo local từ DB sạch tạo dữ liệu riêng, kiểm tra readiness và mở hướng dẫn. Đo RAM, CPU, dung lượng, thời gian chạy trên môi trường thực tế có thể kiểm tra. Nếu chưa chạy trên Dell, ghi rõ máy thử và cung cấp script benchmark PowerShell để chạy trên Dell.
 
+## Quy tắc kiểm chứng AC13 và AC32–AC37
+
+1. **Kiểm tra nhãn ẩn.** Giữ nguyên dữ liệu quan sát, chỉ đổi nhãn thật trong fixture. Vector Blue, truy vấn bộ nhớ và dữ liệu đã lọc gửi AI phải bất biến. Kiểm cả trường mô tả, gợi ý họ, tên tập và ID có thể mã hóa nhãn. Chỉ bộ chấm điểm và quy trình xác minh sau sự kiện được dùng nhãn thật theo đúng nhiệm vụ.
+2. **Ghi lại dữ liệu thực dùng.** Tách seed học khỏi seed sinh tình huống. Dùng cùng lịch tình huống cho A/B/C/C-off trong mỗi cặp. Lưu manifest cho mọi seed, tập và episode thực chạy, gồm nguồn gốc, phiên bản bộ sinh, cấu hình, seed và dấu vân tay SHA-256 của chuỗi đầu vào ngoại sinh đã chuẩn hóa. Loại tên tập, seed, ID tự sinh, nhãn chấm điểm và phản ứng Blue khỏi nội dung băm. Kiểm riêng quan hệ nguồn gốc giữa các họ. Test âm phải phát hiện cùng nội dung được đổi ID và gắn sang tập khác. Nếu trùng trái thiết kế, giữ bằng chứng và chặn kết luận nghiên cứu.
+3. **Đếm đúng mẫu.** Trong mỗi tập Known và Novel, mỗi điều kiện cần ít nhất 5 seed học ghép cặp × 200 episode đánh giá. Tách số lượt dự kiến, hoàn thành, seed tình huống phân biệt và chuỗi đầu vào phân biệt. Nêu rõ chủ đích nếu tái sử dụng tình huống giữa các seed học. Không cộng các lần chạy đối chứng thành số tình huống độc lập. Tách chỉ số trên toàn tập Novel khỏi chỉ số riêng của họ mới nếu tập còn chứa lưu lượng nền.
+4. **So sánh công bằng.** Ghép theo seed học, tập và lịch episode. Tính chênh lệch trên các cặp có đủ hai giá trị, công bố số cặp hợp lệ trên tổng số, seed bị thiếu và lý do. Giữ `null` trong JSON và `N/A` trên UI khi mẫu số bằng 0. Thiếu một vế thì chênh lệch cũng là `N/A`. Kiểm thử bằng fixture có số 0 thật, giá trị thiếu và thứ tự hàng bị đảo. Đo RAM đỉnh trong suốt quá trình với phương pháp và chu kỳ lấy mẫu được ghi rõ. Hai số đo đầu và cuối chỉ cho biết RAM tại hai thời điểm.
+5. **Tách học thêm khỏi test.** Dành tập `adaptation` riêng cho AC37, tách khỏi validation cũ và các tập test khóa kín. Không dùng `test_novel` để học thêm. Ghi hash model và bộ nhớ ở mỗi mốc, xác minh đánh giá không ghi ngược. Nêu rõ thành phần nào được cập nhật để giới hạn kết luận đúng phạm vi.
+
 # NÊN CÓ SAU KHI HOÀN TẤT PHẦN BẮT BUỘC
 
 - AC41. Docker Compose tùy chọn với PostgreSQL và dịch vụ lab giả lập do nhóm sở hữu. Adapter chỉ đọc health snapshot theo danh sách service được cấu hình. Có mapping ID, timestamp, freshness, drift, trạng thái stale và test mất kết nối. Không điều khiển host hoặc dịch vụ thật.
@@ -169,6 +205,15 @@ Cho chỉnh topology logic gồm vùng người dùng, dịch vụ ứng dụng,
 
 # CÁCH LÀM
 
+## Khi tiếp tục trên repo hiện tại
+
+- Giữ nguyên dữ liệu, thay đổi chưa commit và số hiệu AC. Bắt đầu từ AC bắt buộc đầu tiên còn thiếu hoặc test lỗi. Khi người dùng ưu tiên một cải tiến cụ thể, làm phần đó trước và ghi rõ phần còn lại.
+- Với hướng nghiên cứu bộ nhớ, triển khai phép so sánh cùng trạng thái trước, sau đó kiểm tra nhãn ẩn, manifest, cách ghép cặp và tập học thêm. Chạy smoke trước khi tái lập nghiên cứu dài. Đưa các kết quả đã kiểm chứng vào dashboard và demo.
+- Chỉ ghi Đạt khi có bằng chứng cho mọi yêu cầu của AC ở phiên bản hiện tại. Nếu đã phát hiện sai lệch, ghi Chưa đạt và chỉ ra cách tái hiện. Nếu thiếu bằng chứng, ghi Chưa kiểm chứng. Tách kết quả lịch sử và lần chạy mới, mock và kết nối thật, smoke và research.
+- Hỏi người dùng khi lựa chọn thay đổi mục tiêu nghiên cứu, nguồn dữ liệu, chi phí hoặc quyền thao tác. Nêu ngắn gọn lựa chọn khuyến nghị và hệ quả. Tiếp tục các phần độc lập trong lúc chờ.
+
+## Trình tự xây dựng khi bắt đầu từ đầu
+
 1. Đọc repo, kiểm tra môi trường và test nền. Ghi kế hoạch tối đa 6 gạch đầu dòng. Tạo docs/STATUS.md và docs/AC_MATRIX.md. Nếu repo mới, ghi “Chưa có test nền”. Bắt đầu code ngay.
 2. Xây lát cắt chạy được từ seed → event → rules → approval → audit → UI. Chạy test trước khi mở rộng.
 3. Hoàn thiện 8 layer, topology, validation, versioning, UI chỉnh cấu hình, test thay đổi từng lớp.
@@ -185,7 +230,7 @@ Sau mỗi bước cập nhật STATUS với file đã đổi, lệnh đã chạy
 3. Phút 2–3. Chạy một kịch bản seed cố định. Mở trace và cho thấy quyết định của Blue cùng bằng chứng được API AI giải thích hoặc nhãn offline.
 4. Phút 3–4. Từ chối một đề xuất ảnh hưởng tài sản quan trọng, xác nhận trạng thái giữ nguyên. Duyệt một yêu cầu mới hợp lệ và kiểm tra audit.
 5. Phút 4–5. Hiển thị bản ghi nhớ đã xác minh. Đổi ngưỡng tương đồng qua hai phía của điểm khớp thực tế và chạy lại cùng fixture trong run mới để chứng minh thay đổi.
-6. Phút 5–6. So sánh A/B/C và Small/Base/Deep từ kết quả đã đo. Phân biệt dữ liệu replay với chạy trực tiếp.
+6. Phút 5–6. Cho xem số lần C đổi đề xuất khi che bộ nhớ trên cùng trạng thái, riêng tình huống lặp lại. So sánh F1 và availability của A/B/C/C-off, sau đó đối chiếu Small/Base/Deep từ kết quả đã đo. Phân biệt dữ liệu replay với chạy trực tiếp.
 7. Phút 6–7. Rollback cấu hình, xuất báo cáo, nêu một hạn chế thực nghiệm và phần do nhóm tự phát triển.
 
 # ĐỊNH DẠNG KẾT QUẢ CUỐI
@@ -193,7 +238,7 @@ Sau mỗi bước cập nhật STATUS với file đã đổi, lệnh đã chạy
 1. Tóm tắt phần chạy được và lệnh PowerShell chính xác từ clone sạch. Ghi URL, port, cách đăng nhập và cấu hình AI qua .env.
 2. Danh sách file thêm/sửa, mỗi file một dòng trong docs/CHANGES.md, nhóm theo module.
 3. Bảng AC01–AC44 tách bắt buộc/nên có, trạng thái Đạt / Chưa đạt / Chưa kiểm chứng, file, test ID, lệnh và bằng chứng. Nêu rõ phần chưa kiểm tay.
-4. Output rút gọn trước/sau của test, lint, typecheck, build, smoke train, E2E và benchmark. Phân biệt mock với API thật.
+4. Với A/B/C/C-off, nêu rõ số lượt chạy, số cặp hợp lệ, tác động lên đề xuất và tác động lên kết quả. Output rút gọn trước/sau của test, lint, typecheck, build, smoke train, E2E và benchmark. Phân biệt mock với API thật.
 5. Bảng cấu hình layer mặc định và sau thay đổi, đường dẫn tới cấu hình, checkpoint, log và báo cáo thực.
 6. Hướng dẫn demo 7 phút, giả định, giới hạn, lỗi tồn tại và cách chạy lại phần chưa kiểm chứng.
 

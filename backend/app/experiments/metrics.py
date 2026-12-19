@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import time
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -10,8 +11,9 @@ from app.defense.reward import RewardWeights
 from app.defense.rules import BlueProposal, propose_rules_action
 from app.domain.enums import ActionType, DecisionSource
 from app.layers.schemas import SystemLayersConfig
-from app.memory.bank import MemoryBank
+from app.memory.bank import MEMORY_BLOCK_DIM, MemoryBank
 from app.simulation.engine import SimulationEngine
+from app.simulation.splits import EpisodeManifest
 from app.simulation.topology import NetworkTopologyConfig
 
 
@@ -33,6 +35,9 @@ class TickObservationEval:
     requires_approval: bool
     action_cost: float
     inference_ms: float = 0.0
+    proposed_action: ActionType | None = None
+    executions: list[tuple[str, ActionType]] | None = None
+    outcome: str | None = None
 
 
 @dataclass
@@ -65,6 +70,10 @@ class EvaluationAccumulator:
         tp = fp = tn = fn = 0
         availabilities: list[float] = []
         mem_hits = 0
+        defensive = (ActionType.FLAG, ActionType.RESTRICT_TEMP, ActionType.ISOLATE_LOGICAL)
+        proposed = unexecuted = 0
+        outcomes: Counter[str] = Counter()
+        proposals: Counter[str] = Counter()
         approvals = 0
         total_cost = 0.0
         latencies_ms: list[float] = []
@@ -78,13 +87,19 @@ class EvaluationAccumulator:
             total_cost += t.action_cost
             latencies_ms.append(t.inference_ms)
 
-            is_defensive_act = t.action in (
-                ActionType.FLAG,
-                ActionType.RESTRICT_TEMP,
-                ActionType.ISOLATE_LOGICAL,
+            positives = (
+                {aid for aid, action in t.executions if action in defensive}
+                if t.executions is not None else ({t.action_asset} if t.action in defensive else set())
             )
+            if t.proposed_action is not None:
+                proposals[t.proposed_action.value] += 1
+            if t.proposed_action in defensive:
+                proposed += 1
+                outcomes[t.outcome or "unknown"] += 1
+                if (t.outcome != "executed" if t.outcome else t.action != t.proposed_action):
+                    unexecuted += 1
             for aid in t.asset_ids:
-                pred_pos = is_defensive_act and (t.action_asset == aid)
+                pred_pos = aid in positives
                 act_pos = aid in t.active_malicious_assets
                 if pred_pos and act_pos:
                     tp += 1
@@ -135,6 +150,15 @@ class EvaluationAccumulator:
             "total_ticks": total_ticks,
             "total_incidents": total_inc,
             "confusion_matrix": {"tp": tp, "fp": fp, "tn": tn, "fn": fn},
+            "diagnostics": {
+                "no_predicted_positives": tp + fp == 0,
+                "no_actual_positives": tp + fn == 0,
+                "defensive_proposals": proposed,
+                "defensive_outcomes": dict(outcomes),
+                "proposals": dict(proposals),
+                "changed_defensive_actions": unexecuted,
+                "uncontained_incidents": missed,
+            },
             "precision": precision,
             "recall": recall,
             "f1": f1,
@@ -154,6 +178,38 @@ class EvaluationAccumulator:
         }
 
 
+def _ppo_choice(engine: SimulationEngine, model: Any, obs: np.ndarray) -> tuple[str, ActionType, float]:
+    index, _ = model.predict(obs, deterministic=True)
+    asset, action = engine.decode_gym_action(int(index))
+    if asset is None:
+        return engine.topology.asset_ids[0], ActionType.MONITOR, 0.15
+    return asset, action, 0.0
+
+
+@dataclass
+class ProposalComparison:
+    ticks: int = 0
+    changed: int = 0
+    hits: int = 0
+    changed_on_hit: int = 0
+
+    def record(self, *, changed: bool, hit: bool) -> None:
+        self.ticks += 1
+        self.changed += int(changed)
+        self.hits += int(hit)
+        self.changed_on_hit += int(hit and changed)
+
+    def summary(self) -> dict[str, int | float | None]:
+        return {
+            "ticks": self.ticks,
+            "changed": self.changed,
+            "change_rate": _safe_div(self.changed, self.ticks),
+            "hits": self.hits,
+            "changed_on_hit": self.changed_on_hit,
+            "change_rate_on_hit": _safe_div(self.changed_on_hit, self.hits),
+        }
+
+
 def evaluate_policy_on_episodes(
     *,
     topology_config: NetworkTopologyConfig,
@@ -164,6 +220,10 @@ def evaluate_policy_on_episodes(
     ppo_model: Any | None = None,
     memory_bank: MemoryBank | None = None,
     mask_memory: bool = False,
+    compare_memory: bool = False,
+    manifest: EpisodeManifest | None = None,
+    training_seed: int = 0,
+    condition: str = "",
     reward_weights: RewardWeights | None = None,
     max_ticks_override: int | None = None,
 ) -> dict[str, Any]:
@@ -177,10 +237,16 @@ def evaluate_policy_on_episodes(
     if mask_memory:
         eff_layers.l4_memory.enabled = False
 
+    if compare_memory and (mode != "ppo" or ppo_model is None or not eff_layers.l4_memory.enabled):
+        raise ValueError("Same-state comparison requires PPO with memory enabled")
+    comparisons = {"all": ProposalComparison(), "repeated_anomaly": ProposalComparison()}
+
     bank = memory_bank if memory_bank is not None else MemoryBank(frozen=True)
     prev_frozen = bank.frozen
     bank.frozen = True  # Strictly freeze memory during evaluation (AC33)
 
+    rewards: Counter[str] = Counter()
+    endings: list[dict[str, Any]] = []
     acc = EvaluationAccumulator()
     per_family_counts: dict[str, dict[str, int]] = {}
 
@@ -202,13 +268,7 @@ def evaluate_policy_on_episodes(
             while True:
                 t0 = time.perf_counter()
                 if mode == "ppo" and ppo_model is not None:
-                    action_int, _ = ppo_model.predict(obs, deterministic=True)
-                    asset_id, act_enum = engine.decode_gym_action(int(action_int))
-                    invalid_pen = 0.0
-                    if asset_id is None:
-                        asset_id = engine.topology.asset_ids[0]
-                        act_enum = ActionType.MONITOR
-                        invalid_pen = 0.15
+                    asset_id, act_enum, invalid_pen = _ppo_choice(engine, ppo_model, obs)
                     proposal = BlueProposal(
                         asset_id=asset_id,
                         action=act_enum,
@@ -227,18 +287,37 @@ def evaluate_policy_on_episodes(
                     )
                 inf_ms = (time.perf_counter() - t0) * 1000.0
 
+                # Compare before approval, outside the latency timer. Never step the masked proposal.
+                changed = False
+                if compare_memory:
+                    masked = obs.copy()
+                    masked[-MEMORY_BLOCK_DIM:] = 0
+                    alt_asset, alt_action, _ = _ppo_choice(engine, ppo_model, masked)
+                    changed = (proposal.asset_id, proposal.action) != (alt_asset, alt_action)
+
                 out = engine.step(
                     override_proposal=proposal,
                     invalid_slot_penalty=invalid_pen,
                     mask_memory_in_obs=mask_memory,
                     record_verified_memory=False,
                 )
+                if manifest is not None:
+                    manifest.record(split, ep_seed, training_seed, condition, out.events)
                 obs = out.observation
                 ep_reward += out.reward.clipped_total
 
+                rewards.update(vars(out.reward))
                 tm = out.incident_metrics_tick
+                if compare_memory:
+                    hit = bool(tm["memory_hit"])
+                    comparisons["all"].record(changed=changed, hit=hit)
+                    # Only the evaluator sees the family, after both predictions.
+                    if any(gt.family == "repeated_anomaly" for gt in out.ground_truths):
+                        comparisons["repeated_anomaly"].record(changed=changed, hit=hit)
                 acc.ticks.append(
                     TickObservationEval(
+                        executions=[(aid, ActionType(act)) for aid, act in tm["executions"]],
+                        outcome=tm["proposal_outcome"],
                         tick=out.tick,
                         asset_ids=engine.topology.asset_ids,
                         active_malicious_assets=set(tm["active_malicious_assets"]),
@@ -249,10 +328,16 @@ def evaluate_policy_on_episodes(
                         requires_approval=bool(tm["requires_approval"]),
                         action_cost=float(tm["action_cost"]),
                         inference_ms=inf_ms,
+                        proposed_action=ActionType(tm['proposed_action']),
                     )
                 )
 
                 if out.terminated or out.truncated:
+                    endings.append({
+                        "seed": int(ep_seed),
+                        "ticks": engine.tick,
+                        "reason": "critical_compromise" if out.terminated else "max_ticks",
+                    })
                     break
 
             acc.episodes_completed += 1
@@ -279,6 +364,10 @@ def evaluate_policy_on_episodes(
         bank.frozen = prev_frozen
 
     result = acc.compute()
+    result["reward_per_tick"] = {k: _safe_div(v, len(acc.ticks)) for k, v in rewards.items()}
+    result['episode_endings'] = endings
+    if compare_memory:
+        result["same_state_memory"] = {k: v.summary() for k, v in comparisons.items()}
     result["per_family_containment"] = {
         fam: {
             "total": counts["total"],
