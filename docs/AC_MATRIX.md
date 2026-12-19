@@ -1,5 +1,9 @@
 # Ma trận tiêu chí chấp nhận (AC01–AC44)
 
+## 19/12/2026 · Simulation / Mô phỏng · Giới hạn truy xuất
+
+AC17–18, AC34, AC37 bổ sung kiểm chứng. Trong backend dùng `uv run --offline pytest -q`. test_retrieval_limit_filters_before_ranking_without_deletion kiểm tra hết hạn, mức hỗ trợ, thứ tự thêm và bảo toàn dữ liệu. test_adaptation_checkpoints_and_no_test_training kiểm tra các seed, manifest và giới hạn không tác động. frontend/e2e/cyberimmune.spec.ts kiểm tra bảng và liên kết CSV. frontend/src/test/LearningResults.test.tsx kiểm tra F1 thiếu và cảnh báo. Chưa kiểm chứng tác động đa seed hay tiết kiệm RAM.
+
 ## 19/12/2026 · Simulation / Mô phỏng · Đánh giá PPO và bộ nhớ
 
 Bổ sung bằng chứng cho AC16–18, AC34–35 và AC37. Chạy scripts/test.ps1 -E2E. test_cooldown_penalty_is_opt_in kiểm tra mặc định. test_delayed_actions_count_once_per_actual_asset đếm theo thiết bị thực thi. test_different_actions_quarantine_all_conflicting_records kiểm tra xung đột lặp lại. test_bootstrap_uses_complete_seed_pairs dùng bootstrap phân vị 95% trên 10.000 mẫu ghép theo seed, seed lấy mẫu 42, dưới 5 cặp trả N/A. Đây là lựa chọn thăm dò. test_adaptation_checkpoints_and_no_test_training và Playwright kiểm tra mốc giữ lại và giao diện validation. Không mở rộng kết luận sang duyệt Admin hay CI.

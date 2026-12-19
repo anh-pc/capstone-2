@@ -36,3 +36,25 @@ it('switches validation evidence and exports all rounds', () => {
   expect(screen.getByText('Bỏ qua do cooldown 1')).toBeInTheDocument();
   expect(decodeURIComponent(screen.getByText('Tải CSV').getAttribute('href') ?? '')).toContain('1,0,,1,,0,0,2,1,0,3,1');
 });
+
+
+it('reports nonbinding retrieval limits and preserves missing F1 in the CSV', () => {
+  const validation = {
+    peak_eligible: 1, total_ticks: 7, memory_hit_rate: 0, miss_rate: null, reward_per_tick: {}, episode_endings: [],
+    confusion_matrix: { tp: 0, fp: 0, tn: 7, fn: 0 },
+    diagnostics: { defensive_proposals: 0, changed_defensive_actions: 0, defensive_outcomes: {},
+      proposals: {}, no_actual_positives: true, no_predicted_positives: true },
+  };
+  render(<LearningResults data={{ retained_round: 0, rounds: [
+    { round: 0, parent: null, timesteps: 256, memory_items: 8, f1: null, mean_availability: 1,
+      decision: 'baseline', validation },
+  ], retrieval_budgets: [
+    { limit: 4, limited_ticks: 0, total_ticks: 7, peak_eligible: 1, memory_hit_rate: 0,
+      miss_rate: null, mean_availability: 1, f1: null },
+  ] }} />);
+  fireEvent.click(screen.getByText(/Giới hạn truy xuất bộ nhớ/));
+  expect(screen.getByText(/Không có tick nào vượt giới hạn/)).toBeVisible();
+  const csv = decodeURIComponent(screen.getByText('Tải CSV bộ nhớ').getAttribute('href') ?? '');
+  expect(csv).toContain('all,0,7,1,,,0,,1');
+  expect(csv).toContain('4,0,7,1,,,0,,1');
+});

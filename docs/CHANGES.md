@@ -1,5 +1,26 @@
 # Danh sách file đã thêm/sửa (CHANGES)
 
+## 19/12/2026 · Simulation / Mô phỏng · Giới hạn truy xuất
+
+### Backend
+- backend/app/memory/bank.py — chọn tập ký ức trước khi tính cosine.
+- backend/app/simulation/engine.py — số ký ức đủ điều kiện mỗi tick.
+- backend/app/experiments/metrics.py — đếm tick bị giới hạn và số ký ức hợp lệ tối đa.
+- backend/app/experiments/runner.py — đối chứng trên checkpoint được giữ, lưu manifest và đếm episode.
+- backend/tests/unit/test_adaptive_protocol.py — kiểm thử lọc và xếp hạng.
+- backend/tests/integration/test_memory_comparison.py — ghép seed và kiểm tra kết quả.
+
+### Giao diện
+- frontend/src/components/LearningResults.tsx — bảng so sánh và CSV.
+- frontend/src/test/LearningResults.test.tsx — xử lý số liệu thiếu.
+- frontend/e2e/cyberimmune.spec.ts — kiểm tra bảng trong trình duyệt.
+
+### Tài liệu
+- docs/STATUS.md — tiến độ.
+- docs/AC_MATRIX.md — bằng chứng kiểm thử.
+- docs/EXPERIMENTS.md — phương pháp và kết quả.
+- docs/CHANGES.md — danh sách tệp.
+
 ## 19/12/2026 · Simulation / Mô phỏng · Đánh giá PPO và bộ nhớ
 
 Danh sách tệp trong bản nâng cấp theo module.

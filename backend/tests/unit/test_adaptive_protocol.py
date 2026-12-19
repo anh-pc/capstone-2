@@ -91,3 +91,22 @@ def test_bootstrap_uses_complete_seed_pairs() -> None:
     y = [{"seed": i, "f1": 0.25} for i in range(5)]
     assert paired_stats(x, y, "f1")["bootstrap_ci95"] == [0.25, 0.25]
     assert paired_stats(x, y[:-1], "f1")["bootstrap_ci95"] is None
+
+
+def test_retrieval_limit_filters_before_ranking_without_deletion() -> None:
+    bank = MemoryBank()
+    for i, vec in enumerate([[1., 0.], [1., 0.], [0., 1.], [-1., 0.]]):
+        bank.add_verified_experience(
+            vector=vec, approved_action=ActionType.FLAG, evidence_ids=[str(i)],
+            outcome={"verified_success": True}, provenance={}, expires_at_tick=2 if i < 2 else None,
+        )
+    bank.frozen = True
+    bank.retrieval_limit = 1
+    assert bank.query([1., 0.], current_tick=1).matches
+    miss = bank.query([-1., 0.], current_tick=1)
+    assert not miss.matches and miss.eligible_count == 3
+    assert bank.query([1., 0.], current_tick=1).eligible_count == 3
+    assert bank.query([-1., 0.], current_tick=3).matches
+    bank.retrieval_limit = None
+    assert bank.query([-1., 0.], current_tick=1).matches
+    assert len(bank.items) == 3 and bank.items[0].status == MemoryStatus.VERIFIED

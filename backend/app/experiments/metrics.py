@@ -245,6 +245,7 @@ def evaluate_policy_on_episodes(
     prev_frozen = bank.frozen
     bank.frozen = True  # Strictly freeze memory during evaluation (AC33)
 
+    peak_eligible = limited_ticks = 0
     rewards: Counter[str] = Counter()
     endings: list[dict[str, Any]] = []
     acc = EvaluationAccumulator()
@@ -308,6 +309,9 @@ def evaluate_policy_on_episodes(
 
                 rewards.update(vars(out.reward))
                 tm = out.incident_metrics_tick
+                peak_eligible = max(peak_eligible, tm["eligible_memories"])
+                if bank.retrieval_limit is not None and tm["eligible_memories"] > bank.retrieval_limit:
+                    limited_ticks += 1
                 if compare_memory:
                     hit = bool(tm["memory_hit"])
                     comparisons["all"].record(changed=changed, hit=hit)
@@ -364,6 +368,8 @@ def evaluate_policy_on_episodes(
         bank.frozen = prev_frozen
 
     result = acc.compute()
+    result["peak_eligible"] = peak_eligible
+    result["limited_ticks"] = limited_ticks
     result["reward_per_tick"] = {k: _safe_div(v, len(acc.ticks)) for k, v in rewards.items()}
     result['episode_endings'] = endings
     if compare_memory:

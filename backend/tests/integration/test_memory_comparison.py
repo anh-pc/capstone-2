@@ -39,7 +39,17 @@ def test_adaptation_checkpoints_and_no_test_training(tmp_path: Path) -> None:
     assert set(manifest["splits"]) == {"train", "validation", "adaptation"}
     assert len(result["rounds"]) == 3 and not result["registry_updated"]
     for episode in manifest["splits"]["validation"]["episodes"]:
-        assert set(episode["consumed"]) == {"round-0", "round-1", "round-2"}
+        assert set(episode["consumed"]) == {
+            "round-0", "round-1", "round-2", "budget-1", "budget-4", "budget-16",
+        }
+    assert [row["limit"] for row in result["retrieval_budgets"]] == [1, 4, 16]
+    for row in result["retrieval_budgets"]:
+        assert [e["seed"] for e in row["episode_endings"]] == result["validation_seeds"]
+        chosen = result["rounds"][result["retained_round"]]
+        assert (row["limited_ticks"] > 0) == (row["peak_eligible"] > row["limit"])
+        if row["limit"] >= chosen["memory_items"]:
+            assert row["f1"] == chosen["f1"]
+            assert row["memory_hit_rate"] == chosen["validation"]["memory_hit_rate"]
     retained = 0
     for item in result["rounds"]:
         root = path / "checkpoints" / item["checkpoint"]

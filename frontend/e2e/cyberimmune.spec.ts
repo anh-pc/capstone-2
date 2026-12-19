@@ -178,6 +178,10 @@ test('Analyst compares memory and reviews offline learning checkpoints', async (
   await expect(learning.getByText(/Phạt cooldown khi học 0.15/)).toBeVisible();
   await learning.getByLabel('Chọn checkpoint').selectOption('2');
   await expect(learning.getByRole('link', { name: 'Tải CSV' })).toBeVisible();
+  await learning.getByText(/Giới hạn truy xuất bộ nhớ/).click();
+  const budgets = learning.getByRole('table', { name: 'So sánh giới hạn truy xuất' });
+  await expect(budgets.getByRole('row')).toHaveCount(5);
+  await expect(learning.getByRole('link', { name: 'Tải CSV bộ nhớ' })).toBeVisible();
   await expect(learning.getByText(/Giữ mốc [012]/)).toBeVisible();
   await expect(page.getByTestId('mode-label')).toContainText('Simulation');
 });

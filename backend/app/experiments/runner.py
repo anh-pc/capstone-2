@@ -613,7 +613,7 @@ def run_forgetting_suite(
             "f1": metrics["f1"], "mean_availability": metrics["mean_availability"],
             "validation": {k: metrics[k] for k in (
                 "diagnostics", "confusion_matrix", "reward_per_tick", "memory_hit_rate",
-                "miss_rate", "total_ticks", "total_incidents", "episode_endings",
+                "peak_eligible", "miss_rate", "total_ticks", "total_incidents", "episode_endings",
             )},
             "memory_status": {status: sum(item.status.value == status for item in bank.items)
                               for status in sorted({item.status.value for item in bank.items})},
@@ -649,7 +649,30 @@ def run_forgetting_suite(
         decision = retention_decision(parent, rounds[index])
         rounds[index]["decision"] = decision
         if decision == "retain_candidate":
-            retained, bank = index, candidate_bank
+            retained, bank, model = index, candidate_bank, candidate
+
+    # Compare inference budgets only after selection. Reuse the retained validation baseline.
+    chosen = rounds[retained]
+    if (_policy_digest(model) != chosen["policy_sha256"]
+            or hashlib.sha256(_memory_snapshot(bank)).hexdigest() != chosen["memory_sha256"]):
+        raise RuntimeError("Retained checkpoint mismatch")
+    budgets: list[dict[str, Any]] = []
+    for limit in (1, 4, 16):
+        view = deepcopy(bank)
+        view.retrieval_limit = limit
+        metrics = evaluate_policy_on_episodes(
+            topology_config=topo, layers_config=layers, split="validation",
+            episode_seeds=val_seeds, mode="ppo", ppo_model=model, memory_bank=view,
+            max_ticks_override=max_ticks, manifest=audit, training_seed=seed, condition=f"budget-{limit}",
+        )
+        if _memory_snapshot(view) != _memory_snapshot(bank) or _policy_digest(model) != chosen["policy_sha256"]:
+            raise RuntimeError("Budget evaluation mutated the checkpoint")
+        budgets.append({
+            "limited_ticks": metrics["limited_ticks"], "peak_eligible": metrics["peak_eligible"],
+            "limit": limit, "f1": metrics["f1"], "mean_availability": metrics["mean_availability"],
+            "memory_hit_rate": metrics["memory_hit_rate"], "miss_rate": metrics["miss_rate"],
+            "total_ticks": metrics["total_ticks"], "episode_endings": metrics["episode_endings"],
+        })
     audit.finish()
     f1_before, f1_after = before["f1"], after["f1"]
     fam_deltas: dict[str, Any] = {}
@@ -676,6 +699,7 @@ def run_forgetting_suite(
         "rounds": rounds,
         "retained_round": retained,
         "comparison_round": 2,
+        "retrieval_budgets": budgets,
         "retained_f1": rounds[retained]["f1"],
         "retained_availability": rounds[retained]["mean_availability"],
         "registry_updated": False,
@@ -715,7 +739,9 @@ def persist_experiment_summary(
         ep_completed = int(summary.get("eval_episodes", 0)) * len(summary.get("results", []))
     else:
         seeds = [int(summary.get("seed", 42))]
-        ep_completed = int(summary.get("eval_episodes", 0)) * len(summary.get("rounds", [0]))
+        ep_completed = int(summary.get("eval_episodes", 0)) * (
+            len(summary.get("rounds", [0])) + len(summary.get("retrieval_budgets", []))
+        )
 
     row = ExperimentRun(
         id=str(summary["exp_id"]),

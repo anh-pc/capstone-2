@@ -6,6 +6,7 @@ type Comparison = {
   changed: number; changed_on_hit: number;
 };
 type Validation = {
+  peak_eligible?: number;
   diagnostics: {
     defensive_proposals: number; changed_defensive_actions: number;
     defensive_outcomes: Record<string, number>; proposals: Record<string, number>;
@@ -22,7 +23,12 @@ type Round = {
   f1: number | null; mean_availability: number | null; decision: string;
 };
 type Pair = { bootstrap_ci95?: [number, number] | null; mean: number | null; valid_pairs: number; total_pairs: number };
+type Budget = {
+  limit: number; limited_ticks: number; total_ticks: number; peak_eligible: number;
+  memory_hit_rate: number | null; miss_rate: number | null; f1: number | null; mean_availability: number | null;
+};
 type Results = {
+  retrieval_budgets?: Budget[];
   training_cooldown_penalty?: number;
   same_state_memory?: Comparison[]; rounds?: Round[]; retained_round?: number;
   paired_differences?: { C_minus_B_f1?: Pair; C_minus_B_novel_f1?: Pair };
@@ -98,6 +104,46 @@ function ValidationPanel({ rounds, penalty }: { rounds: Round[]; penalty?: numbe
   </section>;
 }
 
+function BudgetComparison({ data }: { data: Results }) {
+  const base = data.rounds?.find(r => r.round === data.retained_round);
+  const rows = data.retrieval_budgets;
+  if (!base?.validation || !rows?.length) return null;
+  const v = base.validation;
+  const limited = rows.some(r => r.limited_ticks > 0);
+  const values = rows.map(r => [
+    r.limit, r.limited_ticks, r.total_ticks, r.peak_eligible, r.f1,
+    r.f1 == null || base.f1 == null ? null : (r.f1 - base.f1).toFixed(4),
+    r.memory_hit_rate, r.miss_rate, r.mean_availability,
+  ]);
+  const file = [
+    'limit,limited_ticks,total_ticks,peak_eligible,f1,delta_f1,hit_rate,miss_rate,availability',
+    ['all', 0, v.total_ticks, v.peak_eligible, base.f1, base.f1 == null ? null : 0,
+      v.memory_hit_rate, v.miss_rate, base.mean_availability].join(','),
+    ...values.map(row => row.join(',')),
+  ].join('\r\n');
+  return <details className="learning-panel">
+    <summary>Giới hạn truy xuất bộ nhớ · Mốc {base.round}</summary>
+    <p>Cùng model và seed validation. Trước khi so độ tương đồng, ưu tiên ký ức có nhiều bằng chứng,
+      sau đó ưu tiên bản ghi mới hơn. Kho gốc vẫn giữ {base.memory_items} bản ghi.</p>
+    {!limited && <p role="status">Không có tick nào vượt giới hạn. Chưa đo được ảnh hưởng của việc giảm số ký ức.</p>}
+    <div className="table-wrap"><table aria-label="So sánh giới hạn truy xuất">
+      <thead><tr><th>Giới hạn</th><th>Tick bị giới hạn</th><th>Đủ điều kiện tối đa</th>
+        <th>F1</th><th>Δ F1</th><th>Khớp</th><th>Bỏ sót</th><th>Khả dụng</th></tr></thead>
+      <tbody>
+        <tr><td>Toàn bộ</td><td>—</td><td>{v.peak_eligible ?? 'N/A'}</td><td>{base.f1 ?? 'N/A'}</td><td>—</td>
+          <td>{percent(v.memory_hit_rate)}</td><td>{percent(v.miss_rate)}</td><td>{percent(base.mean_availability)}</td></tr>
+        {rows.map((r, i) => <tr key={r.limit}>
+          <td>{r.limit}</td><td>{r.limited_ticks}/{r.total_ticks}</td><td>{r.peak_eligible}</td>
+          <td>{r.f1 ?? 'N/A'}</td><td>{values[i][5] ?? 'N/A'}</td><td>{percent(r.memory_hit_rate)}</td>
+          <td>{percent(r.miss_rate)}</td><td>{percent(r.mean_availability)}</td>
+        </tr>)}
+      </tbody>
+    </table></div>
+    <p>Δ F1 bằng F1 giới hạn trừ F1 toàn bộ. Các lượt đối chứng không tham gia chọn model.</p>
+    <a download="simulation-memory.csv" href={'data:text/csv;charset=utf-8,' + encodeURIComponent(file)}>Tải CSV bộ nhớ</a>
+  </details>;
+}
+
 export function LearningResults({ data }: { data: Results }) {
   const [choice, setChoice] = useState(0);
   const rows = data.same_state_memory;
@@ -116,6 +162,7 @@ export function LearningResults({ data }: { data: Results }) {
       </table></div>
       <p>F1 mốc giữ lại {data.rounds.find(r => r.round === data.retained_round)?.f1 ?? 'N/A'}
         {' · '}F1 ứng viên cuối {data.rounds[data.rounds.length - 1].f1 ?? 'N/A'}</p>
+      <BudgetComparison data={data} />
       <ValidationPanel rounds={data.rounds} penalty={data.training_cooldown_penalty} />
     </section>
   );

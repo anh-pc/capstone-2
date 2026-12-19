@@ -1,5 +1,11 @@
 # CyberImmune – Trạng thái triển khai (STATUS)
 
+## 19/12/2026 · Simulation / Mô phỏng · Giới hạn truy xuất
+
+Thí nghiệm → Học tiếp → Giới hạn truy xuất bộ nhớ. Các lần chạy mới so sánh 1, 4, 16 và toàn bộ trên cùng mốc đã giữ. Tải CSV bộ nhớ để kiểm tra. Xem [phương pháp và kết quả](EXPERIMENTS.md#retrieval-budget). Chưa thay model ứng dụng hay giới hạn kho lưu trữ.
+
+Kiểm thử scripts/test.ps1 -E2E đạt 59 pytest (1 cảnh báo Starlette), 6 Vitest, 3 Playwright, lint, mypy, build và smoke ABC. Sau chỉnh hàng toàn bộ để lấy trực tiếp số liệu từ mốc gốc, chạy lại ESLint, Vitest 7 và build đạt. Chưa chạy lại Playwright sau chỉnh sửa cuối.
+
 ## 19/12/2026 · Simulation / Mô phỏng · Đánh giá PPO và bộ nhớ
 
 Kiểm tra cục bộ bằng `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -E2E` đạt 58 pytest (1 cảnh báo Starlette), 6 Vitest, 3 Playwright, Ruff, mypy, ESLint, build và smoke ABC. Chưa kiểm chứng Docker, CI từ xa, API thật hay toàn bộ roadmap.

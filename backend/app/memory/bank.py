@@ -60,6 +60,7 @@ class MemoryQueryResult:
     message: str
     best_similarity: float
     feature_block: np.ndarray
+    eligible_count: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -93,6 +94,7 @@ class MemoryBank:
     def __init__(self, frozen: bool = False) -> None:
         self.frozen = frozen
         self.elapsed_ticks = 0
+        self.retrieval_limit: int | None = None
         self._items: dict[str, MemoryItem] = {}
 
     @property
@@ -262,6 +264,16 @@ class MemoryBank:
                 feature_block=block,
             )
 
+        eligible_count = len(eligible)
+        # Budget after eligibility filters. Ties favour newer insertions, never random IDs.
+        if self.retrieval_limit is not None:
+            if self.retrieval_limit < 1:
+                raise ValueError("Retrieval limit must be positive")
+            if len(eligible) > self.retrieval_limit:
+                ranked = sorted(range(len(eligible)), key=lambda i: (eligible[i].support_count, i), reverse=True)
+                selected = set(ranked[:self.retrieval_limit])
+                eligible = [it for i, it in enumerate(eligible) if i in selected]
+
         matrix = np.stack([it.vector for it in eligible], axis=0)  # (N, D)
         sims = np.clip(matrix @ q_vec, -1.0, 1.0)  # Cosine similarity because both are L2-normalized
         # Preserve cosine ordering and break ties by verified support.
@@ -298,6 +310,7 @@ class MemoryBank:
                 matches=[],
                 message="Không đủ tương đồng",
                 best_similarity=max(0.0, best_sim),
+                eligible_count=eligible_count,
                 feature_block=block,
             )
 
@@ -315,5 +328,6 @@ class MemoryBank:
             matches=matches,
             message=f"Khớp {len(matches)} kinh nghiệm (tối đa {matches[0].similarity:.2f})",
             best_similarity=matches[0].similarity,
+            eligible_count=eligible_count,
             feature_block=block,
         )

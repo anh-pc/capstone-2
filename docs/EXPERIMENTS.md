@@ -1,5 +1,19 @@
 # Thiết kế Thực nghiệm Luận án & Kết quả Thực đo (`EXPERIMENTS.md`)
 
+## 19/12/2026 · Simulation / Mô phỏng · Giới hạn truy xuất
+
+<a id="retrieval-budget"></a>
+
+Từ backend chạy `uv run --offline python -m app.experiments.runner --suite forgetting --profile research --timesteps 4096 --cooldown-penalty 0.15`. Lặp lại với 0. Mỗi lần có một seed huấn luyện, 15 seed validation × (3 mốc + 3 giới hạn) = 90 episode. Tái sử dụng kết quả toàn bộ của mốc giữ lại. Sau lọc trạng thái, TTL, encoder và kích thước, chọn theo support_count giảm dần rồi thứ tự thêm mới nhất. Tính cosine và top_k như cũ. Không xóa dữ liệu, không đổi checkpoint theo các lượt đối chứng, không đo RAM.
+
+| Phạt | Mốc giữ | Giới hạn | Tick bị giới hạn | Khớp | F1 | Bỏ sót | Khả dụng |
+|---|---|---|---|---|---|---|---|
+| 0,15 | 2 | Toàn bộ | 0/314 | 71,34% | 0,0411 | 86,29% | 54,65% |
+| 0,15 | 2 | 1 | 308/314 | 69,11% | 0,0385 | 86,29% | 54,65% |
+| 0,15 | 2 | 4 và 16 (mỗi mức) | 0/314 | 71,34% | 0,0411 | 86,29% | 54,65% |
+
+Nguồn cục bộ `artifacts/experiments/forgetting-research-20261219T091001Z-f6aa1f/summary.json`. Tối đa hai ký ức đủ điều kiện. Với mức phạt 0, mốc 0 không có ký ức đủ điều kiện, F1 0,0413 ở mọi giới hạn (forgetting-research-20261219T090938Z-d9b622). Đây là phân tích thăm dò trên validation. Chưa thể chọn dung lượng tối ưu.
+
 > **Nhãn dữ liệu:** `Simulation` (dữ liệu sự kiện tổng hợp theo seed trong môi trường mô phỏng). Không gọi API AI trả phí trong vòng lặp huấn luyện hay benchmark. Toàn bộ số liệu dưới đây là kết quả đo thực tế trên máy đích **Dell Inc. Vostro 15 3510 (Intel Core i5-1135G7 4C/8T, RAM 23.74 GiB, Windows 11, CPU-only `TORCH_THREADS=2`)**.
 
 ---

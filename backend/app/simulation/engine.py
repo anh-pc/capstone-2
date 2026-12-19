@@ -489,6 +489,7 @@ class SimulationEngine:
         incident_metrics_tick = {
             "active_malicious_assets": sorted(active_mal_assets),
             "executed_action_asset": action_asset_pairs[0][0] if action_asset_pairs else None,
+            "eligible_memories": mem_res.eligible_count,
             "executions": [(aid, act.value) for aid, act, _ in action_asset_pairs],
             "proposal_outcome": outcome,
             "executed_action": executed_actions[0].value if executed_actions else ActionType.MONITOR.value,
