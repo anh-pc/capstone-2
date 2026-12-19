@@ -16,6 +16,8 @@ class RewardWeights:
     clip_min: float = -10.0
     clip_max: float = 10.0
     cooldown_penalty: float = 0.0
+    w_unresolved: float = 0.0
+    w_early_loss: float = 0.0
 
 
 @dataclass
@@ -27,11 +29,15 @@ class RewardBreakdown:
     action_cost: float
     raw_total: float
     clipped_total: float
+    unresolved: float
+    early_loss: float
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "protect": round(self.protect, 4),
             "miss": round(self.miss, 4),
+            "unresolved": round(self.unresolved, 4),
+            "early_loss": round(self.early_loss, 4),
             "false_positive": round(self.false_positive, 4),
             "disruption": round(self.disruption, 4),
             "action_cost": round(self.action_cost, 4),
@@ -49,12 +55,17 @@ def compute_step_reward(
     executed_actions: list[ActionType],
     invalid_slot_penalty: float = 0.0,
     cooldown_skipped: bool = False,
+    unresolved_at_end: int = 0,
+    lost_horizon_fraction: float = 0.0,
     weights: RewardWeights | None = None,
 ) -> RewardBreakdown:
     """
     Decomposed step reward formula (AC16):
       r = w_protect * contained_incidents
         - w_miss * escalations
+        - w_unresolved * unresolved_at_end
+        - w_early_loss * lost_horizon_fraction
+        - cooldown_penalty * cooldown_skipped
         - w_fp * actions_on_benign
         - w_disrupt * (1 - availability)
         - w_cost * sum(action_cost)
@@ -71,11 +82,15 @@ def compute_step_reward(
 
     if cooldown_skipped:
         cost_term -= w.cooldown_penalty
-    raw_total = protect_term + miss_term + fp_term + disrupt_term + cost_term
+    unresolved = -w.w_unresolved * unresolved_at_end
+    early_loss = -w.w_early_loss * lost_horizon_fraction
+    raw_total = protect_term + miss_term + fp_term + disrupt_term + cost_term + unresolved + early_loss
     clipped_total = max(w.clip_min, min(w.clip_max, raw_total))
     return RewardBreakdown(
         protect=protect_term,
         miss=miss_term,
+        unresolved=unresolved,
+        early_loss=early_loss,
         false_positive=fp_term,
         disruption=disrupt_term,
         action_cost=cost_term,

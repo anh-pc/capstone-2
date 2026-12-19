@@ -459,7 +459,17 @@ class SimulationEngine:
                 inc.recovered_tick = cur_tick
 
         avail_info = self.current_availability()
+        # Check termination (critical asset reaches compromise_level 3) and truncation (max_ticks)
+        terminated = any(
+            st.criticality.value == "critical" and st.compromise_level >= 3
+            for st in self.assets.values()
+        )
+        horizon = self.layers_config.l1_simulation.max_ticks
+        truncated = not terminated and cur_tick + 1 >= horizon
+        # Count after all approved responses, before ingesting any next-tick events.
         reward = compute_step_reward(
+            unresolved_at_end=sum(i.active for i in self.incidents.values()) if terminated or truncated else 0,
+            lost_horizon_fraction=max(0, horizon - cur_tick - 1) / horizon if terminated else 0.0,
             contained_incidents=contained_count,
             escalations=escalations,
             actions_on_benign=actions_on_benign,
@@ -470,15 +480,9 @@ class SimulationEngine:
             weights=self.reward_weights,
         )
 
-        # Check termination (critical asset reaches compromise_level 3) and truncation (max_ticks)
-        terminated = any(
-            st.criticality.value == "critical" and st.compromise_level >= 3
-            for st in self.assets.values()
-        )
         self.tick += 1
         if record_verified_memory and not self.memory_bank.frozen:
             self.memory_bank.elapsed_ticks = self._memory_offset + self.tick
-        truncated = (not terminated) and (self.tick >= self.layers_config.l1_simulation.max_ticks)
 
         assets_snapshot = {aid: st.public_snapshot(cur_tick) for aid, st in self.assets.items()}
 

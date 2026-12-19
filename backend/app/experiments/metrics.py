@@ -343,6 +343,8 @@ def evaluate_policy_on_episodes(
                     endings.append({
                         "seed": int(ep_seed),
                         "ticks": engine.tick,
+                        "reward": ep_reward,
+                        "unresolved": sum(i.active for i in engine.incidents.values()),
                         "reason": episode_end_reason(out.terminated, out.truncated),
                     })
                     break
@@ -375,6 +377,15 @@ def evaluate_policy_on_episodes(
     result["limited_ticks"] = limited_ticks
     result["reward_per_tick"] = {k: _safe_div(v, len(acc.ticks)) for k, v in rewards.items()}
     result['episode_endings'] = endings
+    by_end: dict[str, Any] = {}
+    for reason in ("critical_compromise", "max_ticks"):
+        group = [e for e in endings if e["reason"] == reason]
+        ticks = sum(e["ticks"] for e in group)
+        by_end[reason] = {
+            "episodes": len(group), "ticks": ticks, "unresolved": sum(e["unresolved"] for e in group),
+            "reward_per_tick": _safe_div(sum(e["reward"] for e in group), ticks),
+        }
+    result["by_end"] = by_end
     if compare_memory:
         result["same_state_memory"] = {k: v.summary() for k, v in comparisons.items()}
     result["per_family_containment"] = {
