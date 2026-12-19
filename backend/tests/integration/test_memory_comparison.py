@@ -15,6 +15,13 @@ def test_abc_same_state_report(tmp_path: Path) -> None:
     folder = Path(result["artifact_dir"])
     summary = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
     report = (folder / "report.md").read_text(encoding="utf-8")
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    for split, group in manifest["splits"].items():
+        for episode in group["episodes"]:
+            assert episode["end_reasons"].keys() == episode["consumed"].keys()
+            if split.startswith("test_"):
+                assert set(episode["end_reasons"]) == set(summary["conditions"])
+                assert set(episode["end_reasons"].values()) <= {"critical_compromise", "max_ticks"}
     rows = summary["same_state_memory"]
     assert len(rows) == 4
     by_group = {(row["split"], row["group"]): row for row in rows}
@@ -42,6 +49,17 @@ def test_adaptation_checkpoints_and_no_test_training(tmp_path: Path) -> None:
         assert set(episode["consumed"]) == {
             "round-0", "round-1", "round-2", "budget-1", "budget-4", "budget-16",
         }
+    by_seed = {ep["seed"]: ep for ep in manifest["splits"]["validation"]["episodes"]}
+    checks = {r["checkpoint"]: r["validation"] for r in result["rounds"]}
+    checks.update({f"budget-{r['limit']}": r for r in result["retrieval_budgets"]})
+    for condition, measurements in checks.items():
+        for end in measurements["episode_endings"]:
+            episode = by_seed[end["seed"]]
+            assert episode["end_reasons"][condition] == end["reason"]
+            assert episode["consumed"][condition] == end["ticks"]
+    for split in ("train", "adaptation"):
+        for row in manifest["splits"][split]["episodes"]:
+            assert row["end_reasons"].keys() == row["consumed"].keys()
     assert [row["limit"] for row in result["retrieval_budgets"]] == [1, 4, 16]
     for row in result["retrieval_budgets"]:
         assert [e["seed"] for e in row["episode_endings"]] == result["validation_seeds"]

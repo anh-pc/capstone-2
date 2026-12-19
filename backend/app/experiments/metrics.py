@@ -13,7 +13,7 @@ from app.domain.enums import ActionType, DecisionSource
 from app.layers.schemas import SystemLayersConfig
 from app.memory.bank import MEMORY_BLOCK_DIM, MemoryBank
 from app.simulation.engine import SimulationEngine
-from app.simulation.splits import EpisodeManifest
+from app.simulation.splits import EpisodeManifest, episode_end_reason
 from app.simulation.topology import NetworkTopologyConfig
 
 
@@ -303,7 +303,10 @@ def evaluate_policy_on_episodes(
                     record_verified_memory=False,
                 )
                 if manifest is not None:
-                    manifest.record(split, ep_seed, training_seed, condition, out.events)
+                    manifest.record(
+                        split, ep_seed, training_seed, condition, out.events,
+                        terminated=out.terminated, truncated=out.truncated,
+                    )
                 obs = out.observation
                 ep_reward += out.reward.clipped_total
 
@@ -340,7 +343,7 @@ def evaluate_policy_on_episodes(
                     endings.append({
                         "seed": int(ep_seed),
                         "ticks": engine.tick,
-                        "reason": "critical_compromise" if out.terminated else "max_ticks",
+                        "reason": episode_end_reason(out.terminated, out.truncated),
                     })
                     break
 

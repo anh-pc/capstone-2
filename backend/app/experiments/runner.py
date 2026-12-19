@@ -143,6 +143,8 @@ def _train_ppo(
     sampler.start()
     try:
         model.learn(total_timesteps=timesteps, progress_bar=False, reset_num_timesteps=existing_model is None)
+        if manifest is not None:
+            manifest.end_training(split, env.engine.seed, env.condition)
     finally:
         stop.set()
         sampler.join()

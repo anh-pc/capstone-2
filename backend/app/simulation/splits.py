@@ -32,6 +32,13 @@ def episode_seed(split: str, block: int, index: int) -> int:
     return SPLIT_SEED_OFFSETS[split] * 1000 + block * 100_000 + index
 
 
+def episode_end_reason(terminated: bool, truncated: bool) -> str | None:
+    """Use the engine flags, since a compromise can also occur on the last tick."""
+    if terminated:
+        return "critical_compromise"
+    return "max_ticks" if truncated else None
+
+
 class EpisodeManifest:
     """Record consumed prefixes; policies can stop at different ticks."""
 
@@ -47,14 +54,18 @@ class EpisodeManifest:
         self._owners: dict[str, tuple[str, int]] = {}
         self.errors: list[str] = []
 
-    def record(self, split: str, seed: int, training_seed: int, condition: str,
-               events: list[SyntheticEvent]) -> None:
+    def record(
+        self, split: str, seed: int, training_seed: int, condition: str,
+        events: list[SyntheticEvent], *, terminated: bool = False, truncated: bool = False,
+    ) -> None:
         key = (split, seed)
         row = self.rows.setdefault(key, {
-            "seed": seed, "training_seed": training_seed, "consumed": {},
+            "seed": seed, "training_seed": training_seed, "consumed": {}, "end_reasons": {},
         })
         if row["training_seed"] != training_seed:
             raise ValueError("Unexpected scenario seed reuse")
+        if condition in row["end_reasons"]:
+            raise ValueError(f"Episode already ended: {split}/{seed}/{condition}")
         stream = self._streams.setdefault(key, [])
         for event in events:
             data = event_bytes(event)
@@ -63,6 +74,18 @@ class EpisodeManifest:
             elif event.tick > len(stream) or stream[event.tick] != data:
                 self.errors.append(f"Unpaired input: {split}/{seed}/{event.tick}")
             row["consumed"][condition] = event.tick + 1
+        reason = episode_end_reason(terminated, truncated)
+        if reason is not None:
+            row["end_reasons"][condition] = reason
+
+    def end_training(self, split: str, seed: int, condition: str) -> None:
+        """Record a partial final rollout only after learn() returned successfully."""
+        if split not in {"train", "adaptation"}:
+            raise ValueError("Training budget cannot end an evaluation episode")
+        row = self.rows.get((split, seed))
+        # SB3 may already have reset to the next seed when the final step ended normally.
+        if row is not None and condition in row["consumed"]:
+            row["end_reasons"].setdefault(condition, "training_budget")
 
     def finish(self) -> dict[str, Any]:
         splits: dict[str, Any] = {}
@@ -70,6 +93,8 @@ class EpisodeManifest:
             split, seed = key
             stream = self._streams[key]
             lengths = row["consumed"]
+            for condition in lengths.keys() - row["end_reasons"].keys():
+                self.errors.append(f"Missing end reason: {split}/{seed}/{condition}")
             row["hashes"] = {}
             for count in set(lengths.values()):
                 digest = hashlib.sha256(b"".join(stream[:count])).hexdigest()

@@ -1,3 +1,4 @@
+import json
 from dataclasses import replace
 from pathlib import Path
 
@@ -13,11 +14,47 @@ from app.simulation.splits import EpisodeManifest, episode_seed
 def test_real_duplicate_with_changed_ids_fails(tmp_path: Path) -> None:
     audit = EpisodeManifest(tmp_path / "manifest.json", [42], ["asset"], 40)
     event = RedSyntheticGenerator(10, ["asset"]).sample_tick_events(0)[0][0]
-    audit.record("train", 1, 42, "C", [event])
-    audit.record("test_novel", 2, 42, "C", [replace(event, event_id="changed")])
+    audit.record("train", 1, 42, "C", [event], terminated=True)
+    audit.record("test_novel", 2, 42, "C", [replace(event, event_id="changed")], terminated=True)
     with pytest.raises(ValueError, match="audit failed"):
         audit.finish()
     assert "Duplicate input" in audit.path.read_text()
+
+
+def test_manifest_records_reasons_per_condition_and_preserves_hashes(tmp_path: Path) -> None:
+    audit = EpisodeManifest(tmp_path / "manifest.json", [42], ["asset"], 2)
+    generator = RedSyntheticGenerator(5, ["asset"], max_ticks=2)
+    first = generator.sample_tick_events(0)[0]
+    last = generator.sample_tick_events(1)[0]
+    for policy in ("A", "B", "C"):
+        audit.record("validation", 5, 42, policy, first, terminated=policy == "A")
+    audit.record("validation", 5, 42, "B", last, truncated=True)
+    audit.record("validation", 5, 42, "C", last, terminated=True)
+    audit.finish()
+    row = json.loads(audit.path.read_text())["splits"]["validation"]["episodes"][0]
+    assert row["consumed"] == {"A": 1, "B": 2, "C": 2}
+    assert row["end_reasons"] == {"A": "critical_compromise", "B": "max_ticks", "C": "critical_compromise"}
+    assert row["hashes"]["B"] == row["hashes"]["C"] != row["hashes"]["A"]
+
+
+def test_manifest_training_budget_only_marks_unfinished_training(tmp_path: Path) -> None:
+    audit = EpisodeManifest(tmp_path / "manifest.json", [42], ["asset"], 40)
+    first = RedSyntheticGenerator(5, ["asset"]).sample_tick_events(0)[0]
+    audit.record("train", 5, 42, "B", first, terminated=True)
+    audit.record("train", 5, 42, "C", first)
+    audit.end_training("train", 5, "C")
+    audit.end_training("train", 6, "B")  # SB3 auto-reset, no tick consumed
+    group = audit.finish()["splits"]["train"]
+    assert group["episode_count"] == 1
+    assert group["episodes"][0]["end_reasons"] == {"B": "critical_compromise", "C": "training_budget"}
+
+
+def test_manifest_rejects_unfinished_evaluation(tmp_path: Path) -> None:
+    audit = EpisodeManifest(tmp_path / "manifest.json", [42], ["asset"], 40)
+    audit.record("test_novel", 5, 42, "A", RedSyntheticGenerator(5, ["asset"]).sample_tick_events(0)[0])
+    with pytest.raises(ValueError, match="audit failed"):
+        audit.finish()
+    assert "Missing end reason" in audit.path.read_text()
 
 
 def test_disjoint_episode_seeds_and_adaptation() -> None:

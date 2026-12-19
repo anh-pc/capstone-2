@@ -129,7 +129,10 @@ class CyberImmuneEnv(gym.Env[np.ndarray, Any]):
             record_verified_memory=self.record_verified_memory and (not self.mask_memory),
         )
         if self.manifest is not None:
-            self.manifest.record(self.split, self.engine.seed, self._default_seed, self.condition, out.events)
+            self.manifest.record(
+                self.split, self.engine.seed, self._default_seed, self.condition, out.events,
+                terminated=out.terminated, truncated=out.truncated,
+            )
         obs = np.clip(out.observation, 0.0, 1.0).astype(np.float32)
         info: dict[str, Any] = {
             "tick": out.tick,

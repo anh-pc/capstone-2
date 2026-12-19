@@ -1,5 +1,13 @@
 # CyberImmune – Trạng thái triển khai (STATUS)
 
+## 19/12/2026 · Simulation / Mô phỏng · Lý do kết thúc episode
+
+Manifest ABC và forgetting mới có `end_reasons` cho từng điều kiện. [Phương pháp và cách đọc](EXPERIMENTS.md#episode-end-reasons). Không sửa các kết quả cũ.
+
+Chạy hai lần các bước của `scripts/test.ps1 -E2E` trong hai bản sao mới của workspace, dùng phụ thuộc cục bộ và AI offline để giữ DB E2E cùng bản build cũ. Trước thay đổi có 66 pytest, sau thay đổi có 69 pytest. Cả hai lần đều đạt 7 ca PowerShell, 8 Vitest, 3 Playwright, Ruff, mypy, ESLint, TypeScript, build frontend và smoke ABC. Còn cảnh báo Starlette về httpx trong TestClient và cảnh báo màu log của Node. Không chạy benchmark dài, CI từ xa hay API thật.
+
+Đợt smoke mới có 24/24 lượt đánh giá kết thúc do tài sản trọng yếu bị xâm phạm trong mô phỏng. Mẫu nhỏ, chưa suy rộng sang hồ sơ research. Đề xuất đối chiếu thời điểm kết thúc với các hành động chờ duyệt và cooldown trên validation.
+
 ## 19/12/2026 · Simulation / Mô phỏng · Giới hạn truy xuất
 
 Thí nghiệm → Học tiếp → Giới hạn truy xuất bộ nhớ. Các lần chạy mới so sánh 1, 4, 16 và toàn bộ trên cùng mốc đã giữ. Tải CSV bộ nhớ để kiểm tra. Xem [phương pháp và kết quả](EXPERIMENTS.md#retrieval-budget). Chưa thay model ứng dụng hay giới hạn kho lưu trữ.

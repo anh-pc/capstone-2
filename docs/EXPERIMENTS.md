@@ -1,5 +1,21 @@
 # Thiết kế Thực nghiệm Luận án & Kết quả Thực đo (`EXPERIMENTS.md`)
 
+<a id="episode-end-reasons"></a>
+
+## 19/12/2026 · Simulation / Mô phỏng · Vì sao các lượt cùng seed có thể dài khác nhau?
+
+Trong `manifest.json` của ABC và forgetting, tìm `splits.<tập>.episodes[]` theo seed. Dùng cùng tên điều kiện trong `consumed` (số tick đã xử lý), `hashes` (chuỗi đầu vào đã tiêu thụ) và `end_reasons` (lý do dừng). Ví dụ, với `round-1` trên validation, đối chiếu với `rounds[1].validation.episode_endings` trong `summary.json`.
+
+| Giá trị | Cách đọc |
+|---|---|
+| `critical_compromise` | Engine báo terminated khi tài sản trọng yếu đạt ngưỡng xâm phạm. Vẫn áp dụng nếu xảy ra ngay tick cuối. |
+| `max_ticks` | Engine báo truncated do đạt giới hạn tick khi chưa có sự cố kết thúc. |
+| `training_budget` | PPO kết thúc đợt học thành công giữa episode train hoặc adaptation. Đây là phần đã quan sát, không tính như một episode đánh giá hoàn tất. |
+
+Khi kiểm tra manifest mới, thiếu lý do sẽ làm kiểm tra thất bại. Các manifest lịch sử chưa có trường này. Không suy đoán lý do từ độ dài. Lý do thuộc kết quả mô phỏng và không tham gia băm đầu vào.
+
+Từ backend chạy `uv run --offline python -m app.experiments.runner --profile smoke --suite abc --timesteps 512 --eval-episodes 3`. So sánh hai lần chạy seed 42, `abc-smoke-20261219T104156Z-e2bc28` và `abc-smoke-20261219T105838Z-55a015`. Trong lần sau, 20 seed train × 2 điều kiện có 30 lượt critical_compromise, 8 max_ticks và 2 training_budget. Mỗi tập Known và Novel có 3 seed × 4 điều kiện, cả 12 lượt đều critical_compromise. Lần chạy này kiểm tra khả năng truy vết, chưa đủ để kết luận về hiệu quả của PPO.
+
 ## 19/12/2026 · Simulation / Mô phỏng · Giới hạn truy xuất
 
 <a id="retrieval-budget"></a>

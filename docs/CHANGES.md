@@ -1,5 +1,23 @@
 # Danh sách file đã thêm/sửa (CHANGES)
 
+## 19/12/2026 · Simulation / Mô phỏng · Ghi lý do kết thúc episode
+
+### Mô phỏng và thí nghiệm
+- backend/app/simulation/splits.py — Lưu và kiểm tra lý do theo seed và điều kiện.
+- backend/app/simulation/env.py — Chuyển tín hiệu kết thúc của môi trường vào manifest.
+- backend/app/experiments/metrics.py — Đồng nhất lý do giữa đánh giá và manifest.
+- backend/app/experiments/runner.py — Đánh dấu phần episode còn dở sau khi PPO học xong.
+
+### Kiểm thử
+- backend/tests/unit/test_adaptive_protocol.py — Kiểm tra cùng seed, giới hạn bước, tự reset và thiếu lý do.
+- backend/tests/integration/test_memory_comparison.py — Đối chiếu ABC, các vòng học tiếp và giới hạn truy xuất.
+
+### Tài liệu
+- docs/STATUS.md — Kết quả trước và sau.
+- docs/AC_MATRIX.md — Phạm vi kiểm thử và lệnh tái lập.
+- docs/EXPERIMENTS.md — Giải thích end_reasons và số liệu smoke.
+- docs/CHANGES.md — Danh sách tệp thay đổi.
+
 ## 19/12/2026 · Simulation / Mô phỏng · Giới hạn truy xuất
 
 ### Backend

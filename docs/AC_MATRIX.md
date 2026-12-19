@@ -1,5 +1,14 @@
 # Ma trận tiêu chí chấp nhận (AC01–AC44)
 
+## 19/12/2026 · Simulation / Mô phỏng · Kết thúc episode
+
+| AC | Phạm vi đã kiểm tra | Kết quả | File và bằng chứng |
+|---|---|---|---|
+| AC12, AC33 | Lý do kết thúc theo từng điều kiện, kể cả lượt học dở | Đạt | `backend/app/simulation/{env,splits}.py`, `test_manifest_records_reasons_per_condition_and_preserves_hashes`, `test_manifest_training_budget_only_marks_unfinished_training`, `test_manifest_rejects_unfinished_evaluation` |
+| AC32, AC37 | Đối chiếu tick và lý do của ABC, các mốc PPO và giới hạn truy xuất | Đạt | `backend/app/experiments/{metrics,runner}.py`, `test_abc_same_state_report`, `test_adaptation_checkpoints_and_no_test_training` |
+
+Từ backend chạy `uv run --offline pytest -q tests/unit/test_adaptive_protocol.py tests/integration/test_memory_comparison.py` (13 qua). Trong smoke ABC cả 64 lượt theo điều kiện có lý do. Loại trường mới khỏi bản sao trong RAM cho manifest giống hệt lần chạy nền. Bằng chứng này chỉ áp dụng cho phạm vi ghi trong bảng.
+
 ## 19/12/2026 · Simulation / Mô phỏng · Giới hạn truy xuất
 
 AC17–18, AC34, AC37 bổ sung kiểm chứng. Trong backend dùng `uv run --offline pytest -q`. test_retrieval_limit_filters_before_ranking_without_deletion kiểm tra hết hạn, mức hỗ trợ, thứ tự thêm và bảo toàn dữ liệu. test_adaptation_checkpoints_and_no_test_training kiểm tra các seed, manifest và giới hạn không tác động. frontend/e2e/cyberimmune.spec.ts kiểm tra bảng và liên kết CSV. frontend/src/test/LearningResults.test.tsx kiểm tra F1 thiếu và cảnh báo. Chưa kiểm chứng tác động đa seed hay tiết kiệm RAM.
