@@ -4,9 +4,11 @@ import logging
 import multiprocessing
 import time
 import uuid
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+import yaml
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from stable_baselines3.common.callbacks import BaseCallback
@@ -23,11 +25,23 @@ from app.policy.builder import build_ppo_model
 from app.policy.checkpoint import save_checkpoint
 from app.policy.model_config import ModelInnerConfig, ModelLayerConfig
 from app.policy.promotion import validation_gate
-from app.settings import get_settings, scrub_secrets
+from app.settings import CONFIGS_ROOT, get_settings, scrub_secrets
 from app.simulation.env import CyberImmuneEnv
+from app.simulation.splits import episode_seed
 from app.simulation.topology import NetworkTopologyConfig
 
 logger = logging.getLogger(__name__)
+
+
+def _load_job_profile(profile: str) -> dict[str, Any]:
+    if profile not in ("smoke", "research"):
+        return {}
+    path = CONFIGS_ROOT / "profiles" / f"{profile}.yaml"
+    if not path.exists():
+        return {}
+    with path.open("r", encoding="utf-8") as fh:
+        data = yaml.safe_load(fh)
+    return dict(data) if isinstance(data, dict) else {}
 
 class _DBProgressCallback(BaseCallback):
     """Updates training_jobs progress in DB and honors cancel_requested cleanly."""
@@ -128,16 +142,22 @@ def run_training_job_sync(
             use_memory = bool(job.use_memory)
             profile = str(job.profile)
 
+        prof = _load_job_profile(profile)
+        reward_weights = RewardWeights(**prof.get("reward_weights", {}))
+        eff_layers = layers_cfg.model_copy(deep=True)
+        if "max_ticks" in prof:
+            eff_layers.l1_simulation.max_ticks = int(prof["max_ticks"])
+
         effective_cfg = model_cfg.for_job(seed=seed, total_timesteps=total_timesteps)
 
         mem_bank = MemoryBank(frozen=False)
         env = CyberImmuneEnv(
             topology_config=topo_cfg,
-            layers_config=layers_cfg,
+            layers_config=eff_layers,
             split="train",
             memory_bank=mem_bank,
             mask_memory=(not use_memory),
-            reward_weights=RewardWeights(),
+            reward_weights=reward_weights,
             record_verified_memory=use_memory,
             default_seed=seed,
         )
@@ -164,35 +184,47 @@ def run_training_job_sync(
 
         # Freeze memory bank before validation evaluation (AC33)
         mem_bank.frozen = True
-        eval_eps = 5 if profile == "smoke" else 20
-        val_seeds = [seed + 200_000 + i for i in range(eval_eps)]
+        eval_eps = (
+            int(prof.get("eval_episodes", 5))
+            if profile == "smoke"
+            else min(20, int(prof.get("eval_episodes", 20)))
+        )
+        val_seeds = [episode_seed("validation", 0, i) for i in range(eval_eps)]
 
         ppo_metrics = evaluate_policy_on_episodes(
             topology_config=topo_cfg,
-            layers_config=layers_cfg,
+            layers_config=eff_layers,
             split="validation",
             episode_seeds=val_seeds,
             mode="ppo",
             ppo_model=model,
             memory_bank=mem_bank,
             mask_memory=(not use_memory),
+            reward_weights=reward_weights,
         )
         baseline_metrics = evaluate_policy_on_episodes(
             topology_config=topo_cfg,
-            layers_config=layers_cfg,
+            layers_config=eff_layers,
             split="validation",
             episode_seeds=val_seeds,
             mode="rules",
             memory_bank=MemoryBank(frozen=True),
             mask_memory=True,
+            reward_weights=reward_weights,
         )
 
         # Evaluate declared validation criteria (AC20)
         gate = validation_gate(ppo_metrics, baseline_metrics)
         passed_validation = gate["passed"]
         validation_summary = {
-            **gate, "train_seconds": train_seconds, "validation_seeds": val_seeds,
-            "ppo": ppo_metrics, "baseline_rules": baseline_metrics, "learning_curve": cb.history,
+            **gate,
+            "train_seconds": train_seconds,
+            "validation_seeds": val_seeds,
+            "reward_weights": asdict(reward_weights),
+            "memory_items": len(mem_bank.items) if use_memory else 0,
+            "ppo": ppo_metrics,
+            "baseline_rules": baseline_metrics,
+            "learning_curve": cb.history,
         }
 
         model_id = f"ppo-{profile}-s{seed}-{uuid.uuid4().hex[:8]}"
@@ -263,18 +295,33 @@ class TrainingManager:
 
     def __init__(self) -> None:
         self._active_proc: Any = None
+        self._active_job_id: str | None = None
 
     def has_running_job(self, db: Session) -> bool:
+        if self._active_proc is not None and not self._active_proc.is_alive():
+            exitcode = getattr(self._active_proc, "exitcode", None)
+            dead_job_id = self._active_job_id
+            self._active_proc = None
+            self._active_job_id = None
+            if dead_job_id is not None:
+                dead_job = db.get(TrainingJob, dead_job_id)
+                if dead_job is not None and dead_job.status in (
+                    TrainingJobStatus.QUEUED.value,
+                    TrainingJobStatus.RUNNING.value,
+                ):
+                    dead_job.status = TrainingJobStatus.FAILED.value
+                    dead_job.error_message = (
+                        f"Tiến trình huấn luyện nền kết thúc bất thường (exit code={exitcode})"
+                    )
+                    dead_job.updated_at = utcnow()
+                    db.commit()
+
         existing = db.execute(
             select(TrainingJob).where(
                 TrainingJob.status.in_([TrainingJobStatus.QUEUED.value, TrainingJobStatus.RUNNING.value])
             )
         ).scalars().first()
-        if existing is not None:
-            if self._active_proc is not None and not self._active_proc.is_alive():
-                return True
-            return True
-        return self._active_proc is not None and self._active_proc.is_alive()
+        return existing is not None or (self._active_proc is not None and self._active_proc.is_alive())
 
     def start_job(
         self,
@@ -300,7 +347,14 @@ class TrainingManager:
             else:
                 m_cfg = ModelLayerConfig.model_validate(active_m.payload).model
 
-        steps = total_timesteps if total_timesteps is not None else (512 if profile == "smoke" else m_cfg.total_timesteps)
+        if total_timesteps is not None:
+            steps = total_timesteps
+        elif profile == "smoke":
+            steps = 512
+        elif profile == "research":
+            steps = int(_load_job_profile("research").get("train_timesteps", m_cfg.total_timesteps))
+        else:
+            steps = m_cfg.total_timesteps
         job = TrainingJob(
             status=TrainingJobStatus.QUEUED.value,
             profile=profile,
@@ -336,6 +390,7 @@ class TrainingManager:
         )
         proc.start()
         self._active_proc = proc
+        self._active_job_id = job.id
         return job
 
     def cancel_job(self, db: Session, job_id: str) -> TrainingJob | None:
@@ -379,6 +434,7 @@ def verify_deterministic_reload(
         model_id,
         expected_obs_shape=list(env.observation_space.shape or []),
         expected_action_n=int(getattr(env.action_space, "n", 0)),
+        restore_memory=MemoryBank(),
         checkpoints_root=checkpoints_root,
     )
     preds_before = [int(model_before.predict(o, deterministic=True)[0]) for o in obs_fixture]

@@ -72,6 +72,31 @@ export interface RunItem {
   updated_at: string;
 }
 
+export interface RewardBreakdown {
+  protect: number;
+  miss: number;
+  unresolved?: number;
+  early_loss?: number;
+  false_positive: number;
+  disruption: number;
+  action_cost: number;
+  raw_total: number;
+  clipped_total: number;
+}
+
+export interface PolicyChoice {
+  index: number;
+  asset: string | null;
+  action: string;
+  probability: number;
+}
+
+export interface PolicyDistribution {
+  top: PolicyChoice[];
+  entropy_nats: number;
+  padding: boolean;
+}
+
 export interface StepRecord {
   id: string;
   run_id: string;
@@ -83,7 +108,11 @@ export interface StepRecord {
   severity: string;
   family: string;
   asset_id: string;
-  payload: Record<string, any>;
+  payload: Record<string, any> & {
+    reward?: RewardBreakdown;
+    policy_distribution?: PolicyDistribution | null;
+    policy_fallback?: string | null;
+  };
   created_at: string;
 }
 

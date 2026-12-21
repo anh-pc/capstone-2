@@ -50,7 +50,7 @@ export const Layout: React.FC = () => {
         <header className="topbar">
           <div className="row">
             <span className="badge badge-sim" data-testid="mode-label">
-              Simulation (Mô phỏng)
+              Simulation / Mô phỏng
             </span>
             <span style={{ color: '#94a3b8', fontSize: 12 }}>
               Môi trường giả lập an toàn • Không tác động host thật

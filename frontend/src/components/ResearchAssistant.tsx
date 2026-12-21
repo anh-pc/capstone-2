@@ -31,6 +31,12 @@ const labels: Record<string, string> = {
   memory_hit_rate: 'Tỷ lệ khớp', episodes_completed: 'Episode hoàn tất', hits: 'Có khớp',
   changed: 'Đổi đề xuất', changed_on_hit: 'Đổi khi khớp', ticks: 'Tổng tick',
   low: 'Thấp', medium: 'Vừa', high: 'Cao', learning_rate: 'Tốc độ học',
+  f1: 'F1', recall: 'Recall', fpr: 'Tỷ lệ báo sai (FPR)',
+  repeat_rate: 'Tỷ lệ lặp đề xuất', ent_coef: 'Hệ số entropy',
+  gamma: 'Hệ số chiết khấu (γ)', batch_size: 'Kích thước batch',
+  n_steps: 'Bước rollout', timesteps: 'Tổng bước học', use_memory: 'Dùng bộ nhớ',
+  defense: 'Phản ứng phòng vệ', defensive_proposals: 'Đề xuất phòng vệ',
+  changed_defensive_actions: 'Chưa thực thi ngay',
 };
 const display = (v: number | boolean | null) => v === null ? 'N/A' : typeof v === 'boolean' ? (v ? 'Có' : 'Không') : String(v);
 

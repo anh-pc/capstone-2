@@ -1,5 +1,19 @@
 # CyberImmune – Trạng thái triển khai (STATUS)
 
+## 21/12/2026 · Simulation / Mô phỏng · Đồng nhất và tối ưu mã cũ – mới (sau P0–P2 & `61011db`)
+
+Đã rà soát và đồng nhất các điểm lệch giữa nhánh cũ (`training_worker`, `cli eval`, `run_manager`, `memory/store`, `engine`, `runner._train_ppo`, giao diện & cấu hình build) với nhánh mới P0–P2 (`ModelInnerConfig.for_job`, `ent_coef`, `repeat_rate`, chi phí cuối lượt `unresolved`/`early_loss`, checkpoint gắn `memory.json`, `splits.episode_seed` và trọng số reward theo profile):
+- Backend: chuẩn hóa `_train_ppo` dùng `ModelInnerConfig.for_job`; nạp `reward_weights`/`max_ticks` theo profile và dùng `episode_seed("validation", ...)` trong `training_worker`; sửa nhánh trùng và chống treo khóa 1 job khi worker chết đột ngột; nâng cấp `cli.py eval` khôi phục `memory.json` (có `--mask-memory` cho C-off); dùng `ACTION_COST` dùng chung trong `engine.py`; sửa `expires_at_tick` theo tick gốc trong `memory/store.py`; đồng bộ bộ nhớ khi duyệt hành động con người trên phiên không đóng băng và khôi phục `tick`/thống kê trong `run_manager.py` khi resume sau restart; bổ sung `repeat_rate` và `ent_coef` trong `ai/research.py`.
+- Frontend & cấu hình: bổ sung `ent_coef: 0.0` trong `configs/models/{small,base,deep}.yaml` và form `LayersPage`; thêm tùy chọn `research` ở `TrainingPage`; hiển thị `mean_availability` + `repeat_rate` và chặn `NaN` ở `TrainingEvidence`; bổ sung nhãn tiếng Việt cho `unresolved`/`early_loss`/trạng thái bộ nhớ ở `LearningResults`, `DecisionFlow` và `ResearchAssistant`; chuẩn hóa nhãn `Simulation / Mô phỏng` ở `Layout`; chặt hóa kiểu `StepRecord.payload` và chuyển `tsBuildInfoFile` vào `node_modules/.tmp/`.
+
+Kiểm chứng toàn phần bằng `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -E2E` đạt exit 0:
+- PowerShell `test-stop.ps1`: 7/7 đạt.
+- Backend: `ruff check .` đạt, `mypy app` đạt 74 file, `pytest -q` **98 passed** (tăng từ 94 → 98 với 4 test đồng bộ mới; còn 1 cảnh báo Starlette về `httpx` trong `fastapi/testclient.py`).
+- Frontend: `eslint` đạt, `tsc --noEmit` đạt, `vitest run` **10 passed** (tăng từ 8 → 10), `npm run build` (`tsc -b && vite build`) đạt trong 1,31s và không làm bẩn `frontend/tsconfig*.tsbuildinfo`.
+- Smoke ABC offline: `abc-smoke-20261221T085107Z-b3c9b1` (`split_overlap_passed=true`, 12 lượt Known + 12 lượt Novel; trên Known đổi 10/64 đề xuất và 1/7 ở `repeated_anomaly`; trên Novel đổi 4/41 đề xuất).
+- Playwright E2E: **3/3 passed** (38,2s), ticket WebSocket được che `[REDACTED]`.
+- Chưa kiểm chứng lại trong lượt này: benchmark 1.000 episode độc lập, research 5 seed dài trên tập test, Docker runtime, CI từ xa và API AI trả phí thật.
+
 ## 19/12/2026 · Simulation / Mô phỏng · Kết quả triển khai P0–P2
 
 Đã thêm hai khoản phạt cuối lượt, cấu hình entropy PPO, tỷ lệ lặp đề xuất, giới hạn dung lượng và khôi phục bank theo checkpoint. Giữ hai khoản phạt và entropy ở 0 theo validation. Bank mặc định 256 bản ghi. [Kết quả và cách chạy lại](REWARD_PPO_MEMORY_AUDIT.md).

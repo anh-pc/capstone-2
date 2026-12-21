@@ -15,6 +15,7 @@ node_modules/
 frontend/dist/
 frontend/playwright-report/
 frontend/test-results/
+*.tsbuildinfo
 
 # Secrets & local runtime
 .env

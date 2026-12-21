@@ -66,6 +66,12 @@ def persist_verified_memory(
     """Persist a verified experience into DB with dedup & conflict detection."""
     # Deduplication and quarantine must see the entire persistent archive.
     bank = load_memory_bank_from_db(db, frozen=False, capacity=None)
+    raw_tick = provenance.get("tick")
+    origin_tick = (
+        int(raw_tick)
+        if isinstance(raw_tick, int) and not isinstance(raw_tick, bool) and raw_tick >= 0
+        else 0
+    )
     item, resolution = bank.add_verified_experience(
         vector=vector,
         approved_action=approved_action,
@@ -73,7 +79,8 @@ def persist_verified_memory(
         outcome=outcome,
         provenance=provenance,
         encoder_version=encoder_version,
-        expires_at_tick=ttl_ticks,
+        current_tick=origin_tick,
+        expires_at_tick=origin_tick + ttl_ticks,
     )
     if resolution == "deduplicated":
         row = db.get(MemoryRecord, item.id)

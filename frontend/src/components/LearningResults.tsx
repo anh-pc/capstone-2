@@ -50,8 +50,11 @@ const percent = (v: number | null) => v == null ? 'N/A' : (100 * v).toFixed(1) +
 const labels: Record<string, string> = {
   executed: 'Thực thi ngay', deferred: 'Duyệt trễ', approval_denied: 'Từ chối',
   response_skipped: 'Bỏ qua do cooldown', protect: 'Bảo vệ', miss: 'Bỏ sót',
+  unresolved: 'Sự cố mở cuối lượt', early_loss: 'Xâm phạm sớm',
   false_positive: 'Báo sai', disruption: 'Gián đoạn', action_cost: 'Chi phí',
   raw_total: 'Tổng', clipped_total: 'Sau giới hạn',
+  verified: 'Đã xác minh', conflicted: 'Mâu thuẫn', expired: 'Hết hạn',
+  revoked: 'Đã thu hồi', candidate: 'Ứng viên',
 };
 function entries(values: Record<string, number>) {
   return Object.entries(values).map(([k, v]) => (labels[k] ?? k) + ' ' + v).join(' · ') || '—';

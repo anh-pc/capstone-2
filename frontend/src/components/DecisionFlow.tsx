@@ -40,7 +40,7 @@ export function DecisionFlow({ steps, replay }: { steps: StepRecord[]; replay: b
           Dịch vụ L7</li>
       </ol>
       {step.payload.policy_fallback && <p role="status">Dùng bộ luật dự phòng · {step.payload.policy_fallback}</p>}
-      {policy?.top?.length > 0 && <details>
+      {policy && policy.top.length > 0 && <details>
         <summary>Ba lựa chọn PPO có xác suất cao nhất</summary>
         <p>Entropy {policy.entropy_nats.toFixed(3)} nat · Xác suất chọn cặp thiết bị và hành động trước duyệt.
           Xác suất này không dự đoán tỷ lệ thành công.</p>
@@ -54,7 +54,10 @@ export function DecisionFlow({ steps, replay }: { steps: StepRecord[]; replay: b
       </details>}
       {reward && <details><summary>Reward theo thành phần · {reward.clipped_total ?? 'N/A'}</summary>
         <p>Bảo vệ {reward.protect} · Bỏ sót {reward.miss} · Báo sai {reward.false_positive}
-          {' · '}Gián đoạn {reward.disruption} · Chi phí {reward.action_cost} · Tổng trước giới hạn {reward.raw_total}</p>
+          {' · '}Gián đoạn {reward.disruption} · Chi phí {reward.action_cost}
+          {reward.unresolved ? ` · Sự cố mở ${reward.unresolved}` : ''}
+          {reward.early_loss ? ` · Xâm phạm sớm ${reward.early_loss}` : ''}
+          {' · '}Tổng trước giới hạn {reward.raw_total}</p>
       </details>}
       {match && <details><summary>Vì sao bộ nhớ khớp?</summary>
         <p>{match.approved_action} · {match.top_reasons?.join(' · ')}</p>

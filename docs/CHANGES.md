@@ -1,5 +1,42 @@
 # Danh sách file đã thêm/sửa (CHANGES)
 
+## 21/12/2026 · Simulation / Mô phỏng · Đồng nhất và tối ưu mã cũ – mới
+
+### Backend – Policy, Experiments, CLI, Simulation, Memory & AI
+- `backend/app/experiments/runner.py` — Thay vòng điều chỉnh `n_steps`/`batch_size` cũ trong `_train_ppo` bằng `ModelInnerConfig.for_job`.
+- `backend/app/policy/training_worker.py` — Nạp `reward_weights`/`max_ticks` theo profile YAML, dùng `episode_seed("validation", ...)` chuẩn AC33, bổ sung `reward_weights`/`memory_items` vào `validation_summary`, khôi phục khóa 1 job khi worker nền chết bất thường và kiểm tra `restore_memory` trong `verify_deterministic_reload`.
+- `backend/app/cli.py` — Nâng cấp `cmd_eval` khôi phục `memory.json` và đối chiếu checksum DB cho checkpoint PPO, thêm cờ `--mask-memory` (C-off) và dùng `episode_seed` theo split.
+- `backend/app/simulation/engine.py` — Dùng `ACTION_COST` dùng chung từ `app.domain.enums` thay cho biểu thức điều kiện lặp lại.
+- `backend/app/memory/store.py` — Tính `expires_at_tick` theo `origin_tick + ttl_ticks` trong `persist_verified_memory` để tránh hết hạn ngay ở tick lớn.
+- `backend/app/simulation/run_manager.py` — Đồng bộ bộ nhớ vào `engine.memory_bank` khi duyệt hành động con người (trên phiên không đóng băng) và khôi phục `seq`/`tick`/chỉ số khi resume sau restart.
+- `backend/app/ai/research.py` — Bổ sung `repeat_rate` và `ent_coef` vào tóm tắt validation huấn luyện.
+- `backend/tests/integration/test_old_new_consistency.py` — Thêm 4 test tích hợp kiểm chứng toàn bộ các điểm đồng bộ cũ – mới.
+
+### Configs & Build Hygiene
+- `configs/models/small.yaml` — Bổ sung `ent_coef: 0.0` đồng nhất schema `ModelInnerConfig`.
+- `configs/models/base.yaml` — Bổ sung `ent_coef: 0.0` đồng nhất schema `ModelInnerConfig`.
+- `configs/models/deep.yaml` — Bổ sung `ent_coef: 0.0` đồng nhất schema `ModelInnerConfig`.
+- `frontend/tsconfig.app.json` — Đặt `tsBuildInfoFile` vào `./node_modules/.tmp/tsconfig.app.tsbuildinfo`.
+- `frontend/tsconfig.node.json` — Đặt `tsBuildInfoFile` vào `./node_modules/.tmp/tsconfig.node.tsbuildinfo`.
+- `.gitignore` — Bỏ qua `*.tsbuildinfo`.
+
+### Frontend – UI, Types & Tests
+- `frontend/src/types/api.ts` — Khai báo kiểu `RewardBreakdown`, `PolicyChoice`, `PolicyDistribution` cho `StepRecord.payload`.
+- `frontend/src/components/DecisionFlow.tsx` — Sửa kiểm tra strict-null cho `policy` và hiển thị `unresolved`/`early_loss` khi khác 0.
+- `frontend/src/components/LearningResults.tsx` — Thêm nhãn tiếng Việt cho `unresolved`, `early_loss` và các trạng thái bộ nhớ.
+- `frontend/src/components/TrainingEvidence.tsx` — Hiển thị khả dụng PPO/luật/Δ và `repeat_rate`, chặn chia 0 (`NaN`) khi `steps === 0`.
+- `frontend/src/components/ResearchAssistant.tsx` — Bổ sung đầy đủ nhãn tiếng Việt cho các trường `training` (`f1`, `recall`, `fpr`, `repeat_rate`, `ent_coef`, `gamma`, `batch_size`, `n_steps`, `timesteps`, `use_memory`, `defense`).
+- `frontend/src/components/Layout.tsx` — Đồng nhất nhãn topbar thành `Simulation / Mô phỏng`.
+- `frontend/src/pages/TrainingPage.tsx` — Bổ sung hồ sơ `research` trong form khởi chạy job khớp `TrainingJobCreate`.
+- `frontend/src/pages/LayersPage.tsx` — Thêm trường cấu hình và kiểm tra client cho `ent_coef` trong tab Model Layers.
+- `frontend/src/test/TrainingEvidence.test.tsx` — Bổ sung test hiển thị khả dụng, `repeat_rate` và không sinh `NaN` khi `steps = 0`.
+- `frontend/src/test/LearningResults.test.tsx` — Bổ sung test nhãn tiếng Việt cho `unresolved`, `early_loss` và trạng thái bộ nhớ.
+
+### Tài liệu
+- `docs/STATUS.md` — Ghi nhận kết quả rà soát đồng nhất và kiểm thử `scripts/test.ps1 -E2E`.
+- `docs/AC_MATRIX.md` — Bổ sung bằng chứng kiểm chứng ngày 21/12/2026.
+- `docs/CHANGES.md` — Cập nhật danh sách file thêm/sửa.
+
 ## 19/12/2026 · Simulation / Mô phỏng · Thực hiện P0, P1 và P2
 
 ### P0 · Reward

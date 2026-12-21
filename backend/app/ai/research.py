@@ -42,13 +42,16 @@ def training(job: TrainingJob) -> dict[str, Any]:
     metrics = job.validation_metrics or {}
     if job.status != "completed" or not metrics.get("ppo"):
         raise AppError("NO_VALIDATION", "Chưa có kết quả validation PPO hoàn tất.", status_code=409)
-    fields = ("f1", "recall", "fpr", "miss_rate", "mean_availability", "episodes_completed", "memory_hit_rate")
+    fields = (
+        "f1", "recall", "fpr", "miss_rate", "mean_availability",
+        "episodes_completed", "memory_hit_rate", "repeat_rate",
+    )
     return {
         "ppo": numbers(metrics["ppo"], *fields),
         "defense": numbers(metrics["ppo"].get("diagnostics") or {},
                            "defensive_proposals", "changed_defensive_actions"),
         "rules": numbers(metrics.get("baseline_rules") or {}, *fields),
-        "config": {**numbers(job.model_config_snapshot, "learning_rate", "gamma", "batch_size", "n_steps"),
+        "config": {**numbers(job.model_config_snapshot, "learning_rate", "ent_coef", "gamma", "batch_size", "n_steps"),
                    "timesteps": job.current_timesteps, "use_memory": job.use_memory},
     }
 

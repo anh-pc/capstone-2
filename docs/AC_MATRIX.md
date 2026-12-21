@@ -1,5 +1,14 @@
 # Ma trận tiêu chí chấp nhận (AC01–AC44)
 
+## 21/12/2026 · Simulation / Mô phỏng · Kiểm chứng đồng nhất mã cũ – mới
+
+| AC | Phạm vi bổ sung | Kết quả | File và bằng chứng |
+|---|---|---|---|
+| AC08, AC19 | Đồng bộ `ent_coef` trên YAML/UI, `for_job` ở `runner._train_ppo`, trọng số profile + seed validation chuẩn ở `training_worker` và tự phục hồi khóa 1 job khi worker chết | Đạt | `configs/models/*.yaml`, `LayersPage.tsx`, `TrainingPage.tsx`, `runner.py`, `training_worker.py`, `test_runner_train_ppo_uses_for_job_for_non_power_of_two_short_budget`, `test_training_worker_applies_profile_weights_canonical_seeds_and_reconciles_dead_proc` |
+| AC10, AC17–18, AC32 | `cli.py eval` khôi phục `memory.json` khi đánh giá checkpoint C và hỗ trợ `--mask-memory` cho C-off; sửa `expires_at_tick` theo tick nguồn ở `memory/store.py` | Đạt | `cli.py`, `memory/store.py`, `test_cli_eval_restores_checkpoint_memory_and_honors_mask_flag`, `test_persist_memory_tick_offset_and_run_manager_live_sync_and_resume` |
+| AC14, AC25–26 | Đồng bộ bộ nhớ khi duyệt hành động con người trên phiên không đóng băng và khôi phục `tick`/thống kê khi resume sau restart | Đạt | `simulation/run_manager.py`, `test_persist_memory_tick_offset_and_run_manager_live_sync_and_resume` |
+| AC29–30, AC38 | Nhãn tiếng Việt cho `unresolved`/`early_loss`/chỉ số nghiên cứu AI, chống `NaN` SVG trên `TrainingEvidence`, sửa strict-null ở `DecisionFlow`, toàn bộ `scripts/test.ps1 -E2E` đạt (98 pytest, 10 Vitest, 3 Playwright, 7 PS, smoke ABC) | Đạt (local) | `TrainingEvidence.tsx`, `LearningResults.tsx`, `DecisionFlow.tsx`, `ResearchAssistant.tsx`, `TrainingEvidence.test.tsx`, `LearningResults.test.tsx`, `abc-smoke-20261221T085107Z-b3c9b1`. Chưa chạy CI từ xa, Docker hay API AI thật |
+
 ## 19/12/2026 · Simulation / Mô phỏng · Kiểm chứng P0–P2
 
 | AC | Phạm vi | Kết quả | Mã nguồn và kiểm thử |

@@ -12,6 +12,7 @@ from app.defense.response import ResponseResult, execute_simulated_response
 from app.defense.reward import RewardBreakdown, RewardWeights, compute_step_reward
 from app.defense.rules import BlueProposal, propose_rules_action
 from app.domain.enums import (
+    ACTION_COST,
     ACTION_ORDER,
     CRITICALITY_NORM,
     ActionType,
@@ -508,10 +509,7 @@ class SimulationEngine:
             "contained_incidents": contained_count,
             "escalations": escalations,
             "actions_on_benign": actions_on_benign,
-            "action_cost": sum(
-                0.0 if a == ActionType.MONITOR else (0.1 if a == ActionType.FLAG else (0.4 if a == ActionType.RESTRICT_TEMP else (1.0 if a == ActionType.ISOLATE_LOGICAL else 0.2)))
-                for a in executed_actions
-            ),
+            "action_cost": sum(ACTION_COST.get(a, 0.0) for a in executed_actions),
         }
 
         return SimulationStepOutput(

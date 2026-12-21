@@ -3,11 +3,17 @@ import './learning.css';
 
 type Point = { steps: number; reward: number; loss: number | null; value_loss: number | null;
   entropy_loss: number | null; approx_kl: number | null };
-type Metrics = { f1?: number | null; mean_availability?: number; miss_rate?: number | null };
+type Metrics = {
+  f1?: number | null;
+  mean_availability?: number | null;
+  miss_rate?: number | null;
+  repeat_rate?: number | null;
+};
 type Evidence = {
   checks?: Record<string, boolean | null>; criteria?: Record<string, number>;
   ppo?: Metrics; baseline_rules?: Metrics; learning_curve?: Point[];
   f1_delta_vs_baseline?: number | null;
+  availability_delta_vs_baseline?: number | null;
 };
 const labels = { reward: 'Reward trung bình', loss: 'Loss', value_loss: 'Value loss',
   entropy_loss: 'Entropy loss', approx_kl: 'KL xấp xỉ' };
@@ -22,8 +28,8 @@ export function TrainingEvidence({ data }: { data: Evidence }) {
     return value == null ? [] : [{ x: p.steps, y: value }];
   });
   const ys = samples.map(p => p.y);
-  const low = Math.min(...ys), high = Math.max(...ys);
-  const end = points[points.length - 1]?.steps ?? 1;
+  const low = ys.length ? Math.min(...ys) : 0, high = ys.length ? Math.max(...ys) : 0;
+  const end = Math.max(1, points[points.length - 1]?.steps ?? 1);
   const line = samples.map(p => (10 + p.x / end * 340) + ',' +
     (high === low ? 55 : 100 - (p.y - low) / (high - low) * 90)).join(' ');
   const csv = ['steps,reward,loss,value_loss,entropy_loss,approx_kl',
@@ -32,6 +38,7 @@ export function TrainingEvidence({ data }: { data: Evidence }) {
     <h3>Validation · Mô phỏng</h3>
     <p>F1 PPO {data.ppo?.f1 ?? 'N/A'} · F1 luật {data.baseline_rules?.f1 ?? 'N/A'} · Δ F1 {data.f1_delta_vs_baseline ?? 'N/A'}</p>
     <p>Bỏ sót PPO {data.ppo?.miss_rate ?? 'N/A'} · Bỏ sót luật {data.baseline_rules?.miss_rate ?? 'N/A'}</p>
+    <p>Khả dụng PPO {data.ppo?.mean_availability ?? 'N/A'} · Khả dụng luật {data.baseline_rules?.mean_availability ?? 'N/A'} · Δ Khả dụng {data.availability_delta_vs_baseline ?? 'N/A'}{data.ppo?.repeat_rate != null ? ` · Lặp đề xuất ${data.ppo.repeat_rate}` : ''}</p>
     {data.checks ? <ul>{Object.entries(data.checks).map(([key, ok]) =>
       <li key={key}>{criteria[key] ?? key} {data.criteria?.[key]} · <strong>
         {ok == null ? 'Thiếu dữ liệu' : ok ? 'Đạt' : 'Chưa đạt'}</strong></li>)}</ul> :

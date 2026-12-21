@@ -106,13 +106,13 @@ def _train_ppo(
     proc = psutil.Process()
     mem_before = proc.memory_info().rss / (1024 * 1024)
 
-    eff_dict = model_cfg.model_dump()
-    eff_dict["seed"] = seed
-    if eff_dict["n_steps"] > timesteps:
-        eff_dict["n_steps"] = max(64, (timesteps // 16) * 16)
-        while eff_dict["n_steps"] % eff_dict["batch_size"] != 0:
-            eff_dict["batch_size"] = max(16, eff_dict["batch_size"] // 2)
-    eff_cfg = ModelInnerConfig.model_validate(eff_dict)
+    if timesteps >= 256:
+        eff_cfg = model_cfg.for_job(seed=seed, total_timesteps=timesteps)
+    else:
+        short_steps = max(64, ((max(16, timesteps) + 15) // 16) * 16)
+        eff_cfg = model_cfg.for_job(seed=seed, total_timesteps=256).model_copy(
+            update={"n_steps": short_steps, "batch_size": 16}
+        )
 
     bank = memory_bank if memory_bank is not None else MemoryBank(frozen=False)
     weights = reward_weights or RewardWeights()

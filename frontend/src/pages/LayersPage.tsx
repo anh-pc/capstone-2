@@ -94,6 +94,9 @@ export const LayersPage: React.FC = () => {
       }
     }
     if (!(Number(m.learning_rate) > 0)) return 'learning_rate phải > 0';
+    if (m.ent_coef !== undefined && !(Number(m.ent_coef) >= 0 && Number(m.ent_coef) <= 1)) {
+      return 'ent_coef phải nằm trong [0, 1]';
+    }
     if (!(Number(m.gamma) > 0 && Number(m.gamma) <= 1)) return 'gamma phải nằm trong (0, 1]';
     if (!(Number(m.batch_size) > 1)) return 'batch_size phải > 1';
     if ((Number(m.n_steps) * Number(m.n_envs || 1)) % Number(m.batch_size) !== 0) {
@@ -485,6 +488,11 @@ export const LayersPage: React.FC = () => {
                 <label>learning_rate (&gt; 0)</label>
                 <input type="number" step="0.0001" className="input" value={draftPayload.model.learning_rate}
                   onChange={(e) => setDraftPayload({ ...draftPayload, model: { ...draftPayload.model, learning_rate: Number(e.target.value) } })} />
+              </div>
+              <div className="field">
+                <label>ent_coef (0 ≤ ent ≤ 1)</label>
+                <input type="number" step="0.01" min={0} max={1} className="input" value={draftPayload.model.ent_coef ?? 0}
+                  onChange={(e) => setDraftPayload({ ...draftPayload, model: { ...draftPayload.model, ent_coef: Number(e.target.value) } })} />
               </div>
               <div className="field">
                 <label>gamma (0 &lt; γ ≤ 1)</label>

@@ -58,3 +58,46 @@ it('reports nonbinding retrieval limits and preserves missing F1 in the CSV', ()
   expect(csv).toContain('all,0,7,1,,,0,,1');
   expect(csv).toContain('4,0,7,1,,,0,,1');
 });
+
+it('translates P0 terminal reward fields and memory status into Vietnamese', () => {
+  const validation = {
+    peak_eligible: 2,
+    total_ticks: 10,
+    memory_hit_rate: 0.2,
+    miss_rate: 0.5,
+    reward_per_tick: { protect: 0.5, unresolved: -0.1, early_loss: -0.2 },
+    episode_endings: [],
+    confusion_matrix: { tp: 1, fp: 0, tn: 8, fn: 1 },
+    diagnostics: {
+      defensive_proposals: 1,
+      changed_defensive_actions: 0,
+      defensive_outcomes: { executed: 1 },
+      proposals: { RESTRICT_TEMP: 1 },
+      no_actual_positives: false,
+      no_predicted_positives: false,
+    },
+  };
+  render(
+    <LearningResults
+      data={{
+        retained_round: 0,
+        rounds: [
+          {
+            round: 0,
+            parent: null,
+            timesteps: 256,
+            memory_items: 2,
+            f1: 0.5,
+            mean_availability: 0.9,
+            decision: 'baseline',
+            memory_status: { verified: 1, conflicted: 1 },
+            validation,
+          },
+        ],
+      }}
+    />,
+  );
+  expect(screen.getByText(/Sự cố mở cuối lượt -0.1/)).toBeVisible();
+  expect(screen.getByText(/Xâm phạm sớm -0.2/)).toBeVisible();
+  expect(screen.getByText(/Đã xác minh 1 · Mâu thuẫn 1/)).toBeVisible();
+});

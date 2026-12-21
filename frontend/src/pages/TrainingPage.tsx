@@ -11,7 +11,7 @@ export const TrainingPage: React.FC = () => {
   const [focus, setFocus] = useState('');
   const [jobs, setJobs] = useState<any[]>([]);
   const [modelsData, setModelsData] = useState<any>(null);
-  const [profile, setProfile] = useState<'smoke' | 'custom'>('smoke');
+  const [profile, setProfile] = useState<'smoke' | 'research' | 'custom'>('smoke');
   const [seed, setSeed] = useState(42);
   const [timesteps, setTimesteps] = useState(512);
   const [useMemory, setUseMemory] = useState(true);
@@ -103,8 +103,9 @@ export const TrainingPage: React.FC = () => {
             <form onSubmit={startJob}>
               <div className="field">
                 <label>Hồ sơ</label>
-                <select className="input" value={profile} onChange={(e) => setProfile(e.target.value as 'smoke' | 'custom')}>
+                <select className="input" value={profile} onChange={(e) => setProfile(e.target.value as 'smoke' | 'research' | 'custom')}>
                   <option value="smoke">smoke (nhanh)</option>
+                  <option value="research">research (chuẩn nghiên cứu)</option>
                   <option value="custom">custom</option>
                 </select>
               </div>

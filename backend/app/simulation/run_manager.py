@@ -159,15 +159,15 @@ class RunManager:
             episode=run.episode,
         )
 
-        # Sync existing sequence number if resuming
-        existing_max_seq = (
+        # Rehydrate sequence, summary counters, and engine tick if resuming an existing run
+        existing_steps = (
             db.execute(
-                select(StepRecord.seq)
+                select(StepRecord)
                 .where(StepRecord.run_id == run.id)
-                .order_by(StepRecord.seq.desc())
-                .limit(1)
-            ).scalar_one_or_none()
-            or 0
+                .order_by(StepRecord.seq.asc())
+            )
+            .scalars()
+            .all()
         )
 
         ctx = _ActiveRunContext(
@@ -181,7 +181,41 @@ class RunManager:
         )
         ctx.fallback = fallback
         ctx.ppo_checksum = checksum
-        ctx.seq = int(existing_max_seq)
+        if existing_steps:
+            ctx.seq = int(existing_steps[-1].seq)
+            ctx.avail_history = [
+                float(((s.payload or {}).get("service_impact") or {}).get("availability", 1.0))
+                for s in existing_steps
+            ]
+            ctx.alert_count = sum(
+                1
+                for s in existing_steps
+                if any(
+                    isinstance(d, dict) and d.get("is_alert")
+                    for d in ((s.payload or {}).get("detections") or [])
+                )
+            )
+            ctx.approval_count = sum(
+                1
+                for s in existing_steps
+                if ((s.payload or {}).get("control_outcome") or {}).get("decision")
+                == ControlDecision.PENDING_APPROVAL.value
+            )
+            ctx.memory_hits = sum(
+                1
+                for s in existing_steps
+                if ((s.payload or {}).get("memory_match") or {}).get("matches")
+            )
+            last_assets = (existing_steps[-1].payload or {}).get("assets_snapshot") or {}
+            for aid, snap_a in last_assets.items():
+                if aid in engine.assets and isinstance(snap_a, dict) and "health" in snap_a:
+                    engine.assets[aid].health = float(snap_a["health"])
+            resume_tick = max(int(run.current_tick), int(existing_steps[-1].tick) + 1)
+            engine.tick = resume_tick
+            if 0 < resume_tick < run.max_ticks:
+                engine._ingest_tick_events(tick=resume_tick)
+        else:
+            ctx.seq = 0
         return ctx
 
     def get_live_assets(self, run_id: str) -> dict[str, dict[str, Any]] | None:
@@ -242,6 +276,20 @@ class RunManager:
                             provenance={"run_id": ctx.run_id, "tick": ctx.engine.tick, "actor": req.decided_by},
                             ttl_ticks=ctx.layers_cfg.l4_memory.ttl_ticks,
                         )
+                        if not ctx.engine.memory_bank.frozen:
+                            ctx.engine.memory_bank.add_verified_experience(
+                                vector=vec,
+                                approved_action=ActionType(req.action),
+                                evidence_ids=list(req.evidence_ids or []),
+                                outcome={"verified_success": True, "availability": avail, "approval_id": req.id},
+                                provenance={"run_id": ctx.run_id, "tick": ctx.engine.tick, "actor": req.decided_by},
+                                current_tick=ctx.engine._memory_offset + ctx.engine.tick,
+                                expires_at_tick=(
+                                    ctx.engine._memory_offset
+                                    + ctx.engine.tick
+                                    + ctx.layers_cfg.l4_memory.ttl_ticks
+                                ),
+                            )
         db.flush()
         return applied_list
 

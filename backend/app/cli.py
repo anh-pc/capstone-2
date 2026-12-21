@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import getpass
 import json
 import os
@@ -20,10 +21,11 @@ from app.experiments.runner import (
 from app.layers.schemas import SystemLayersConfig
 from app.memory.bank import MemoryBank
 from app.persistence.db import Base, get_engine, get_session_factory
-from app.persistence.models import User
+from app.persistence.models import ModelCheckpoint, User
 from app.persistence.seed import seed_database
 from app.policy.training_worker import training_manager
 from app.settings import CONFIGS_ROOT
+from app.simulation.splits import SPLIT_SEED_OFFSETS, episode_seed
 from app.simulation.topology import NetworkTopologyConfig
 
 
@@ -119,13 +121,34 @@ def cmd_eval(args: argparse.Namespace) -> None:
     with (CONFIGS_ROOT / "layers" / "default.yaml").open("r", encoding="utf-8") as fh:
         layers = SystemLayersConfig.model_validate(yaml.safe_load(fh))
 
-    seeds = [args.seed + 300_000 + i for i in range(args.episodes)]
+    block = (args.seed % 1000) if args.split in SPLIT_SEED_OFFSETS else 0
+    seeds = (
+        [episode_seed(args.split, block, i) for i in range(args.episodes)]
+        if args.split in SPLIT_SEED_OFFSETS
+        else [args.seed + 300_000 + i for i in range(args.episodes)]
+    )
     ppo_model = None
     mode = "rules"
+    mem_bank = MemoryBank(frozen=True)
+    mask_memory = True
     if args.model_id:
         from app.policy.checkpoint import load_verified_checkpoint
 
-        ppo_model, _ = load_verified_checkpoint(args.model_id)
+        expected_checksum: str | None = None
+        with contextlib.suppress(Exception), get_session_factory()() as db:
+            ckpt = db.get(ModelCheckpoint, args.model_id)
+            if ckpt is not None:
+                expected_checksum = ckpt.checksum
+
+        restored_bank = MemoryBank(frozen=False)
+        ppo_model, meta = load_verified_checkpoint(
+            args.model_id,
+            expected_checksum=expected_checksum,
+            restore_memory=restored_bank,
+        )
+        restored_bank.frozen = True
+        mem_bank = restored_bank
+        mask_memory = bool(getattr(args, "mask_memory", False) or not meta.get("use_memory", False))
         mode = "ppo"
 
     res = evaluate_policy_on_episodes(
@@ -135,8 +158,8 @@ def cmd_eval(args: argparse.Namespace) -> None:
         episode_seeds=seeds,
         mode=mode,
         ppo_model=ppo_model,
-        memory_bank=MemoryBank(frozen=True),
-        mask_memory=True,
+        memory_bank=mem_bank,
+        mask_memory=mask_memory,
         max_ticks_override=args.max_ticks,
     )
     print(json.dumps(res, indent=2, ensure_ascii=False))
@@ -191,6 +214,7 @@ def main() -> None:
     p_eval.add_argument("--seed", type=int, default=42)
     p_eval.add_argument("--split", default="test_known_variant")
     p_eval.add_argument("--model-id", default=None)
+    p_eval.add_argument("--mask-memory", action="store_true", help="Force masking immune memory during evaluation (e.g. C-off)")
     p_eval.add_argument("--max-ticks", type=int, default=25)
     p_eval.set_defaults(func=cmd_eval)
 
