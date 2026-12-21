@@ -447,3 +447,46 @@ Danh sách tệp trong bản nâng cấp theo module.
 - docs/STATUS.md — tiến độ backend.
 - docs/AC_MATRIX.md — bằng chứng AC34.
 - docs/CHANGES.md — lịch sử thay đổi.
+
+## 21/12/2026 · Simulation / Mô phỏng · Blue offline
+
+### Backend
+- backend/app/experiments/recall.py — chính sách lai và tám nhóm đối chứng.
+- backend/tests/unit/test_recall.py — chặn nhầm tài sản, kiểm tra ngưỡng và che Memory.
+
+### Bằng chứng
+- backend/recall-results.jsonl — chạy thăm dò ban đầu, không dùng kết luận.
+- backend/recall-evidence/manifest.json — dữ liệu ghép cặp.
+- backend/recall-evidence/results.json — chỉ số theo nhóm, seed và split.
+- docs/STATUS.md — phương pháp, kết quả và giới hạn.
+- docs/AC_MATRIX.md — kiểm chứng bổ sung.
+- docs/CHANGES.md — danh sách thay đổi.
+
+## 21/12/2026 · Simulation / Mô phỏng · Ưu tiên theo tín hiệu
+- backend/app/experiments/recall.py — SignalPolicy và ba chế độ thử nghiệm.
+- backend/tests/unit/test_recall.py — kiểm thử lọc tín hiệu, phục hồi, retry và xếp hạng.
+- backend/signal-evidence/manifest.json — đầu vào Signal.
+- backend/signal-evidence/results.json — kết quả Signal.
+- backend/retry-evidence/manifest.json — đầu vào Retry.
+- backend/retry-evidence/results.json — kết quả Retry.
+- backend/ranked-evidence/manifest.json — đầu vào Rank.
+- backend/ranked-evidence/results.json — kết quả Rank.
+- docs/STATUS.md — đối chứng cùng kịch bản.
+- docs/AC_MATRIX.md — bằng chứng bổ sung.
+- docs/CHANGES.md — thay đổi.
+
+## 21/12/2026 · Simulation / Mô phỏng · Phục hồi
+- backend/app/defense/rules.py — kiểm tra đúng tài sản khi hòa điểm.
+- backend/app/experiments/recall.py — tối ưu nhóm chạy, phục hồi và thống kê theo cặp.
+- backend/tests/unit/test_recall.py — hồi quy và ghép cặp.
+- docs/STATUS.md — phương pháp và kết quả.
+- docs/AC_MATRIX.md — đối chiếu tiêu chí.
+- docs/CHANGES.md — danh sách thay đổi.
+
+### Bằng chứng
+- backend/experiments/recovery/20261221T141606238355Z/manifest.json
+- backend/experiments/recovery/20261221T141606238355Z/paired.json
+- backend/experiments/recovery/20261221T141606238355Z/results.json
+- backend/experiments/idle/20261221T141802496333Z/manifest.json
+- backend/experiments/idle/20261221T141802496333Z/paired.json
+- backend/experiments/idle/20261221T141802496333Z/results.json

@@ -163,3 +163,18 @@ Các dòng trên là kết quả lịch sử. Các kiểm tra sau chỉ xác nh�
 ## 19/12/2026 · Simulation / Mô phỏng · Chẩn đoán F1
 
 AC34 bổ sung test_missing_f1_diagnostics trong backend/tests/unit/test_env_reward_memory.py. Từ backend chạy uv run --offline pytest -q. Đã kiểm tra thiếu dự đoán dương, thiếu mẫu dương và F1 hợp lệ.
+
+## 21/12/2026 · Simulation / Mô phỏng · Thử nghiệm phản ứng sớm
+
+| AC | Kiểm chứng bổ sung | Kết quả |
+|---|---|---|
+| AC32–33 | app.experiments.recall, backend/recall-evidence/manifest.json và results.json | Đạt kiểm tra đầu vào, 200 kịch bản ghép cặp mỗi so sánh, 10/10 khối có tỷ lệ bỏ sót. Xem STATUS.md. |
+| AC34 | tests/unit/test_recall.py, test_memory_comparison.py, test_memory_evidence.py, test_memory_expiry.py | 11 test đạt. H tốt hơn H_off, chưa vượt Low. Chưa kiểm chứng trên ứng dụng. |
+
+## 21/12/2026 · Simulation / Mô phỏng · Signal, Retry, Rank
+
+AC32–34 bổ sung đối chứng offline. Ba manifest trong backend/{signal,retry,ranked}-evidence đạt. Mỗi nhóm 200 kịch bản ghép cặp, đủ 10 khối, xem STATUS.md. Rank và Rank_off cùng tỷ lệ bỏ sót. Kiểm thử tests/unit/test_recall.py đạt 9/9. Chưa kiểm chứng giao diện.
+
+## 21/12/2026 · Simulation / Mô phỏng · Phục hồi và ghép cặp
+
+AC32–34 bổ sung 1.400 lượt offline, hai manifest đạt, miss_rate đủ 5/5 cặp mỗi split trong paired.json. Xem STATUS.md và backend/experiments. Kiểm thử test_summary_keeps_zero_and_missing_pairs_separate, test_idle_recovery_only_after_existing_priorities, test_rules_memory_stays_with_original_leader đạt. AC38 scripts/test.ps1 -E2E đạt local, chưa kiểm CI từ xa.

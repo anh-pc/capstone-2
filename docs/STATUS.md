@@ -101,3 +101,62 @@ Kết luận AC01–40 ở trên là báo cáo cũ. Lần này scripts/test.ps1 
 ## 19/12/2026 · Simulation / Mô phỏng · Chẩn đoán F1
 
 Backend thêm diagnostics và episode_endings cho kết quả đánh giá mới. Pytest 54 → 55 đạt, 1 cảnh báo Starlette. Chưa chạy lại research. Giữ nguyên PPO và F1.
+
+## 21/12/2026 · Simulation / Mô phỏng · Blue phản ứng sớm (offline)
+
+Chạy từ gốc sau khi setup bằng PowerShell
+
+```powershell
+Set-Location backend
+.\.venv\Scripts\python.exe -m app.experiments.recall
+```
+
+Không đổi mặc định ứng dụng. Base PPO 1.024 bước mỗi seed 42–46, 20 Known và 20 Novel mỗi seed, tối đa 60 tick. Mỗi nhóm chạy 200 episode, tổng 1.600, manifest đạt kiểm tra đầu vào. Trung bình đều 10 khối seed × split, mỗi khối 20 episode. Các nhánh có thể kết thúc khác tick. Không so trực tiếp với số validation cũ.
+
+| Nhóm | Bỏ sót Known % | Novel % | Chung % | FPR % | Availability % |
+|---|---:|---:|---:|---:|---:|
+| A luật |53.548|36.278|44.913|0|54.359|
+| B PPO |98.548|100|99.274|6.362|56.783|
+| C PPO |99.838|97.114|98.476|4.102|56.356|
+| C_off |99.678|97.602|98.640|3.952|56.474|
+| Guard |53.214|36.096|44.655|3.077|51.028|
+| H |41.348|23.980|32.664|2.108|50.589|
+| H_off |53.214|35.994|44.604|3.017|50.897|
+| Low |37.834|22.128|29.981|1.847|50.681|
+
+H dùng PPO C và bank riêng từ 12 episode luật trên train mỗi seed, đóng băng trước test. Ưu tiên RESTRICT_TEMP mô phỏng từ điểm 0,60 hoặc 0,39 nếu tài sản dẫn đầu duy nhất khớp cosine ≥ 0,90. Guard giữ cùng bank và PPO, tắt riêng phản ứng sớm. H_off che toàn bộ Memory. Low che Memory và dùng 0,39 cố định. H giảm bỏ sót ở 10/10 khối so với Guard và H_off, nhưng Low tốt hơn trung bình cả ba chỉ số. C gốc chỉ giảm 0,164 điểm phần trăm so với C_off. Chưa chứng minh PPO tự học cách dùng Memory tốt hơn luật.
+
+C đổi 190/3635 đề xuất cùng trạng thái, 76/2618 khi hit, 14/208 trên repeated_anomaly. H lần lượt 2522/6222, 2486/5775 và 80/404. Khống chế repeated_anomaly của H và Low cùng 339/404, H_off 290/370. Mẫu số khác do quỹ đạo khác. Lượt thăm dò trước dùng bank PPO và kịch bản khác, không gộp. Chỉ thử offline, chưa triển khai UI hay lưu checkpoint. Xem backend/recall-evidence/results.json và manifest.json.
+
+## 21/12/2026 · Simulation / Mô phỏng · Ưu tiên theo điểm bất thường
+
+Từ backend chạy .\.venv\Scripts\python.exe -m app.experiments.recall --ranked. Thay cờ bằng --signals hoặc --retry để tái lập hai thử nghiệm trước. Mỗi lần ghi lại results.json và manifest.json trong thư mục tương ứng. Các block test 200–204, 300–304 và 400–404 tách biệt. Tổng 4.000 lượt, ba manifest đạt. Mỗi nhóm 200 lượt, trung bình đều 10 khối Known/Novel × 5 seed. Chỉ so trong cùng lượt chạy.
+
+--signals (2.000 lượt) cho Signal bỏ sót 31,817%, Low 30,135%. --retry (1.000) cho Retry 28,942%, Signal_off 28,937%. Đề xuất lại với tài sản bị hạn chế không cải thiện trung bình.
+
+--ranked (1.000 lượt) dùng luật ưu tiên tài sản tự do theo điểm bất thường sau khi lọc bằng tín hiệu lỗi hoặc đặc quyền. Khi không có mục tiêu cấp bách, đề xuất phục hồi tài sản hạn chế có tín hiệu yếu. Ngưỡng thiết kế theo mô phỏng. Không đọc nhãn ẩn, không thay PPO hoặc mặc định ứng dụng.
+
+| Nhóm | Bỏ sót % | FPR % | Availability % |
+|---|---:|---:|---:|
+| H |30.464|2.093|49.383|
+| Low |28.082|1.887|49.508|
+| Signal_off |28.387|0|54.779|
+| Rank |26.891|0.005|54.646|
+| Rank_off |26.891|0|54.646|
+
+Rank_off giảm bỏ sót so với Low ở 7/10 khối, hòa 2, kém 1. Rank đổi 6/6544 đề xuất, 6/6071 khi khớp và 0/416 trên repeated_anomaly. Memory chưa giúp giảm bỏ sót. Chưa chứng minh khả năng tổng quát ngoài bộ sinh mô phỏng. Backend 106 test đạt trước Rank, sau Rank 9 test module đạt, Ruff và mypy module đạt. Còn cảnh báo Starlette/httpx.
+
+## 21/12/2026 · Simulation / Mô phỏng · Phục hồi và đối chứng
+
+Sửa luật tránh dùng kinh nghiệm của tài sản dẫn đầu nếu xử lý hòa điểm chọn tài sản khác. Tách các nhóm thí nghiệm, bỏ huấn luyện không dùng, khóa chọn một chế độ và tạo thư mục UTC mới cho mỗi lần chạy. Các đường dẫn cố định cũ chỉ còn là bằng chứng lịch sử. Từ backend chạy .\.venv\Scripts\python.exe -m app.experiments.recall --recovery hoặc --idle. Các chế độ này dùng luật, không huấn luyện PPO. Bank từ 12 lượt train mỗi block, đóng băng khi đo. Không đổi mặc định ứng dụng.
+
+Recovery 600 lượt, Rank_off và Recover_off có availability 55,291% và 63,756%, bỏ sót 27,634% và 28,081%. Idle chạy 800 lượt độc lập trên 200 kịch bản ghép cặp mỗi nhóm, block 600–604. Cả hai manifest đạt. Trung bình 10 khối, 5 seed × Known/Novel. TTR chỉ tính sự cố đã phục hồi.
+
+| Idle suite | Bỏ sót % | FPR % | Availability % | TTR tick |
+|---|---:|---:|---:|---:|
+| Rank_off |27.061|0|54.203|5.388|
+| Recover_off |27.458|0|63.070|5.438|
+| Idle |27.382|0.008|61.917|5.247|
+| Idle_off |27.382|0|61.927|5.245|
+
+Idle thay đổi 3/6515 đề xuất so với che Memory, 3/6134 khi khớp, 0/458 repeated_anomaly. Chưa giảm bỏ sót. Không suy rộng ngoài bộ sinh mô phỏng. scripts/test.ps1 -E2E exit 0, 110 test backend, mypy 75 file, Ruff, frontend, build, smoke, 3 E2E và 7 kiểm thử dừng tiến trình đạt. Còn cảnh báo Starlette/httpx. AI mock, chưa chạy Docker, CI từ xa hoặc AI thật.

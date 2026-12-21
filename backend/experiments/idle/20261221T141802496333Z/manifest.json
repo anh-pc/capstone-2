@@ -1,0 +1,5240 @@
+{
+  "generator": "RedSyntheticGenerator/v2",
+  "training_seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "assets": [
+    "ws-01",
+    "ws-02",
+    "web-01",
+    "api-01",
+    "db-01",
+    "file-01",
+    "siem-01"
+  ],
+  "max_ticks": 60,
+  "splits": {
+    "train": {
+      "families": [
+        "load_spike",
+        "normal_activity",
+        "privilege_drift",
+        "repeated_anomaly",
+        "service_degradation"
+      ],
+      "episodes": [
+        {
+          "seed": 110000000,
+          "training_seed": 42,
+          "consumed": {
+            "warm": 22
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "81d9669e2dd775adace3f6af743d215dd0339a4f4c4e5171f6eccc133bb5ad70"
+          }
+        },
+        {
+          "seed": 110000001,
+          "training_seed": 42,
+          "consumed": {
+            "warm": 60
+          },
+          "end_reasons": {
+            "warm": "max_ticks"
+          },
+          "hashes": {
+            "warm": "47147a2986992bb7d1cb57c01596a1db3ac3fa3aa8d5dabdc3924753caeaaedc"
+          }
+        },
+        {
+          "seed": 110000002,
+          "training_seed": 42,
+          "consumed": {
+            "warm": 46
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "4011f6d786c1fe2895eb26b6ef0e7c784eb700bdfbe188902c6507c9bd5fdd79"
+          }
+        },
+        {
+          "seed": 110000003,
+          "training_seed": 42,
+          "consumed": {
+            "warm": 19
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "73833b504151ea6d07c644947328beaca7be04843235d2e997c83f3b27a6083f"
+          }
+        },
+        {
+          "seed": 110000004,
+          "training_seed": 42,
+          "consumed": {
+            "warm": 21
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "95ed1f02ad5e1cc637873fd8e6f00341def9f8fbe4df1c37dfa50dd4508438e1"
+          }
+        },
+        {
+          "seed": 110000005,
+          "training_seed": 42,
+          "consumed": {
+            "warm": 60
+          },
+          "end_reasons": {
+            "warm": "max_ticks"
+          },
+          "hashes": {
+            "warm": "30ddfca54bb7d8ce39b6cbef32fec14076dfc7a658b654bf339eb904e248c55f"
+          }
+        },
+        {
+          "seed": 110000006,
+          "training_seed": 42,
+          "consumed": {
+            "warm": 59
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "322513a013d4866ddc46eefbc6abe60de14ba4d85a967e890ae35489f6e2f93b"
+          }
+        },
+        {
+          "seed": 110000007,
+          "training_seed": 42,
+          "consumed": {
+            "warm": 35
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "d7dfe91e84c28d69558a994356f9b12026eaeb74f728d657dac8f238fb573a10"
+          }
+        },
+        {
+          "seed": 110000008,
+          "training_seed": 42,
+          "consumed": {
+            "warm": 60
+          },
+          "end_reasons": {
+            "warm": "max_ticks"
+          },
+          "hashes": {
+            "warm": "3895644fafbd37c0137c8f2553ac4f91763c13739e7b079d3fdb9420bca63cd1"
+          }
+        },
+        {
+          "seed": 110000009,
+          "training_seed": 42,
+          "consumed": {
+            "warm": 53
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "502d315637b677e0a2c64d112bbd6bc46aa3fca1e499b5ac83551cea96b7fd70"
+          }
+        },
+        {
+          "seed": 110000010,
+          "training_seed": 42,
+          "consumed": {
+            "warm": 23
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "0e5e0488120c34ab29ac4b8c026d5ba5389430b142b46b6544d847d3af55d721"
+          }
+        },
+        {
+          "seed": 110000011,
+          "training_seed": 42,
+          "consumed": {
+            "warm": 60
+          },
+          "end_reasons": {
+            "warm": "max_ticks"
+          },
+          "hashes": {
+            "warm": "af0dc1c755240e7898faaf73536d72a77823f1bfb6d7a54e5db59e7226bdc8bb"
+          }
+        },
+        {
+          "seed": 110100000,
+          "training_seed": 43,
+          "consumed": {
+            "warm": 24
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "fbc823bdb5f6c9f22e52eb4cbd36aa2178597c1bf8915651b9e92a2361b6da1a"
+          }
+        },
+        {
+          "seed": 110100001,
+          "training_seed": 43,
+          "consumed": {
+            "warm": 32
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "530a95a8a8386198681e8b988ce54d1e1e691a39d1902afaebc61e71f5eff0f3"
+          }
+        },
+        {
+          "seed": 110100002,
+          "training_seed": 43,
+          "consumed": {
+            "warm": 24
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "1fc10b602ef8b597304f221a89b4a2d14e0c64cc9d8df9ff8346de6b150b9a74"
+          }
+        },
+        {
+          "seed": 110100003,
+          "training_seed": 43,
+          "consumed": {
+            "warm": 18
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "3e39e1b6e8de756d6b9e83dc8dcf3f193e1eabad0164ada422349c3b72546fe8"
+          }
+        },
+        {
+          "seed": 110100004,
+          "training_seed": 43,
+          "consumed": {
+            "warm": 60
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "0660aeea92e4ab0600ad3209ecc3657691ddcc7218f6a3863e9755310a9ba7d3"
+          }
+        },
+        {
+          "seed": 110100005,
+          "training_seed": 43,
+          "consumed": {
+            "warm": 20
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "64632d7c79bfd102230437834fb0c106386fd00e2766629a0e291bf66481c60b"
+          }
+        },
+        {
+          "seed": 110100006,
+          "training_seed": 43,
+          "consumed": {
+            "warm": 30
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "cfd82850e93c44ee613a194d2f8681524446955845f09cee3613f99dd99dc49b"
+          }
+        },
+        {
+          "seed": 110100007,
+          "training_seed": 43,
+          "consumed": {
+            "warm": 22
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "c863ab0954b0930820f37a43c3718d82a0a193d1b528627676ee22877e3fc32a"
+          }
+        },
+        {
+          "seed": 110100008,
+          "training_seed": 43,
+          "consumed": {
+            "warm": 12
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "9c8f940b56b00708ee8124eb3359bad90af511147e6d635c52ca6ee240f9ac55"
+          }
+        },
+        {
+          "seed": 110100009,
+          "training_seed": 43,
+          "consumed": {
+            "warm": 40
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "6525a58c33d8b06a9bc1da3b5c4527460fa1fc0fa26f63e48e89cfc59e57eb32"
+          }
+        },
+        {
+          "seed": 110100010,
+          "training_seed": 43,
+          "consumed": {
+            "warm": 23
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "5cb77d9797c156c83cf0763e482fe84e3b5d9a46a420d512c86f5b3cb0cb2d29"
+          }
+        },
+        {
+          "seed": 110100011,
+          "training_seed": 43,
+          "consumed": {
+            "warm": 60
+          },
+          "end_reasons": {
+            "warm": "max_ticks"
+          },
+          "hashes": {
+            "warm": "02fb822887cfe7f25e5992d1df33742dbcd269a6b71ee2a0ead6db930be6110e"
+          }
+        },
+        {
+          "seed": 110200000,
+          "training_seed": 44,
+          "consumed": {
+            "warm": 9
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "584fea4b7ea0b7a4a96fccdd0107c9e697387868c72a576ed201f6e10c570965"
+          }
+        },
+        {
+          "seed": 110200001,
+          "training_seed": 44,
+          "consumed": {
+            "warm": 12
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "6360bc7d6c03fa87ac8682708db9b8f1523c38e4df62b61739c26999da6e6965"
+          }
+        },
+        {
+          "seed": 110200002,
+          "training_seed": 44,
+          "consumed": {
+            "warm": 16
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "72fe30822f3492e4a715b966b8c515e43cef87c7e765127c2549a767c146593b"
+          }
+        },
+        {
+          "seed": 110200003,
+          "training_seed": 44,
+          "consumed": {
+            "warm": 28
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "218385c2c717c777e8f10713351427b40489ae0e07598ff00d4cb8a708806b86"
+          }
+        },
+        {
+          "seed": 110200004,
+          "training_seed": 44,
+          "consumed": {
+            "warm": 44
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "eab715700affe4dd7e0aad808e27e661501d21907063484cb5dc84a8a1865b37"
+          }
+        },
+        {
+          "seed": 110200005,
+          "training_seed": 44,
+          "consumed": {
+            "warm": 33
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "a1474b7be359cb6b8563b35a76e30be845ab501374de84e0b8e981b27f831535"
+          }
+        },
+        {
+          "seed": 110200006,
+          "training_seed": 44,
+          "consumed": {
+            "warm": 40
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "b4576bbc9227483fbb9b3790082b983f751ed10166d7b9b557fac5cceb9b4eee"
+          }
+        },
+        {
+          "seed": 110200007,
+          "training_seed": 44,
+          "consumed": {
+            "warm": 40
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "3a1f71293c63c279d653dd38aa4967ab6d9113ffefee7345b2075e50099142f8"
+          }
+        },
+        {
+          "seed": 110200008,
+          "training_seed": 44,
+          "consumed": {
+            "warm": 32
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "73fc4749be9aa0f1b0f17bdbe12b37c7af062d582dc2e3e4b3289eaf61af90cd"
+          }
+        },
+        {
+          "seed": 110200009,
+          "training_seed": 44,
+          "consumed": {
+            "warm": 29
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "cc71d9489db08323ec51aa773b1d7471b78dbd5ec23446e603d0868cd04601f1"
+          }
+        },
+        {
+          "seed": 110200010,
+          "training_seed": 44,
+          "consumed": {
+            "warm": 29
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "e76eb646b820d6ee4670101ae2cafa2211966317970693504ffe2e799c45a44d"
+          }
+        },
+        {
+          "seed": 110200011,
+          "training_seed": 44,
+          "consumed": {
+            "warm": 14
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "37354358094c107147daa06fae9e09f38492ac9bfd0f785d3c7b90eebb089ac5"
+          }
+        },
+        {
+          "seed": 110300000,
+          "training_seed": 45,
+          "consumed": {
+            "warm": 38
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "f028529e9bca060b2c962c2ac183033d559479ec2b3104695bead45895413c2f"
+          }
+        },
+        {
+          "seed": 110300001,
+          "training_seed": 45,
+          "consumed": {
+            "warm": 15
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "dbd852a3b8de699ae0157c52efa783e2e6e5c405704acd9dfd0581c20783c0eb"
+          }
+        },
+        {
+          "seed": 110300002,
+          "training_seed": 45,
+          "consumed": {
+            "warm": 60
+          },
+          "end_reasons": {
+            "warm": "max_ticks"
+          },
+          "hashes": {
+            "warm": "191a588fe11934a10492bec235a50292720683527f84d7d49e13afbd50ff667d"
+          }
+        },
+        {
+          "seed": 110300003,
+          "training_seed": 45,
+          "consumed": {
+            "warm": 51
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "5533dff8ea79f9bef9cf124c77d434fb0204f626171bf0b4121ba6673b50d5d9"
+          }
+        },
+        {
+          "seed": 110300004,
+          "training_seed": 45,
+          "consumed": {
+            "warm": 10
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "3f10955e7069f289b25732b8d731cf1e3102b11b0eba503c72f5020596f0f316"
+          }
+        },
+        {
+          "seed": 110300005,
+          "training_seed": 45,
+          "consumed": {
+            "warm": 16
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "f80c3387b068aa4e77ad2ef840817145ebca9142ed918200916efd0bc36edd62"
+          }
+        },
+        {
+          "seed": 110300006,
+          "training_seed": 45,
+          "consumed": {
+            "warm": 20
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "91da7c26a5e32f19e3330ec8bb21050694fa36bb466ccd8e2de253dad177e4c9"
+          }
+        },
+        {
+          "seed": 110300007,
+          "training_seed": 45,
+          "consumed": {
+            "warm": 27
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "555d824657cacfcbf95f7c76965ca8043f0358d27230a19e763a51f7919c0895"
+          }
+        },
+        {
+          "seed": 110300008,
+          "training_seed": 45,
+          "consumed": {
+            "warm": 22
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "5326a4945b0760f31d5babe33f8756c234f3a9e33a87635f641ed562ef97e1bd"
+          }
+        },
+        {
+          "seed": 110300009,
+          "training_seed": 45,
+          "consumed": {
+            "warm": 43
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "2b853dbb542cd718c8d3236d0b3dd104106e6120b28cbad6c73e1d3fb654f6e3"
+          }
+        },
+        {
+          "seed": 110300010,
+          "training_seed": 45,
+          "consumed": {
+            "warm": 37
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "47474b4d1a248ce526e85b78e5c6e0fe6f18d86ab3c17a8a7b2e70942a96bdcc"
+          }
+        },
+        {
+          "seed": 110300011,
+          "training_seed": 45,
+          "consumed": {
+            "warm": 7
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "5891bb46248103320eb1095edbd6098173cbcdf50860316851756ba114f28810"
+          }
+        },
+        {
+          "seed": 110400000,
+          "training_seed": 46,
+          "consumed": {
+            "warm": 15
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "8372aad8cded9f2d47e1054a039e6fc02853655ffe598494b88e7e6ab0efd05e"
+          }
+        },
+        {
+          "seed": 110400001,
+          "training_seed": 46,
+          "consumed": {
+            "warm": 60
+          },
+          "end_reasons": {
+            "warm": "max_ticks"
+          },
+          "hashes": {
+            "warm": "1051a8f7c7ffe961d59bdab8ef91136cbbbce826cdf852b57e8e985304b580c0"
+          }
+        },
+        {
+          "seed": 110400002,
+          "training_seed": 46,
+          "consumed": {
+            "warm": 46
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "9a62244f73e690bf9d64bb814ffdca68ab300fc26a80afa9f6edc0a901280021"
+          }
+        },
+        {
+          "seed": 110400003,
+          "training_seed": 46,
+          "consumed": {
+            "warm": 21
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "c9933f61e7348f803d7123d08e95785bb365beba34e48e051dba471a8c0842bd"
+          }
+        },
+        {
+          "seed": 110400004,
+          "training_seed": 46,
+          "consumed": {
+            "warm": 23
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "baad728b91945aaf145fea4bbe305a4c7931ab54e0715326266828ac2d1fff6e"
+          }
+        },
+        {
+          "seed": 110400005,
+          "training_seed": 46,
+          "consumed": {
+            "warm": 47
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "0a1a0a74fb11708773ecc2031596cc19f2cafe72c338f7f7b5798441bc093e04"
+          }
+        },
+        {
+          "seed": 110400006,
+          "training_seed": 46,
+          "consumed": {
+            "warm": 22
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "57fec35c757390bc6501da53a8fc45e1ceb92ce7a5aa370a4fd5fffb973cb747"
+          }
+        },
+        {
+          "seed": 110400007,
+          "training_seed": 46,
+          "consumed": {
+            "warm": 60
+          },
+          "end_reasons": {
+            "warm": "max_ticks"
+          },
+          "hashes": {
+            "warm": "9f039e6408e85636fb8b8805adc2743391fc79b486a78b1937da4dcba5c45e45"
+          }
+        },
+        {
+          "seed": 110400008,
+          "training_seed": 46,
+          "consumed": {
+            "warm": 16
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "77c440e34864d892a2332ea8f855173fa814494bd870d7cf71adc53bd6ae0134"
+          }
+        },
+        {
+          "seed": 110400009,
+          "training_seed": 46,
+          "consumed": {
+            "warm": 40
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "7c3ba745cc3782569c0ef184c8a2a5a78b52acf2d1947a9a988fe7d9e734c1bb"
+          }
+        },
+        {
+          "seed": 110400010,
+          "training_seed": 46,
+          "consumed": {
+            "warm": 36
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "4b374f52befc55a49cf0e9792d2cac773575b2b6917348662752885a849b221a"
+          }
+        },
+        {
+          "seed": 110400011,
+          "training_seed": 46,
+          "consumed": {
+            "warm": 36
+          },
+          "end_reasons": {
+            "warm": "critical_compromise"
+          },
+          "hashes": {
+            "warm": "f1283d6471ef58078f4b57a0a8dd1dde38c45d1bdc2fadee23aac856fe015b83"
+          }
+        }
+      ],
+      "episode_count": 60
+    },
+    "test_known_variant": {
+      "families": [
+        "load_spike",
+        "normal_activity",
+        "privilege_drift",
+        "repeated_anomaly",
+        "service_degradation"
+      ],
+      "episodes": [
+        {
+          "seed": 360000000,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 41,
+            "Recover_off": 41,
+            "Idle": 41,
+            "Idle_off": 41
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "1fa6b69b05ffa392bbd2f6139f59da2aafb34f73cffcf08b01b5014315626595",
+            "Recover_off": "1fa6b69b05ffa392bbd2f6139f59da2aafb34f73cffcf08b01b5014315626595",
+            "Idle": "1fa6b69b05ffa392bbd2f6139f59da2aafb34f73cffcf08b01b5014315626595",
+            "Idle_off": "1fa6b69b05ffa392bbd2f6139f59da2aafb34f73cffcf08b01b5014315626595"
+          }
+        },
+        {
+          "seed": 360000001,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 60,
+            "Recover_off": 60,
+            "Idle": 60,
+            "Idle_off": 60
+          },
+          "end_reasons": {
+            "Rank_off": "max_ticks",
+            "Recover_off": "max_ticks",
+            "Idle": "max_ticks",
+            "Idle_off": "max_ticks"
+          },
+          "hashes": {
+            "Rank_off": "eca3529e8199aefcc9562e6261ae441e6189494ad8453a361f0fbfa1b6abee80",
+            "Recover_off": "eca3529e8199aefcc9562e6261ae441e6189494ad8453a361f0fbfa1b6abee80",
+            "Idle": "eca3529e8199aefcc9562e6261ae441e6189494ad8453a361f0fbfa1b6abee80",
+            "Idle_off": "eca3529e8199aefcc9562e6261ae441e6189494ad8453a361f0fbfa1b6abee80"
+          }
+        },
+        {
+          "seed": 360000002,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 47,
+            "Recover_off": 47,
+            "Idle": 47,
+            "Idle_off": 47
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "9fe905d11afb85eb5b7085c9eb26362fe087ae792f2351afbfbfe517b263bfa7",
+            "Recover_off": "9fe905d11afb85eb5b7085c9eb26362fe087ae792f2351afbfbfe517b263bfa7",
+            "Idle": "9fe905d11afb85eb5b7085c9eb26362fe087ae792f2351afbfbfe517b263bfa7",
+            "Idle_off": "9fe905d11afb85eb5b7085c9eb26362fe087ae792f2351afbfbfe517b263bfa7"
+          }
+        },
+        {
+          "seed": 360000003,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 25,
+            "Recover_off": 25,
+            "Idle": 25,
+            "Idle_off": 25
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "8498d2ba0b0dcb411196f0810e937c0a0ec4c3a66c79d00aef8979d4c59d20e6",
+            "Recover_off": "8498d2ba0b0dcb411196f0810e937c0a0ec4c3a66c79d00aef8979d4c59d20e6",
+            "Idle": "8498d2ba0b0dcb411196f0810e937c0a0ec4c3a66c79d00aef8979d4c59d20e6",
+            "Idle_off": "8498d2ba0b0dcb411196f0810e937c0a0ec4c3a66c79d00aef8979d4c59d20e6"
+          }
+        },
+        {
+          "seed": 360000004,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 30,
+            "Recover_off": 30,
+            "Idle": 30,
+            "Idle_off": 30
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "0074b829f12d85cba4224e5357b0fb8cddbe9871cc401b4c8932e4ce7f4f6017",
+            "Recover_off": "0074b829f12d85cba4224e5357b0fb8cddbe9871cc401b4c8932e4ce7f4f6017",
+            "Idle": "0074b829f12d85cba4224e5357b0fb8cddbe9871cc401b4c8932e4ce7f4f6017",
+            "Idle_off": "0074b829f12d85cba4224e5357b0fb8cddbe9871cc401b4c8932e4ce7f4f6017"
+          }
+        },
+        {
+          "seed": 360000005,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 13,
+            "Recover_off": 13,
+            "Idle": 13,
+            "Idle_off": 13
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "e7cfe5b3ed1799128c2dad61b3e16c6ffc395a343deb913af48a7fa7854133dc",
+            "Recover_off": "e7cfe5b3ed1799128c2dad61b3e16c6ffc395a343deb913af48a7fa7854133dc",
+            "Idle": "e7cfe5b3ed1799128c2dad61b3e16c6ffc395a343deb913af48a7fa7854133dc",
+            "Idle_off": "e7cfe5b3ed1799128c2dad61b3e16c6ffc395a343deb913af48a7fa7854133dc"
+          }
+        },
+        {
+          "seed": 360000006,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 11,
+            "Recover_off": 11,
+            "Idle": 11,
+            "Idle_off": 11
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "dbfbbb9eb8062b66587fe1cc2a1d7ff0753e088477784487e162defa30b9f3cc",
+            "Recover_off": "dbfbbb9eb8062b66587fe1cc2a1d7ff0753e088477784487e162defa30b9f3cc",
+            "Idle": "dbfbbb9eb8062b66587fe1cc2a1d7ff0753e088477784487e162defa30b9f3cc",
+            "Idle_off": "dbfbbb9eb8062b66587fe1cc2a1d7ff0753e088477784487e162defa30b9f3cc"
+          }
+        },
+        {
+          "seed": 360000007,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 26,
+            "Recover_off": 26,
+            "Idle": 26,
+            "Idle_off": 26
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "b0face9637d759f56b29143cde843a5f901831cc7f3fc1e24648cc4bc773ab2d",
+            "Recover_off": "b0face9637d759f56b29143cde843a5f901831cc7f3fc1e24648cc4bc773ab2d",
+            "Idle": "b0face9637d759f56b29143cde843a5f901831cc7f3fc1e24648cc4bc773ab2d",
+            "Idle_off": "b0face9637d759f56b29143cde843a5f901831cc7f3fc1e24648cc4bc773ab2d"
+          }
+        },
+        {
+          "seed": 360000008,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 21,
+            "Recover_off": 21,
+            "Idle": 21,
+            "Idle_off": 21
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "0fd47a689612bf5fb5749eb676f16539e589e57a3df2e0711d26b981a2fc0a1e",
+            "Recover_off": "0fd47a689612bf5fb5749eb676f16539e589e57a3df2e0711d26b981a2fc0a1e",
+            "Idle": "0fd47a689612bf5fb5749eb676f16539e589e57a3df2e0711d26b981a2fc0a1e",
+            "Idle_off": "0fd47a689612bf5fb5749eb676f16539e589e57a3df2e0711d26b981a2fc0a1e"
+          }
+        },
+        {
+          "seed": 360000009,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 32,
+            "Recover_off": 32,
+            "Idle": 32,
+            "Idle_off": 32
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "8c8e0ddfc9b5542f599296ec632bc9a2df578988c5e01d24759e15d70bedf5b2",
+            "Recover_off": "8c8e0ddfc9b5542f599296ec632bc9a2df578988c5e01d24759e15d70bedf5b2",
+            "Idle": "8c8e0ddfc9b5542f599296ec632bc9a2df578988c5e01d24759e15d70bedf5b2",
+            "Idle_off": "8c8e0ddfc9b5542f599296ec632bc9a2df578988c5e01d24759e15d70bedf5b2"
+          }
+        },
+        {
+          "seed": 360000010,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 26,
+            "Recover_off": 26,
+            "Idle": 26,
+            "Idle_off": 26
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "c0f0ab24171f2fc64bee78dfe91e62441aa79b0ca9fa5844b10c7d8badd76b3e",
+            "Recover_off": "c0f0ab24171f2fc64bee78dfe91e62441aa79b0ca9fa5844b10c7d8badd76b3e",
+            "Idle": "c0f0ab24171f2fc64bee78dfe91e62441aa79b0ca9fa5844b10c7d8badd76b3e",
+            "Idle_off": "c0f0ab24171f2fc64bee78dfe91e62441aa79b0ca9fa5844b10c7d8badd76b3e"
+          }
+        },
+        {
+          "seed": 360000011,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 55,
+            "Recover_off": 55,
+            "Idle": 55,
+            "Idle_off": 55
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "4e34a8fc8e2be5035eee161251263d925211a3315b14346acb7365c2bd20166f",
+            "Recover_off": "4e34a8fc8e2be5035eee161251263d925211a3315b14346acb7365c2bd20166f",
+            "Idle": "4e34a8fc8e2be5035eee161251263d925211a3315b14346acb7365c2bd20166f",
+            "Idle_off": "4e34a8fc8e2be5035eee161251263d925211a3315b14346acb7365c2bd20166f"
+          }
+        },
+        {
+          "seed": 360000012,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 51,
+            "Recover_off": 51,
+            "Idle": 51,
+            "Idle_off": 51
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "5902fe6f7c2a09697416158086deced57d73e90e70272ecc41163240a76737e4",
+            "Recover_off": "5902fe6f7c2a09697416158086deced57d73e90e70272ecc41163240a76737e4",
+            "Idle": "5902fe6f7c2a09697416158086deced57d73e90e70272ecc41163240a76737e4",
+            "Idle_off": "5902fe6f7c2a09697416158086deced57d73e90e70272ecc41163240a76737e4"
+          }
+        },
+        {
+          "seed": 360000013,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 16,
+            "Recover_off": 16,
+            "Idle": 16,
+            "Idle_off": 16
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "c715eae5510477dea5ded88b41dbf29d2921dff898004df09fb5d8e123e44446",
+            "Recover_off": "c715eae5510477dea5ded88b41dbf29d2921dff898004df09fb5d8e123e44446",
+            "Idle": "c715eae5510477dea5ded88b41dbf29d2921dff898004df09fb5d8e123e44446",
+            "Idle_off": "c715eae5510477dea5ded88b41dbf29d2921dff898004df09fb5d8e123e44446"
+          }
+        },
+        {
+          "seed": 360000014,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 43,
+            "Recover_off": 43,
+            "Idle": 43,
+            "Idle_off": 43
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "adb970f7bad44c99a289a1d70390616c3cf849aa301817c3f211486490039a9a",
+            "Recover_off": "adb970f7bad44c99a289a1d70390616c3cf849aa301817c3f211486490039a9a",
+            "Idle": "adb970f7bad44c99a289a1d70390616c3cf849aa301817c3f211486490039a9a",
+            "Idle_off": "adb970f7bad44c99a289a1d70390616c3cf849aa301817c3f211486490039a9a"
+          }
+        },
+        {
+          "seed": 360000015,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 21,
+            "Recover_off": 21,
+            "Idle": 21,
+            "Idle_off": 21
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "512cc6180d87aa5cb8213596463157ee3e76337944acbc0e8d4551c243cca2f7",
+            "Recover_off": "512cc6180d87aa5cb8213596463157ee3e76337944acbc0e8d4551c243cca2f7",
+            "Idle": "512cc6180d87aa5cb8213596463157ee3e76337944acbc0e8d4551c243cca2f7",
+            "Idle_off": "512cc6180d87aa5cb8213596463157ee3e76337944acbc0e8d4551c243cca2f7"
+          }
+        },
+        {
+          "seed": 360000016,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 18,
+            "Recover_off": 18,
+            "Idle": 18,
+            "Idle_off": 18
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "885b83b9c561c01522b0a414f86f8a5edc3abba3180d9aa86cd46b8a8d2a6744",
+            "Recover_off": "885b83b9c561c01522b0a414f86f8a5edc3abba3180d9aa86cd46b8a8d2a6744",
+            "Idle": "885b83b9c561c01522b0a414f86f8a5edc3abba3180d9aa86cd46b8a8d2a6744",
+            "Idle_off": "885b83b9c561c01522b0a414f86f8a5edc3abba3180d9aa86cd46b8a8d2a6744"
+          }
+        },
+        {
+          "seed": 360000017,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 60,
+            "Recover_off": 60,
+            "Idle": 60,
+            "Idle_off": 60
+          },
+          "end_reasons": {
+            "Rank_off": "max_ticks",
+            "Recover_off": "max_ticks",
+            "Idle": "max_ticks",
+            "Idle_off": "max_ticks"
+          },
+          "hashes": {
+            "Rank_off": "fbad4df19e126638dd2e3d5cef272792601aaaa55be6797a73c15c3a23038384",
+            "Recover_off": "fbad4df19e126638dd2e3d5cef272792601aaaa55be6797a73c15c3a23038384",
+            "Idle": "fbad4df19e126638dd2e3d5cef272792601aaaa55be6797a73c15c3a23038384",
+            "Idle_off": "fbad4df19e126638dd2e3d5cef272792601aaaa55be6797a73c15c3a23038384"
+          }
+        },
+        {
+          "seed": 360000018,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 29,
+            "Recover_off": 29,
+            "Idle": 29,
+            "Idle_off": 29
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "e9a8a631a1387d2619544b918d4493e1c157268e10c37fa90147ac4ef2de0ba9",
+            "Recover_off": "e9a8a631a1387d2619544b918d4493e1c157268e10c37fa90147ac4ef2de0ba9",
+            "Idle": "e9a8a631a1387d2619544b918d4493e1c157268e10c37fa90147ac4ef2de0ba9",
+            "Idle_off": "e9a8a631a1387d2619544b918d4493e1c157268e10c37fa90147ac4ef2de0ba9"
+          }
+        },
+        {
+          "seed": 360000019,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 10,
+            "Recover_off": 10,
+            "Idle": 10,
+            "Idle_off": 10
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "b545da0db24ab7cacab5670ea28b6fe6c7141c6c3df5a829f3997d2898bc3f27",
+            "Recover_off": "b545da0db24ab7cacab5670ea28b6fe6c7141c6c3df5a829f3997d2898bc3f27",
+            "Idle": "b545da0db24ab7cacab5670ea28b6fe6c7141c6c3df5a829f3997d2898bc3f27",
+            "Idle_off": "b545da0db24ab7cacab5670ea28b6fe6c7141c6c3df5a829f3997d2898bc3f27"
+          }
+        },
+        {
+          "seed": 360100000,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 19,
+            "Recover_off": 19,
+            "Idle": 19,
+            "Idle_off": 19
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "a484b9ed7da5ea953fd05662725e9c01a553749f4bf944f3cec8e5760a78cf69",
+            "Recover_off": "a484b9ed7da5ea953fd05662725e9c01a553749f4bf944f3cec8e5760a78cf69",
+            "Idle": "a484b9ed7da5ea953fd05662725e9c01a553749f4bf944f3cec8e5760a78cf69",
+            "Idle_off": "a484b9ed7da5ea953fd05662725e9c01a553749f4bf944f3cec8e5760a78cf69"
+          }
+        },
+        {
+          "seed": 360100001,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 22,
+            "Recover_off": 22,
+            "Idle": 22,
+            "Idle_off": 22
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "a1b0934084971d0d718518b58deb0876b927aef9f9afd5174b0e723616f07af7",
+            "Recover_off": "a1b0934084971d0d718518b58deb0876b927aef9f9afd5174b0e723616f07af7",
+            "Idle": "a1b0934084971d0d718518b58deb0876b927aef9f9afd5174b0e723616f07af7",
+            "Idle_off": "a1b0934084971d0d718518b58deb0876b927aef9f9afd5174b0e723616f07af7"
+          }
+        },
+        {
+          "seed": 360100002,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 22,
+            "Recover_off": 22,
+            "Idle": 22,
+            "Idle_off": 22
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "5ba6456bc63dd2a40cd2d3c47a908b0efedff2f03c9fe0f3672e7d7a4417f500",
+            "Recover_off": "5ba6456bc63dd2a40cd2d3c47a908b0efedff2f03c9fe0f3672e7d7a4417f500",
+            "Idle": "5ba6456bc63dd2a40cd2d3c47a908b0efedff2f03c9fe0f3672e7d7a4417f500",
+            "Idle_off": "5ba6456bc63dd2a40cd2d3c47a908b0efedff2f03c9fe0f3672e7d7a4417f500"
+          }
+        },
+        {
+          "seed": 360100003,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 60,
+            "Recover_off": 60,
+            "Idle": 60,
+            "Idle_off": 60
+          },
+          "end_reasons": {
+            "Rank_off": "max_ticks",
+            "Recover_off": "max_ticks",
+            "Idle": "max_ticks",
+            "Idle_off": "max_ticks"
+          },
+          "hashes": {
+            "Rank_off": "3975fce45ec73771c318e8d6ab7501923852e23da255552281a3eaa0a5485aea",
+            "Recover_off": "3975fce45ec73771c318e8d6ab7501923852e23da255552281a3eaa0a5485aea",
+            "Idle": "3975fce45ec73771c318e8d6ab7501923852e23da255552281a3eaa0a5485aea",
+            "Idle_off": "3975fce45ec73771c318e8d6ab7501923852e23da255552281a3eaa0a5485aea"
+          }
+        },
+        {
+          "seed": 360100004,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 60,
+            "Recover_off": 60,
+            "Idle": 60,
+            "Idle_off": 60
+          },
+          "end_reasons": {
+            "Rank_off": "max_ticks",
+            "Recover_off": "max_ticks",
+            "Idle": "max_ticks",
+            "Idle_off": "max_ticks"
+          },
+          "hashes": {
+            "Rank_off": "b0541cba8920691456a636b4236df72590a1441633f8318b76083dd687e894a1",
+            "Recover_off": "b0541cba8920691456a636b4236df72590a1441633f8318b76083dd687e894a1",
+            "Idle": "b0541cba8920691456a636b4236df72590a1441633f8318b76083dd687e894a1",
+            "Idle_off": "b0541cba8920691456a636b4236df72590a1441633f8318b76083dd687e894a1"
+          }
+        },
+        {
+          "seed": 360100005,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 60,
+            "Recover_off": 60,
+            "Idle": 60,
+            "Idle_off": 60
+          },
+          "end_reasons": {
+            "Rank_off": "max_ticks",
+            "Recover_off": "max_ticks",
+            "Idle": "max_ticks",
+            "Idle_off": "max_ticks"
+          },
+          "hashes": {
+            "Rank_off": "6de101dd24266fd105160844263c34e82e16c99e9a64d216012bef1df589146e",
+            "Recover_off": "6de101dd24266fd105160844263c34e82e16c99e9a64d216012bef1df589146e",
+            "Idle": "6de101dd24266fd105160844263c34e82e16c99e9a64d216012bef1df589146e",
+            "Idle_off": "6de101dd24266fd105160844263c34e82e16c99e9a64d216012bef1df589146e"
+          }
+        },
+        {
+          "seed": 360100006,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 60,
+            "Recover_off": 60,
+            "Idle": 60,
+            "Idle_off": 60
+          },
+          "end_reasons": {
+            "Rank_off": "max_ticks",
+            "Recover_off": "max_ticks",
+            "Idle": "max_ticks",
+            "Idle_off": "max_ticks"
+          },
+          "hashes": {
+            "Rank_off": "78d6dbfde6d9e1ead281d7feb236f71238f9548797be78b2d59d2a50cc97a096",
+            "Recover_off": "78d6dbfde6d9e1ead281d7feb236f71238f9548797be78b2d59d2a50cc97a096",
+            "Idle": "78d6dbfde6d9e1ead281d7feb236f71238f9548797be78b2d59d2a50cc97a096",
+            "Idle_off": "78d6dbfde6d9e1ead281d7feb236f71238f9548797be78b2d59d2a50cc97a096"
+          }
+        },
+        {
+          "seed": 360100007,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 43,
+            "Recover_off": 43,
+            "Idle": 43,
+            "Idle_off": 43
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "12e63e816d8fd146c918e2fd568765a425e28831690c097aeb9c1a36489f8fc4",
+            "Recover_off": "12e63e816d8fd146c918e2fd568765a425e28831690c097aeb9c1a36489f8fc4",
+            "Idle": "12e63e816d8fd146c918e2fd568765a425e28831690c097aeb9c1a36489f8fc4",
+            "Idle_off": "12e63e816d8fd146c918e2fd568765a425e28831690c097aeb9c1a36489f8fc4"
+          }
+        },
+        {
+          "seed": 360100008,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 51,
+            "Recover_off": 51,
+            "Idle": 51,
+            "Idle_off": 51
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "a695acdfe8c6d0d4c295e38c988043545ec83765820de0ea0adea735aa70b72c",
+            "Recover_off": "a695acdfe8c6d0d4c295e38c988043545ec83765820de0ea0adea735aa70b72c",
+            "Idle": "a695acdfe8c6d0d4c295e38c988043545ec83765820de0ea0adea735aa70b72c",
+            "Idle_off": "a695acdfe8c6d0d4c295e38c988043545ec83765820de0ea0adea735aa70b72c"
+          }
+        },
+        {
+          "seed": 360100009,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 11,
+            "Recover_off": 11,
+            "Idle": 11,
+            "Idle_off": 11
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "d7b0606a5562eb3b71af1b292069fe4db2c644f5a0258bdeaaf0671e3e34b3cb",
+            "Recover_off": "d7b0606a5562eb3b71af1b292069fe4db2c644f5a0258bdeaaf0671e3e34b3cb",
+            "Idle": "d7b0606a5562eb3b71af1b292069fe4db2c644f5a0258bdeaaf0671e3e34b3cb",
+            "Idle_off": "d7b0606a5562eb3b71af1b292069fe4db2c644f5a0258bdeaaf0671e3e34b3cb"
+          }
+        },
+        {
+          "seed": 360100010,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 60,
+            "Recover_off": 60,
+            "Idle": 60,
+            "Idle_off": 60
+          },
+          "end_reasons": {
+            "Rank_off": "max_ticks",
+            "Recover_off": "max_ticks",
+            "Idle": "max_ticks",
+            "Idle_off": "max_ticks"
+          },
+          "hashes": {
+            "Rank_off": "37913f2fec8451617980c59ad3590770a946a46820e25ef1217df2dbab56d6e8",
+            "Recover_off": "37913f2fec8451617980c59ad3590770a946a46820e25ef1217df2dbab56d6e8",
+            "Idle": "37913f2fec8451617980c59ad3590770a946a46820e25ef1217df2dbab56d6e8",
+            "Idle_off": "37913f2fec8451617980c59ad3590770a946a46820e25ef1217df2dbab56d6e8"
+          }
+        },
+        {
+          "seed": 360100011,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 43,
+            "Recover_off": 43,
+            "Idle": 43,
+            "Idle_off": 43
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "33c2eff515d4b3bf0365900b454b2d74d060dec0017ebe4b292a560ca4dc838a",
+            "Recover_off": "33c2eff515d4b3bf0365900b454b2d74d060dec0017ebe4b292a560ca4dc838a",
+            "Idle": "33c2eff515d4b3bf0365900b454b2d74d060dec0017ebe4b292a560ca4dc838a",
+            "Idle_off": "33c2eff515d4b3bf0365900b454b2d74d060dec0017ebe4b292a560ca4dc838a"
+          }
+        },
+        {
+          "seed": 360100012,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 35,
+            "Recover_off": 35,
+            "Idle": 35,
+            "Idle_off": 35
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "d41726d9135ab3b506036b9ad691ecaa93ed7d042d7b500498353459bddeba87",
+            "Recover_off": "d41726d9135ab3b506036b9ad691ecaa93ed7d042d7b500498353459bddeba87",
+            "Idle": "d41726d9135ab3b506036b9ad691ecaa93ed7d042d7b500498353459bddeba87",
+            "Idle_off": "d41726d9135ab3b506036b9ad691ecaa93ed7d042d7b500498353459bddeba87"
+          }
+        },
+        {
+          "seed": 360100013,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 14,
+            "Recover_off": 14,
+            "Idle": 14,
+            "Idle_off": 14
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "6d7ff20948ee4d949548f1afbe2bebc58bfee08ac7a4c0559edc295a5bd71e2e",
+            "Recover_off": "6d7ff20948ee4d949548f1afbe2bebc58bfee08ac7a4c0559edc295a5bd71e2e",
+            "Idle": "6d7ff20948ee4d949548f1afbe2bebc58bfee08ac7a4c0559edc295a5bd71e2e",
+            "Idle_off": "6d7ff20948ee4d949548f1afbe2bebc58bfee08ac7a4c0559edc295a5bd71e2e"
+          }
+        },
+        {
+          "seed": 360100014,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 20,
+            "Recover_off": 20,
+            "Idle": 20,
+            "Idle_off": 20
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "d3b367231c682b7c9579f5899d9c1a44d1d8e21e4d10fdf6d6f6f2f4e5f1f285",
+            "Recover_off": "d3b367231c682b7c9579f5899d9c1a44d1d8e21e4d10fdf6d6f6f2f4e5f1f285",
+            "Idle": "d3b367231c682b7c9579f5899d9c1a44d1d8e21e4d10fdf6d6f6f2f4e5f1f285",
+            "Idle_off": "d3b367231c682b7c9579f5899d9c1a44d1d8e21e4d10fdf6d6f6f2f4e5f1f285"
+          }
+        },
+        {
+          "seed": 360100015,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 40,
+            "Recover_off": 40,
+            "Idle": 40,
+            "Idle_off": 40
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "f8480c265fc74a5440186f7470d07f09208117c46e197807a3247e3006f0ffd4",
+            "Recover_off": "f8480c265fc74a5440186f7470d07f09208117c46e197807a3247e3006f0ffd4",
+            "Idle": "f8480c265fc74a5440186f7470d07f09208117c46e197807a3247e3006f0ffd4",
+            "Idle_off": "f8480c265fc74a5440186f7470d07f09208117c46e197807a3247e3006f0ffd4"
+          }
+        },
+        {
+          "seed": 360100016,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 35,
+            "Recover_off": 35,
+            "Idle": 35,
+            "Idle_off": 35
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "9e32eda520a1ca7469f6db64aa9ad3a3a52166dfea8bbbfe76434843c24fa0bf",
+            "Recover_off": "9e32eda520a1ca7469f6db64aa9ad3a3a52166dfea8bbbfe76434843c24fa0bf",
+            "Idle": "9e32eda520a1ca7469f6db64aa9ad3a3a52166dfea8bbbfe76434843c24fa0bf",
+            "Idle_off": "9e32eda520a1ca7469f6db64aa9ad3a3a52166dfea8bbbfe76434843c24fa0bf"
+          }
+        },
+        {
+          "seed": 360100017,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 15,
+            "Recover_off": 15,
+            "Idle": 15,
+            "Idle_off": 15
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "5382973dd9336f98f8718851433b0f541226c7341a32ae483273b483f07f43c4",
+            "Recover_off": "5382973dd9336f98f8718851433b0f541226c7341a32ae483273b483f07f43c4",
+            "Idle": "5382973dd9336f98f8718851433b0f541226c7341a32ae483273b483f07f43c4",
+            "Idle_off": "5382973dd9336f98f8718851433b0f541226c7341a32ae483273b483f07f43c4"
+          }
+        },
+        {
+          "seed": 360100018,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 25,
+            "Recover_off": 25,
+            "Idle": 25,
+            "Idle_off": 25
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "fd82351671773ff288692158422f921ea962ba392e9a2482fcab051e133d6b9d",
+            "Recover_off": "fd82351671773ff288692158422f921ea962ba392e9a2482fcab051e133d6b9d",
+            "Idle": "fd82351671773ff288692158422f921ea962ba392e9a2482fcab051e133d6b9d",
+            "Idle_off": "fd82351671773ff288692158422f921ea962ba392e9a2482fcab051e133d6b9d"
+          }
+        },
+        {
+          "seed": 360100019,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 31,
+            "Recover_off": 31,
+            "Idle": 31,
+            "Idle_off": 31
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "84bbbd92e87e7cd95629d59955829b5a82a2081568d34698b308e107688479d0",
+            "Recover_off": "84bbbd92e87e7cd95629d59955829b5a82a2081568d34698b308e107688479d0",
+            "Idle": "84bbbd92e87e7cd95629d59955829b5a82a2081568d34698b308e107688479d0",
+            "Idle_off": "84bbbd92e87e7cd95629d59955829b5a82a2081568d34698b308e107688479d0"
+          }
+        },
+        {
+          "seed": 360200000,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 51,
+            "Recover_off": 51,
+            "Idle": 51,
+            "Idle_off": 51
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "5c9139625d2cf8ae2d2708be711d031eaff8267c3f6806d341b22b5c9b664dbc",
+            "Recover_off": "5c9139625d2cf8ae2d2708be711d031eaff8267c3f6806d341b22b5c9b664dbc",
+            "Idle": "5c9139625d2cf8ae2d2708be711d031eaff8267c3f6806d341b22b5c9b664dbc",
+            "Idle_off": "5c9139625d2cf8ae2d2708be711d031eaff8267c3f6806d341b22b5c9b664dbc"
+          }
+        },
+        {
+          "seed": 360200001,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 34,
+            "Recover_off": 34,
+            "Idle": 34,
+            "Idle_off": 34
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "749321ef3246d30eea5b84814411583d2081c3dbb19ef47167fcd08bbdda257a",
+            "Recover_off": "749321ef3246d30eea5b84814411583d2081c3dbb19ef47167fcd08bbdda257a",
+            "Idle": "749321ef3246d30eea5b84814411583d2081c3dbb19ef47167fcd08bbdda257a",
+            "Idle_off": "749321ef3246d30eea5b84814411583d2081c3dbb19ef47167fcd08bbdda257a"
+          }
+        },
+        {
+          "seed": 360200002,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 13,
+            "Recover_off": 13,
+            "Idle": 13,
+            "Idle_off": 13
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "2054c1b67fe716045a23b79ecefe45d796fec9373bea4c189ae65a60555dddb0",
+            "Recover_off": "2054c1b67fe716045a23b79ecefe45d796fec9373bea4c189ae65a60555dddb0",
+            "Idle": "2054c1b67fe716045a23b79ecefe45d796fec9373bea4c189ae65a60555dddb0",
+            "Idle_off": "2054c1b67fe716045a23b79ecefe45d796fec9373bea4c189ae65a60555dddb0"
+          }
+        },
+        {
+          "seed": 360200003,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 7,
+            "Recover_off": 7,
+            "Idle": 7,
+            "Idle_off": 7
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "5a293e40eb619059e75d3cee6c0ba765e810612efb31649f5bfd972fbdddd844",
+            "Recover_off": "5a293e40eb619059e75d3cee6c0ba765e810612efb31649f5bfd972fbdddd844",
+            "Idle": "5a293e40eb619059e75d3cee6c0ba765e810612efb31649f5bfd972fbdddd844",
+            "Idle_off": "5a293e40eb619059e75d3cee6c0ba765e810612efb31649f5bfd972fbdddd844"
+          }
+        },
+        {
+          "seed": 360200004,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 60,
+            "Recover_off": 60,
+            "Idle": 60,
+            "Idle_off": 60
+          },
+          "end_reasons": {
+            "Rank_off": "max_ticks",
+            "Recover_off": "max_ticks",
+            "Idle": "max_ticks",
+            "Idle_off": "max_ticks"
+          },
+          "hashes": {
+            "Rank_off": "bbaec3871ac64b907ee83240d99c67a25cccd579b63b0b452110256309e7c925",
+            "Recover_off": "bbaec3871ac64b907ee83240d99c67a25cccd579b63b0b452110256309e7c925",
+            "Idle": "bbaec3871ac64b907ee83240d99c67a25cccd579b63b0b452110256309e7c925",
+            "Idle_off": "bbaec3871ac64b907ee83240d99c67a25cccd579b63b0b452110256309e7c925"
+          }
+        },
+        {
+          "seed": 360200005,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 55,
+            "Recover_off": 55,
+            "Idle": 55,
+            "Idle_off": 55
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "97164df85a1e2b184845b8f0f9bbd85c60561417275b04340d99307bfb794235",
+            "Recover_off": "97164df85a1e2b184845b8f0f9bbd85c60561417275b04340d99307bfb794235",
+            "Idle": "97164df85a1e2b184845b8f0f9bbd85c60561417275b04340d99307bfb794235",
+            "Idle_off": "97164df85a1e2b184845b8f0f9bbd85c60561417275b04340d99307bfb794235"
+          }
+        },
+        {
+          "seed": 360200006,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 41,
+            "Recover_off": 41,
+            "Idle": 41,
+            "Idle_off": 41
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "f10275850a37faff78889f252aff16d195fedc2eadd0580eb0744c6242b54119",
+            "Recover_off": "f10275850a37faff78889f252aff16d195fedc2eadd0580eb0744c6242b54119",
+            "Idle": "f10275850a37faff78889f252aff16d195fedc2eadd0580eb0744c6242b54119",
+            "Idle_off": "f10275850a37faff78889f252aff16d195fedc2eadd0580eb0744c6242b54119"
+          }
+        },
+        {
+          "seed": 360200007,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 22,
+            "Recover_off": 22,
+            "Idle": 22,
+            "Idle_off": 22
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "a4a97136c89e2a81e949bf0852623317fcbba14834ee60dda29e798d3321f349",
+            "Recover_off": "a4a97136c89e2a81e949bf0852623317fcbba14834ee60dda29e798d3321f349",
+            "Idle": "a4a97136c89e2a81e949bf0852623317fcbba14834ee60dda29e798d3321f349",
+            "Idle_off": "a4a97136c89e2a81e949bf0852623317fcbba14834ee60dda29e798d3321f349"
+          }
+        },
+        {
+          "seed": 360200008,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 50,
+            "Recover_off": 50,
+            "Idle": 50,
+            "Idle_off": 50
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "5e14e15b7dddaf3698cb97839fb963db0081a90c94ad6feb81935cc36ec5f764",
+            "Recover_off": "5e14e15b7dddaf3698cb97839fb963db0081a90c94ad6feb81935cc36ec5f764",
+            "Idle": "5e14e15b7dddaf3698cb97839fb963db0081a90c94ad6feb81935cc36ec5f764",
+            "Idle_off": "5e14e15b7dddaf3698cb97839fb963db0081a90c94ad6feb81935cc36ec5f764"
+          }
+        },
+        {
+          "seed": 360200009,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 33,
+            "Recover_off": 33,
+            "Idle": 33,
+            "Idle_off": 33
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "347bbd266a63fbe8c9706b6bd88619ec15c90690a5cb7a2688f95e73cdd346b1",
+            "Recover_off": "347bbd266a63fbe8c9706b6bd88619ec15c90690a5cb7a2688f95e73cdd346b1",
+            "Idle": "347bbd266a63fbe8c9706b6bd88619ec15c90690a5cb7a2688f95e73cdd346b1",
+            "Idle_off": "347bbd266a63fbe8c9706b6bd88619ec15c90690a5cb7a2688f95e73cdd346b1"
+          }
+        },
+        {
+          "seed": 360200010,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 60,
+            "Recover_off": 60,
+            "Idle": 60,
+            "Idle_off": 60
+          },
+          "end_reasons": {
+            "Rank_off": "max_ticks",
+            "Recover_off": "max_ticks",
+            "Idle": "max_ticks",
+            "Idle_off": "max_ticks"
+          },
+          "hashes": {
+            "Rank_off": "58ade53d68451cea6760be5ebf1c583ec54e1614f98d24d047f582ebe671f471",
+            "Recover_off": "58ade53d68451cea6760be5ebf1c583ec54e1614f98d24d047f582ebe671f471",
+            "Idle": "58ade53d68451cea6760be5ebf1c583ec54e1614f98d24d047f582ebe671f471",
+            "Idle_off": "58ade53d68451cea6760be5ebf1c583ec54e1614f98d24d047f582ebe671f471"
+          }
+        },
+        {
+          "seed": 360200011,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 42,
+            "Recover_off": 42,
+            "Idle": 42,
+            "Idle_off": 42
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "3eb8cc30bce2f3433274067a27af0b3aec5f989eceb75215451a84b83738ae4d",
+            "Recover_off": "3eb8cc30bce2f3433274067a27af0b3aec5f989eceb75215451a84b83738ae4d",
+            "Idle": "3eb8cc30bce2f3433274067a27af0b3aec5f989eceb75215451a84b83738ae4d",
+            "Idle_off": "3eb8cc30bce2f3433274067a27af0b3aec5f989eceb75215451a84b83738ae4d"
+          }
+        },
+        {
+          "seed": 360200012,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 49,
+            "Recover_off": 49,
+            "Idle": 49,
+            "Idle_off": 49
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "b9c7e227fcf031f777f41902b91a71f1c28f21bbfc18abbbffc08fd0b0740fec",
+            "Recover_off": "b9c7e227fcf031f777f41902b91a71f1c28f21bbfc18abbbffc08fd0b0740fec",
+            "Idle": "b9c7e227fcf031f777f41902b91a71f1c28f21bbfc18abbbffc08fd0b0740fec",
+            "Idle_off": "b9c7e227fcf031f777f41902b91a71f1c28f21bbfc18abbbffc08fd0b0740fec"
+          }
+        },
+        {
+          "seed": 360200013,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 37,
+            "Recover_off": 37,
+            "Idle": 37,
+            "Idle_off": 37
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "5eb6ad1d1c702396e16871c3bf064c5864dddb3bc523c03832d013b2a5688408",
+            "Recover_off": "5eb6ad1d1c702396e16871c3bf064c5864dddb3bc523c03832d013b2a5688408",
+            "Idle": "5eb6ad1d1c702396e16871c3bf064c5864dddb3bc523c03832d013b2a5688408",
+            "Idle_off": "5eb6ad1d1c702396e16871c3bf064c5864dddb3bc523c03832d013b2a5688408"
+          }
+        },
+        {
+          "seed": 360200014,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 44,
+            "Recover_off": 44,
+            "Idle": 44,
+            "Idle_off": 44
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "ec3664b0a19532c829bd113acbfc61e393421650165b1e5f19639df2666ebff6",
+            "Recover_off": "ec3664b0a19532c829bd113acbfc61e393421650165b1e5f19639df2666ebff6",
+            "Idle": "ec3664b0a19532c829bd113acbfc61e393421650165b1e5f19639df2666ebff6",
+            "Idle_off": "ec3664b0a19532c829bd113acbfc61e393421650165b1e5f19639df2666ebff6"
+          }
+        },
+        {
+          "seed": 360200015,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 8,
+            "Recover_off": 8,
+            "Idle": 8,
+            "Idle_off": 8
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "1b0516302d73466ee7316acc3eb34ff21e8e150575af5a509cdabf0888dc11eb",
+            "Recover_off": "1b0516302d73466ee7316acc3eb34ff21e8e150575af5a509cdabf0888dc11eb",
+            "Idle": "1b0516302d73466ee7316acc3eb34ff21e8e150575af5a509cdabf0888dc11eb",
+            "Idle_off": "1b0516302d73466ee7316acc3eb34ff21e8e150575af5a509cdabf0888dc11eb"
+          }
+        },
+        {
+          "seed": 360200016,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 26,
+            "Recover_off": 26,
+            "Idle": 26,
+            "Idle_off": 26
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "228d294fd0b4f99275a2955b56023696c14711c87957530b566f623dfba732f7",
+            "Recover_off": "228d294fd0b4f99275a2955b56023696c14711c87957530b566f623dfba732f7",
+            "Idle": "228d294fd0b4f99275a2955b56023696c14711c87957530b566f623dfba732f7",
+            "Idle_off": "228d294fd0b4f99275a2955b56023696c14711c87957530b566f623dfba732f7"
+          }
+        },
+        {
+          "seed": 360200017,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 39,
+            "Recover_off": 39,
+            "Idle": 39,
+            "Idle_off": 39
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "d33668751e6014c55b01a983d700b8914c9438338d00215c451d59709497e0b7",
+            "Recover_off": "d33668751e6014c55b01a983d700b8914c9438338d00215c451d59709497e0b7",
+            "Idle": "d33668751e6014c55b01a983d700b8914c9438338d00215c451d59709497e0b7",
+            "Idle_off": "d33668751e6014c55b01a983d700b8914c9438338d00215c451d59709497e0b7"
+          }
+        },
+        {
+          "seed": 360200018,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 34,
+            "Recover_off": 34,
+            "Idle": 34,
+            "Idle_off": 34
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "86ce3770c0acb79954260411fd140df5f2b958d86e68872df80927f9c3d02632",
+            "Recover_off": "86ce3770c0acb79954260411fd140df5f2b958d86e68872df80927f9c3d02632",
+            "Idle": "86ce3770c0acb79954260411fd140df5f2b958d86e68872df80927f9c3d02632",
+            "Idle_off": "86ce3770c0acb79954260411fd140df5f2b958d86e68872df80927f9c3d02632"
+          }
+        },
+        {
+          "seed": 360200019,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 24,
+            "Recover_off": 24,
+            "Idle": 24,
+            "Idle_off": 24
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "f119d8f108a5ffacd56dd59633f68432f2fd810b463fa02ac1ee1303d8c86108",
+            "Recover_off": "f119d8f108a5ffacd56dd59633f68432f2fd810b463fa02ac1ee1303d8c86108",
+            "Idle": "f119d8f108a5ffacd56dd59633f68432f2fd810b463fa02ac1ee1303d8c86108",
+            "Idle_off": "f119d8f108a5ffacd56dd59633f68432f2fd810b463fa02ac1ee1303d8c86108"
+          }
+        },
+        {
+          "seed": 360300000,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 17,
+            "Recover_off": 17,
+            "Idle": 17,
+            "Idle_off": 17
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "2ce31fc4580bca390e6cc1ff04919004929486cdf95df69575917b9bc37c41c4",
+            "Recover_off": "2ce31fc4580bca390e6cc1ff04919004929486cdf95df69575917b9bc37c41c4",
+            "Idle": "2ce31fc4580bca390e6cc1ff04919004929486cdf95df69575917b9bc37c41c4",
+            "Idle_off": "2ce31fc4580bca390e6cc1ff04919004929486cdf95df69575917b9bc37c41c4"
+          }
+        },
+        {
+          "seed": 360300001,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 45,
+            "Recover_off": 45,
+            "Idle": 45,
+            "Idle_off": 45
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "251b14232f03c5cd611540d37b5046dcf45d8cba8320adea2e977dcc648f97ca",
+            "Recover_off": "251b14232f03c5cd611540d37b5046dcf45d8cba8320adea2e977dcc648f97ca",
+            "Idle": "251b14232f03c5cd611540d37b5046dcf45d8cba8320adea2e977dcc648f97ca",
+            "Idle_off": "251b14232f03c5cd611540d37b5046dcf45d8cba8320adea2e977dcc648f97ca"
+          }
+        },
+        {
+          "seed": 360300002,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 51,
+            "Recover_off": 51,
+            "Idle": 51,
+            "Idle_off": 51
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "1c16bfbd1ecf6adeba3a6091ad1fc19b4a2b4121235228b8c3b32b54f57c0426",
+            "Recover_off": "1c16bfbd1ecf6adeba3a6091ad1fc19b4a2b4121235228b8c3b32b54f57c0426",
+            "Idle": "1c16bfbd1ecf6adeba3a6091ad1fc19b4a2b4121235228b8c3b32b54f57c0426",
+            "Idle_off": "1c16bfbd1ecf6adeba3a6091ad1fc19b4a2b4121235228b8c3b32b54f57c0426"
+          }
+        },
+        {
+          "seed": 360300003,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 22,
+            "Recover_off": 22,
+            "Idle": 22,
+            "Idle_off": 22
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "e3b3f56cce958949e0b66ed50e8ff902535a42039de6cef1ddcf42634f8ce892",
+            "Recover_off": "e3b3f56cce958949e0b66ed50e8ff902535a42039de6cef1ddcf42634f8ce892",
+            "Idle": "e3b3f56cce958949e0b66ed50e8ff902535a42039de6cef1ddcf42634f8ce892",
+            "Idle_off": "e3b3f56cce958949e0b66ed50e8ff902535a42039de6cef1ddcf42634f8ce892"
+          }
+        },
+        {
+          "seed": 360300004,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 43,
+            "Recover_off": 43,
+            "Idle": 43,
+            "Idle_off": 43
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "32e716b17c9ad51db780471be78ced37d14cc8f3cd5b68413bb2fa49a1b77c34",
+            "Recover_off": "32e716b17c9ad51db780471be78ced37d14cc8f3cd5b68413bb2fa49a1b77c34",
+            "Idle": "32e716b17c9ad51db780471be78ced37d14cc8f3cd5b68413bb2fa49a1b77c34",
+            "Idle_off": "32e716b17c9ad51db780471be78ced37d14cc8f3cd5b68413bb2fa49a1b77c34"
+          }
+        },
+        {
+          "seed": 360300005,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 24,
+            "Recover_off": 24,
+            "Idle": 24,
+            "Idle_off": 24
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "d96d61d33af80914996f368f6e0da77e094f0e8145b9ce96543ab0d8ad7765ce",
+            "Recover_off": "d96d61d33af80914996f368f6e0da77e094f0e8145b9ce96543ab0d8ad7765ce",
+            "Idle": "d96d61d33af80914996f368f6e0da77e094f0e8145b9ce96543ab0d8ad7765ce",
+            "Idle_off": "d96d61d33af80914996f368f6e0da77e094f0e8145b9ce96543ab0d8ad7765ce"
+          }
+        },
+        {
+          "seed": 360300006,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 21,
+            "Recover_off": 21,
+            "Idle": 21,
+            "Idle_off": 21
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "752aa211ba3cde6d20fbea974eee0ff2b9bef99a6c0f59e0af24cc52281a1474",
+            "Recover_off": "752aa211ba3cde6d20fbea974eee0ff2b9bef99a6c0f59e0af24cc52281a1474",
+            "Idle": "752aa211ba3cde6d20fbea974eee0ff2b9bef99a6c0f59e0af24cc52281a1474",
+            "Idle_off": "752aa211ba3cde6d20fbea974eee0ff2b9bef99a6c0f59e0af24cc52281a1474"
+          }
+        },
+        {
+          "seed": 360300007,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 7,
+            "Recover_off": 7,
+            "Idle": 7,
+            "Idle_off": 7
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "26d7cffe17b41f483caddcb89215498cdb550f77afefbe97903ddab1052756a8",
+            "Recover_off": "26d7cffe17b41f483caddcb89215498cdb550f77afefbe97903ddab1052756a8",
+            "Idle": "26d7cffe17b41f483caddcb89215498cdb550f77afefbe97903ddab1052756a8",
+            "Idle_off": "26d7cffe17b41f483caddcb89215498cdb550f77afefbe97903ddab1052756a8"
+          }
+        },
+        {
+          "seed": 360300008,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 23,
+            "Recover_off": 23,
+            "Idle": 23,
+            "Idle_off": 23
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "b92e5f7b6433dcf2f630e0db26aa8ae402b15d98ef1043cf80d0342b53197791",
+            "Recover_off": "b92e5f7b6433dcf2f630e0db26aa8ae402b15d98ef1043cf80d0342b53197791",
+            "Idle": "b92e5f7b6433dcf2f630e0db26aa8ae402b15d98ef1043cf80d0342b53197791",
+            "Idle_off": "b92e5f7b6433dcf2f630e0db26aa8ae402b15d98ef1043cf80d0342b53197791"
+          }
+        },
+        {
+          "seed": 360300009,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 37,
+            "Recover_off": 37,
+            "Idle": 37,
+            "Idle_off": 37
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "bb33d8116c95c8ec66a1749a9b934db31dd6fdee27ed88360636f773eee3f783",
+            "Recover_off": "bb33d8116c95c8ec66a1749a9b934db31dd6fdee27ed88360636f773eee3f783",
+            "Idle": "bb33d8116c95c8ec66a1749a9b934db31dd6fdee27ed88360636f773eee3f783",
+            "Idle_off": "bb33d8116c95c8ec66a1749a9b934db31dd6fdee27ed88360636f773eee3f783"
+          }
+        },
+        {
+          "seed": 360300010,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 58,
+            "Recover_off": 58,
+            "Idle": 58,
+            "Idle_off": 58
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "3a08aa9f084f5dc346e7b749b72fcc36743f78f1b81218a28fcb29547ad3f11a",
+            "Recover_off": "3a08aa9f084f5dc346e7b749b72fcc36743f78f1b81218a28fcb29547ad3f11a",
+            "Idle": "3a08aa9f084f5dc346e7b749b72fcc36743f78f1b81218a28fcb29547ad3f11a",
+            "Idle_off": "3a08aa9f084f5dc346e7b749b72fcc36743f78f1b81218a28fcb29547ad3f11a"
+          }
+        },
+        {
+          "seed": 360300011,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 29,
+            "Recover_off": 29,
+            "Idle": 29,
+            "Idle_off": 29
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "edda53556df6ed288e6599265575f34b23ebb570dfcd782e11457664aa060f97",
+            "Recover_off": "edda53556df6ed288e6599265575f34b23ebb570dfcd782e11457664aa060f97",
+            "Idle": "edda53556df6ed288e6599265575f34b23ebb570dfcd782e11457664aa060f97",
+            "Idle_off": "edda53556df6ed288e6599265575f34b23ebb570dfcd782e11457664aa060f97"
+          }
+        },
+        {
+          "seed": 360300012,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 46,
+            "Recover_off": 46,
+            "Idle": 46,
+            "Idle_off": 46
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "abead71e9e420184d1809c732830adb8942a6692b9abcf1a7d8c4752fc0d0aa2",
+            "Recover_off": "abead71e9e420184d1809c732830adb8942a6692b9abcf1a7d8c4752fc0d0aa2",
+            "Idle": "abead71e9e420184d1809c732830adb8942a6692b9abcf1a7d8c4752fc0d0aa2",
+            "Idle_off": "abead71e9e420184d1809c732830adb8942a6692b9abcf1a7d8c4752fc0d0aa2"
+          }
+        },
+        {
+          "seed": 360300013,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 21,
+            "Recover_off": 21,
+            "Idle": 21,
+            "Idle_off": 21
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "3c76e27b1a32d0521e377b4d31000fd8212e065795970db18b225fcad0a1171a",
+            "Recover_off": "3c76e27b1a32d0521e377b4d31000fd8212e065795970db18b225fcad0a1171a",
+            "Idle": "3c76e27b1a32d0521e377b4d31000fd8212e065795970db18b225fcad0a1171a",
+            "Idle_off": "3c76e27b1a32d0521e377b4d31000fd8212e065795970db18b225fcad0a1171a"
+          }
+        },
+        {
+          "seed": 360300014,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 60,
+            "Recover_off": 60,
+            "Idle": 60,
+            "Idle_off": 60
+          },
+          "end_reasons": {
+            "Rank_off": "max_ticks",
+            "Recover_off": "max_ticks",
+            "Idle": "max_ticks",
+            "Idle_off": "max_ticks"
+          },
+          "hashes": {
+            "Rank_off": "127c233bd72bad28a33563cd4929b1a11aac96906228ed48b56d1653b0e90719",
+            "Recover_off": "127c233bd72bad28a33563cd4929b1a11aac96906228ed48b56d1653b0e90719",
+            "Idle": "127c233bd72bad28a33563cd4929b1a11aac96906228ed48b56d1653b0e90719",
+            "Idle_off": "127c233bd72bad28a33563cd4929b1a11aac96906228ed48b56d1653b0e90719"
+          }
+        },
+        {
+          "seed": 360300015,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 50,
+            "Recover_off": 50,
+            "Idle": 50,
+            "Idle_off": 50
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "56f8bf3b23a617e299b90f30bcc7cfdd361b25d4782980c8b032d639cbe5279c",
+            "Recover_off": "56f8bf3b23a617e299b90f30bcc7cfdd361b25d4782980c8b032d639cbe5279c",
+            "Idle": "56f8bf3b23a617e299b90f30bcc7cfdd361b25d4782980c8b032d639cbe5279c",
+            "Idle_off": "56f8bf3b23a617e299b90f30bcc7cfdd361b25d4782980c8b032d639cbe5279c"
+          }
+        },
+        {
+          "seed": 360300016,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 20,
+            "Recover_off": 20,
+            "Idle": 20,
+            "Idle_off": 20
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "f0602f0ab617581ba9f77e724300d72f0f3fadafb2e2477e73905d1a14118144",
+            "Recover_off": "f0602f0ab617581ba9f77e724300d72f0f3fadafb2e2477e73905d1a14118144",
+            "Idle": "f0602f0ab617581ba9f77e724300d72f0f3fadafb2e2477e73905d1a14118144",
+            "Idle_off": "f0602f0ab617581ba9f77e724300d72f0f3fadafb2e2477e73905d1a14118144"
+          }
+        },
+        {
+          "seed": 360300017,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 26,
+            "Recover_off": 26,
+            "Idle": 26,
+            "Idle_off": 26
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "997fc80a6df570b62311ab5d1d57ca97aa6f99cbddb4a0f92a40473aa45315d4",
+            "Recover_off": "997fc80a6df570b62311ab5d1d57ca97aa6f99cbddb4a0f92a40473aa45315d4",
+            "Idle": "997fc80a6df570b62311ab5d1d57ca97aa6f99cbddb4a0f92a40473aa45315d4",
+            "Idle_off": "997fc80a6df570b62311ab5d1d57ca97aa6f99cbddb4a0f92a40473aa45315d4"
+          }
+        },
+        {
+          "seed": 360300018,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 52,
+            "Recover_off": 52,
+            "Idle": 52,
+            "Idle_off": 52
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "e427069ded3eac8c61b03f47c368353d6ffdb50475c91624b959a309b1450ce7",
+            "Recover_off": "e427069ded3eac8c61b03f47c368353d6ffdb50475c91624b959a309b1450ce7",
+            "Idle": "e427069ded3eac8c61b03f47c368353d6ffdb50475c91624b959a309b1450ce7",
+            "Idle_off": "e427069ded3eac8c61b03f47c368353d6ffdb50475c91624b959a309b1450ce7"
+          }
+        },
+        {
+          "seed": 360300019,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 20,
+            "Recover_off": 20,
+            "Idle": 20,
+            "Idle_off": 20
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "4040be23c89089721f327fd7c9e174e7f7e345d1bdc2c65c71f342f195408b13",
+            "Recover_off": "4040be23c89089721f327fd7c9e174e7f7e345d1bdc2c65c71f342f195408b13",
+            "Idle": "4040be23c89089721f327fd7c9e174e7f7e345d1bdc2c65c71f342f195408b13",
+            "Idle_off": "4040be23c89089721f327fd7c9e174e7f7e345d1bdc2c65c71f342f195408b13"
+          }
+        },
+        {
+          "seed": 360400000,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 48,
+            "Recover_off": 48,
+            "Idle": 48,
+            "Idle_off": 48
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "8f488c357bb1a232fdd2c6838e975074e9f1a92a04126f1f6fb74bb558239e12",
+            "Recover_off": "8f488c357bb1a232fdd2c6838e975074e9f1a92a04126f1f6fb74bb558239e12",
+            "Idle": "8f488c357bb1a232fdd2c6838e975074e9f1a92a04126f1f6fb74bb558239e12",
+            "Idle_off": "8f488c357bb1a232fdd2c6838e975074e9f1a92a04126f1f6fb74bb558239e12"
+          }
+        },
+        {
+          "seed": 360400001,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 27,
+            "Recover_off": 27,
+            "Idle": 27,
+            "Idle_off": 27
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "f2b7f5531339ced082bf796487170184b871dd1e9dc3f13c7e1bc02098fe6708",
+            "Recover_off": "f2b7f5531339ced082bf796487170184b871dd1e9dc3f13c7e1bc02098fe6708",
+            "Idle": "f2b7f5531339ced082bf796487170184b871dd1e9dc3f13c7e1bc02098fe6708",
+            "Idle_off": "f2b7f5531339ced082bf796487170184b871dd1e9dc3f13c7e1bc02098fe6708"
+          }
+        },
+        {
+          "seed": 360400002,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 60,
+            "Recover_off": 60,
+            "Idle": 60,
+            "Idle_off": 60
+          },
+          "end_reasons": {
+            "Rank_off": "max_ticks",
+            "Recover_off": "max_ticks",
+            "Idle": "max_ticks",
+            "Idle_off": "max_ticks"
+          },
+          "hashes": {
+            "Rank_off": "14bd7b86380619da5448d0cab0b576315afc69e936b6655d383dd0dfc5d56f61",
+            "Recover_off": "14bd7b86380619da5448d0cab0b576315afc69e936b6655d383dd0dfc5d56f61",
+            "Idle": "14bd7b86380619da5448d0cab0b576315afc69e936b6655d383dd0dfc5d56f61",
+            "Idle_off": "14bd7b86380619da5448d0cab0b576315afc69e936b6655d383dd0dfc5d56f61"
+          }
+        },
+        {
+          "seed": 360400003,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 13,
+            "Recover_off": 13,
+            "Idle": 13,
+            "Idle_off": 13
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "63a01764040c617f4f7c9dd1137d5495c6f688a94abe6d4795b1411f1ba5a0f3",
+            "Recover_off": "63a01764040c617f4f7c9dd1137d5495c6f688a94abe6d4795b1411f1ba5a0f3",
+            "Idle": "63a01764040c617f4f7c9dd1137d5495c6f688a94abe6d4795b1411f1ba5a0f3",
+            "Idle_off": "63a01764040c617f4f7c9dd1137d5495c6f688a94abe6d4795b1411f1ba5a0f3"
+          }
+        },
+        {
+          "seed": 360400004,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 21,
+            "Recover_off": 21,
+            "Idle": 21,
+            "Idle_off": 21
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "b09096712445ed0139cc8d3e8d4765ae480f5a8a3575a01ce5bc7abe55f23cbc",
+            "Recover_off": "b09096712445ed0139cc8d3e8d4765ae480f5a8a3575a01ce5bc7abe55f23cbc",
+            "Idle": "b09096712445ed0139cc8d3e8d4765ae480f5a8a3575a01ce5bc7abe55f23cbc",
+            "Idle_off": "b09096712445ed0139cc8d3e8d4765ae480f5a8a3575a01ce5bc7abe55f23cbc"
+          }
+        },
+        {
+          "seed": 360400005,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 49,
+            "Recover_off": 49,
+            "Idle": 49,
+            "Idle_off": 49
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "6769b81dd37314113a0b550b2373995306ab9bf102084bc33366df9c1c92de30",
+            "Recover_off": "6769b81dd37314113a0b550b2373995306ab9bf102084bc33366df9c1c92de30",
+            "Idle": "6769b81dd37314113a0b550b2373995306ab9bf102084bc33366df9c1c92de30",
+            "Idle_off": "6769b81dd37314113a0b550b2373995306ab9bf102084bc33366df9c1c92de30"
+          }
+        },
+        {
+          "seed": 360400006,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 52,
+            "Recover_off": 52,
+            "Idle": 52,
+            "Idle_off": 52
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "57ca692e9f35bca055fba84680e7aa192039db7367ede1a9c933db3887bf0cae",
+            "Recover_off": "57ca692e9f35bca055fba84680e7aa192039db7367ede1a9c933db3887bf0cae",
+            "Idle": "57ca692e9f35bca055fba84680e7aa192039db7367ede1a9c933db3887bf0cae",
+            "Idle_off": "57ca692e9f35bca055fba84680e7aa192039db7367ede1a9c933db3887bf0cae"
+          }
+        },
+        {
+          "seed": 360400007,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 20,
+            "Recover_off": 20,
+            "Idle": 20,
+            "Idle_off": 20
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "d61a181debebe6e0fcc0fa9a49fa1be221d35e5de2cb08f675093aeb9ca91c42",
+            "Recover_off": "d61a181debebe6e0fcc0fa9a49fa1be221d35e5de2cb08f675093aeb9ca91c42",
+            "Idle": "d61a181debebe6e0fcc0fa9a49fa1be221d35e5de2cb08f675093aeb9ca91c42",
+            "Idle_off": "d61a181debebe6e0fcc0fa9a49fa1be221d35e5de2cb08f675093aeb9ca91c42"
+          }
+        },
+        {
+          "seed": 360400008,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 40,
+            "Recover_off": 40,
+            "Idle": 40,
+            "Idle_off": 40
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "78072ecf7e9459c6f95d0bc5ac84171bd5e262c4a3d40e370c008979ed06cb21",
+            "Recover_off": "78072ecf7e9459c6f95d0bc5ac84171bd5e262c4a3d40e370c008979ed06cb21",
+            "Idle": "78072ecf7e9459c6f95d0bc5ac84171bd5e262c4a3d40e370c008979ed06cb21",
+            "Idle_off": "78072ecf7e9459c6f95d0bc5ac84171bd5e262c4a3d40e370c008979ed06cb21"
+          }
+        },
+        {
+          "seed": 360400009,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 43,
+            "Recover_off": 43,
+            "Idle": 43,
+            "Idle_off": 43
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "3582e27cab797a7654e124b80ee9a058033a48a0d086962ea3294a715722dd87",
+            "Recover_off": "3582e27cab797a7654e124b80ee9a058033a48a0d086962ea3294a715722dd87",
+            "Idle": "3582e27cab797a7654e124b80ee9a058033a48a0d086962ea3294a715722dd87",
+            "Idle_off": "3582e27cab797a7654e124b80ee9a058033a48a0d086962ea3294a715722dd87"
+          }
+        },
+        {
+          "seed": 360400010,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 21,
+            "Recover_off": 21,
+            "Idle": 21,
+            "Idle_off": 21
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "f7a3d42c210fefc0df8701257f1bfb0f9630302f342ffc489962d5bcdad4ef3d",
+            "Recover_off": "f7a3d42c210fefc0df8701257f1bfb0f9630302f342ffc489962d5bcdad4ef3d",
+            "Idle": "f7a3d42c210fefc0df8701257f1bfb0f9630302f342ffc489962d5bcdad4ef3d",
+            "Idle_off": "f7a3d42c210fefc0df8701257f1bfb0f9630302f342ffc489962d5bcdad4ef3d"
+          }
+        },
+        {
+          "seed": 360400011,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 17,
+            "Recover_off": 17,
+            "Idle": 17,
+            "Idle_off": 17
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "1b29e3c3c701a1f40c1d6b5b3a4e645d096b993c305b8d95102674d26a1df786",
+            "Recover_off": "1b29e3c3c701a1f40c1d6b5b3a4e645d096b993c305b8d95102674d26a1df786",
+            "Idle": "1b29e3c3c701a1f40c1d6b5b3a4e645d096b993c305b8d95102674d26a1df786",
+            "Idle_off": "1b29e3c3c701a1f40c1d6b5b3a4e645d096b993c305b8d95102674d26a1df786"
+          }
+        },
+        {
+          "seed": 360400012,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 23,
+            "Recover_off": 23,
+            "Idle": 23,
+            "Idle_off": 23
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "8b38e568107a2d250c058afda621ea1d825f6a7d15d93114449f6cad4b8588f7",
+            "Recover_off": "8b38e568107a2d250c058afda621ea1d825f6a7d15d93114449f6cad4b8588f7",
+            "Idle": "8b38e568107a2d250c058afda621ea1d825f6a7d15d93114449f6cad4b8588f7",
+            "Idle_off": "8b38e568107a2d250c058afda621ea1d825f6a7d15d93114449f6cad4b8588f7"
+          }
+        },
+        {
+          "seed": 360400013,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 41,
+            "Recover_off": 41,
+            "Idle": 41,
+            "Idle_off": 41
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "10343d347a4331eac5fa716ca35d6876688a3c9aec734909c0caaa8b7fae3a5f",
+            "Recover_off": "10343d347a4331eac5fa716ca35d6876688a3c9aec734909c0caaa8b7fae3a5f",
+            "Idle": "10343d347a4331eac5fa716ca35d6876688a3c9aec734909c0caaa8b7fae3a5f",
+            "Idle_off": "10343d347a4331eac5fa716ca35d6876688a3c9aec734909c0caaa8b7fae3a5f"
+          }
+        },
+        {
+          "seed": 360400014,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 11,
+            "Recover_off": 11,
+            "Idle": 11,
+            "Idle_off": 11
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "f36608d6c1e1fffc5df8a3368b2e56f9e76f859bc05898bb0834e7c1210edf22",
+            "Recover_off": "f36608d6c1e1fffc5df8a3368b2e56f9e76f859bc05898bb0834e7c1210edf22",
+            "Idle": "f36608d6c1e1fffc5df8a3368b2e56f9e76f859bc05898bb0834e7c1210edf22",
+            "Idle_off": "f36608d6c1e1fffc5df8a3368b2e56f9e76f859bc05898bb0834e7c1210edf22"
+          }
+        },
+        {
+          "seed": 360400015,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 40,
+            "Recover_off": 40,
+            "Idle": 40,
+            "Idle_off": 40
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "337af0a25ad8776b74029949eeed81e91f55e6de67dcb6ba8a515072e81c4243",
+            "Recover_off": "337af0a25ad8776b74029949eeed81e91f55e6de67dcb6ba8a515072e81c4243",
+            "Idle": "337af0a25ad8776b74029949eeed81e91f55e6de67dcb6ba8a515072e81c4243",
+            "Idle_off": "337af0a25ad8776b74029949eeed81e91f55e6de67dcb6ba8a515072e81c4243"
+          }
+        },
+        {
+          "seed": 360400016,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 39,
+            "Recover_off": 39,
+            "Idle": 39,
+            "Idle_off": 39
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "a08878ded8f793228dffe17a54a209d1e91af187fc52beff6181b6a8d22514c2",
+            "Recover_off": "a08878ded8f793228dffe17a54a209d1e91af187fc52beff6181b6a8d22514c2",
+            "Idle": "a08878ded8f793228dffe17a54a209d1e91af187fc52beff6181b6a8d22514c2",
+            "Idle_off": "a08878ded8f793228dffe17a54a209d1e91af187fc52beff6181b6a8d22514c2"
+          }
+        },
+        {
+          "seed": 360400017,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 20,
+            "Recover_off": 20,
+            "Idle": 20,
+            "Idle_off": 20
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "78b25851b0669784e3fc1560dde2375cae2d02a800134d482d21925726b0a2d9",
+            "Recover_off": "78b25851b0669784e3fc1560dde2375cae2d02a800134d482d21925726b0a2d9",
+            "Idle": "78b25851b0669784e3fc1560dde2375cae2d02a800134d482d21925726b0a2d9",
+            "Idle_off": "78b25851b0669784e3fc1560dde2375cae2d02a800134d482d21925726b0a2d9"
+          }
+        },
+        {
+          "seed": 360400018,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 38,
+            "Recover_off": 38,
+            "Idle": 38,
+            "Idle_off": 38
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "bee0f5c164c21a818b747e2734a0b8fca7a37bbb2123c0dfcab084422cf116b7",
+            "Recover_off": "bee0f5c164c21a818b747e2734a0b8fca7a37bbb2123c0dfcab084422cf116b7",
+            "Idle": "bee0f5c164c21a818b747e2734a0b8fca7a37bbb2123c0dfcab084422cf116b7",
+            "Idle_off": "bee0f5c164c21a818b747e2734a0b8fca7a37bbb2123c0dfcab084422cf116b7"
+          }
+        },
+        {
+          "seed": 360400019,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 58,
+            "Recover_off": 58,
+            "Idle": 58,
+            "Idle_off": 58
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "90437e42eadec9e716049ed5681a57a2bc1699ab24f96c0f824ee3bea48da50e",
+            "Recover_off": "90437e42eadec9e716049ed5681a57a2bc1699ab24f96c0f824ee3bea48da50e",
+            "Idle": "90437e42eadec9e716049ed5681a57a2bc1699ab24f96c0f824ee3bea48da50e",
+            "Idle_off": "90437e42eadec9e716049ed5681a57a2bc1699ab24f96c0f824ee3bea48da50e"
+          }
+        }
+      ],
+      "episode_count": 100
+    },
+    "test_novel": {
+      "families": [
+        "load_spike",
+        "normal_activity",
+        "novel_burst"
+      ],
+      "episodes": [
+        {
+          "seed": 460000000,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 24,
+            "Recover_off": 24,
+            "Idle": 24,
+            "Idle_off": 24
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "bc8be9dd1adec788fbd637edd57308aaa667b4074af5e13bec8b87acfa6ca264",
+            "Recover_off": "bc8be9dd1adec788fbd637edd57308aaa667b4074af5e13bec8b87acfa6ca264",
+            "Idle": "bc8be9dd1adec788fbd637edd57308aaa667b4074af5e13bec8b87acfa6ca264",
+            "Idle_off": "bc8be9dd1adec788fbd637edd57308aaa667b4074af5e13bec8b87acfa6ca264"
+          }
+        },
+        {
+          "seed": 460000001,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 56,
+            "Recover_off": 56,
+            "Idle": 56,
+            "Idle_off": 56
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "3ded53d70981821cbf9fc0905c43807218ef6967820372b107fc929f389a6a48",
+            "Recover_off": "3ded53d70981821cbf9fc0905c43807218ef6967820372b107fc929f389a6a48",
+            "Idle": "3ded53d70981821cbf9fc0905c43807218ef6967820372b107fc929f389a6a48",
+            "Idle_off": "3ded53d70981821cbf9fc0905c43807218ef6967820372b107fc929f389a6a48"
+          }
+        },
+        {
+          "seed": 460000002,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 57,
+            "Recover_off": 57,
+            "Idle": 57,
+            "Idle_off": 57
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "1c8839dffe4ed3a7ed52f6f2e6e688fd35d577b9f2626b084eb8c4f82665d549",
+            "Recover_off": "1c8839dffe4ed3a7ed52f6f2e6e688fd35d577b9f2626b084eb8c4f82665d549",
+            "Idle": "1c8839dffe4ed3a7ed52f6f2e6e688fd35d577b9f2626b084eb8c4f82665d549",
+            "Idle_off": "1c8839dffe4ed3a7ed52f6f2e6e688fd35d577b9f2626b084eb8c4f82665d549"
+          }
+        },
+        {
+          "seed": 460000003,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 21,
+            "Recover_off": 21,
+            "Idle": 21,
+            "Idle_off": 21
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "7a2871b45e2509bd66a99f83a21044cfdb6268fdcaee215062387c522cbd4b3d",
+            "Recover_off": "7a2871b45e2509bd66a99f83a21044cfdb6268fdcaee215062387c522cbd4b3d",
+            "Idle": "7a2871b45e2509bd66a99f83a21044cfdb6268fdcaee215062387c522cbd4b3d",
+            "Idle_off": "7a2871b45e2509bd66a99f83a21044cfdb6268fdcaee215062387c522cbd4b3d"
+          }
+        },
+        {
+          "seed": 460000004,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 47,
+            "Recover_off": 47,
+            "Idle": 47,
+            "Idle_off": 47
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "45719e987c973da81c9e23213b1395b7de7cfbeb02f6efd479de74e509988212",
+            "Recover_off": "45719e987c973da81c9e23213b1395b7de7cfbeb02f6efd479de74e509988212",
+            "Idle": "45719e987c973da81c9e23213b1395b7de7cfbeb02f6efd479de74e509988212",
+            "Idle_off": "45719e987c973da81c9e23213b1395b7de7cfbeb02f6efd479de74e509988212"
+          }
+        },
+        {
+          "seed": 460000005,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 17,
+            "Recover_off": 17,
+            "Idle": 17,
+            "Idle_off": 17
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "70d7853c80709cd8bd679cd8d5f1fb8fa855ab1abd8c4cd296c30e32b88863c5",
+            "Recover_off": "70d7853c80709cd8bd679cd8d5f1fb8fa855ab1abd8c4cd296c30e32b88863c5",
+            "Idle": "70d7853c80709cd8bd679cd8d5f1fb8fa855ab1abd8c4cd296c30e32b88863c5",
+            "Idle_off": "70d7853c80709cd8bd679cd8d5f1fb8fa855ab1abd8c4cd296c30e32b88863c5"
+          }
+        },
+        {
+          "seed": 460000006,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 38,
+            "Recover_off": 38,
+            "Idle": 38,
+            "Idle_off": 38
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "05f99394ffa4cf2e87196ea966873886ba63be671e6be31b5c4644bb55fcebf9",
+            "Recover_off": "05f99394ffa4cf2e87196ea966873886ba63be671e6be31b5c4644bb55fcebf9",
+            "Idle": "05f99394ffa4cf2e87196ea966873886ba63be671e6be31b5c4644bb55fcebf9",
+            "Idle_off": "05f99394ffa4cf2e87196ea966873886ba63be671e6be31b5c4644bb55fcebf9"
+          }
+        },
+        {
+          "seed": 460000007,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 57,
+            "Recover_off": 57,
+            "Idle": 57,
+            "Idle_off": 57
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "3439c45be34bc001475bc072fbb83e8d4d0b2109b91fc26421f0a848ced27d52",
+            "Recover_off": "3439c45be34bc001475bc072fbb83e8d4d0b2109b91fc26421f0a848ced27d52",
+            "Idle": "3439c45be34bc001475bc072fbb83e8d4d0b2109b91fc26421f0a848ced27d52",
+            "Idle_off": "3439c45be34bc001475bc072fbb83e8d4d0b2109b91fc26421f0a848ced27d52"
+          }
+        },
+        {
+          "seed": 460000008,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 59,
+            "Recover_off": 59,
+            "Idle": 59,
+            "Idle_off": 59
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "7768c6e69d59b406e34d1f7a571134ba6b89dc32d6e31526460c7ff3e5ada211",
+            "Recover_off": "7768c6e69d59b406e34d1f7a571134ba6b89dc32d6e31526460c7ff3e5ada211",
+            "Idle": "7768c6e69d59b406e34d1f7a571134ba6b89dc32d6e31526460c7ff3e5ada211",
+            "Idle_off": "7768c6e69d59b406e34d1f7a571134ba6b89dc32d6e31526460c7ff3e5ada211"
+          }
+        },
+        {
+          "seed": 460000009,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 37,
+            "Recover_off": 37,
+            "Idle": 37,
+            "Idle_off": 37
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "c083053e3a5cf5c6e9e79640578105cfcd146bb6bfd882c3dbafce8cee326668",
+            "Recover_off": "c083053e3a5cf5c6e9e79640578105cfcd146bb6bfd882c3dbafce8cee326668",
+            "Idle": "c083053e3a5cf5c6e9e79640578105cfcd146bb6bfd882c3dbafce8cee326668",
+            "Idle_off": "c083053e3a5cf5c6e9e79640578105cfcd146bb6bfd882c3dbafce8cee326668"
+          }
+        },
+        {
+          "seed": 460000010,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 14,
+            "Recover_off": 14,
+            "Idle": 14,
+            "Idle_off": 14
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "7e55ed288d9b4f16d108ca43ae29ff897a6c8e6af4445660dbd86c15eb6af9bc",
+            "Recover_off": "7e55ed288d9b4f16d108ca43ae29ff897a6c8e6af4445660dbd86c15eb6af9bc",
+            "Idle": "7e55ed288d9b4f16d108ca43ae29ff897a6c8e6af4445660dbd86c15eb6af9bc",
+            "Idle_off": "7e55ed288d9b4f16d108ca43ae29ff897a6c8e6af4445660dbd86c15eb6af9bc"
+          }
+        },
+        {
+          "seed": 460000011,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 18,
+            "Recover_off": 18,
+            "Idle": 18,
+            "Idle_off": 18
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "3db3432202582bd365f6304659c4e8bffc103a53718dac1c31f56ab8cf372634",
+            "Recover_off": "3db3432202582bd365f6304659c4e8bffc103a53718dac1c31f56ab8cf372634",
+            "Idle": "3db3432202582bd365f6304659c4e8bffc103a53718dac1c31f56ab8cf372634",
+            "Idle_off": "3db3432202582bd365f6304659c4e8bffc103a53718dac1c31f56ab8cf372634"
+          }
+        },
+        {
+          "seed": 460000012,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 28,
+            "Recover_off": 28,
+            "Idle": 28,
+            "Idle_off": 28
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "15adf17a5fa68e5029bc1d29770848a56c133cd82498c4c4ce1843860c24f523",
+            "Recover_off": "15adf17a5fa68e5029bc1d29770848a56c133cd82498c4c4ce1843860c24f523",
+            "Idle": "15adf17a5fa68e5029bc1d29770848a56c133cd82498c4c4ce1843860c24f523",
+            "Idle_off": "15adf17a5fa68e5029bc1d29770848a56c133cd82498c4c4ce1843860c24f523"
+          }
+        },
+        {
+          "seed": 460000013,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 53,
+            "Recover_off": 53,
+            "Idle": 53,
+            "Idle_off": 53
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "83ba0ec759b73f5ee40d2a56f086267e68d77896cd9d1d59ff382bb273e6ef21",
+            "Recover_off": "83ba0ec759b73f5ee40d2a56f086267e68d77896cd9d1d59ff382bb273e6ef21",
+            "Idle": "83ba0ec759b73f5ee40d2a56f086267e68d77896cd9d1d59ff382bb273e6ef21",
+            "Idle_off": "83ba0ec759b73f5ee40d2a56f086267e68d77896cd9d1d59ff382bb273e6ef21"
+          }
+        },
+        {
+          "seed": 460000014,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 51,
+            "Recover_off": 51,
+            "Idle": 51,
+            "Idle_off": 51
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "e81fe6ae960a0f04e0a248581f964e3a960f7b3c1dbbd3e36438bc35ec682cd9",
+            "Recover_off": "e81fe6ae960a0f04e0a248581f964e3a960f7b3c1dbbd3e36438bc35ec682cd9",
+            "Idle": "e81fe6ae960a0f04e0a248581f964e3a960f7b3c1dbbd3e36438bc35ec682cd9",
+            "Idle_off": "e81fe6ae960a0f04e0a248581f964e3a960f7b3c1dbbd3e36438bc35ec682cd9"
+          }
+        },
+        {
+          "seed": 460000015,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 30,
+            "Recover_off": 30,
+            "Idle": 30,
+            "Idle_off": 30
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "ef4a1754fe0825809fe634073f1f6c922b8ff6cbe06fbe28cb9a3846b8f27cef",
+            "Recover_off": "ef4a1754fe0825809fe634073f1f6c922b8ff6cbe06fbe28cb9a3846b8f27cef",
+            "Idle": "ef4a1754fe0825809fe634073f1f6c922b8ff6cbe06fbe28cb9a3846b8f27cef",
+            "Idle_off": "ef4a1754fe0825809fe634073f1f6c922b8ff6cbe06fbe28cb9a3846b8f27cef"
+          }
+        },
+        {
+          "seed": 460000016,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 15,
+            "Recover_off": 15,
+            "Idle": 15,
+            "Idle_off": 15
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "f1fb80b8177a97c45d512b65a401d08008dbf0880edc9e455d1a3afb822be050",
+            "Recover_off": "f1fb80b8177a97c45d512b65a401d08008dbf0880edc9e455d1a3afb822be050",
+            "Idle": "f1fb80b8177a97c45d512b65a401d08008dbf0880edc9e455d1a3afb822be050",
+            "Idle_off": "f1fb80b8177a97c45d512b65a401d08008dbf0880edc9e455d1a3afb822be050"
+          }
+        },
+        {
+          "seed": 460000017,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 56,
+            "Recover_off": 56,
+            "Idle": 56,
+            "Idle_off": 56
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "9bc8e35b818b8625041c5c12e7251bf93295ed130cbf08ff0f7d336d59eb9b2d",
+            "Recover_off": "9bc8e35b818b8625041c5c12e7251bf93295ed130cbf08ff0f7d336d59eb9b2d",
+            "Idle": "9bc8e35b818b8625041c5c12e7251bf93295ed130cbf08ff0f7d336d59eb9b2d",
+            "Idle_off": "9bc8e35b818b8625041c5c12e7251bf93295ed130cbf08ff0f7d336d59eb9b2d"
+          }
+        },
+        {
+          "seed": 460000018,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 21,
+            "Recover_off": 21,
+            "Idle": 21,
+            "Idle_off": 21
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "40ba4548eb67f34d698f68a4cfaeeaffcb0ec77323486a28d139b0cbaa81e423",
+            "Recover_off": "40ba4548eb67f34d698f68a4cfaeeaffcb0ec77323486a28d139b0cbaa81e423",
+            "Idle": "40ba4548eb67f34d698f68a4cfaeeaffcb0ec77323486a28d139b0cbaa81e423",
+            "Idle_off": "40ba4548eb67f34d698f68a4cfaeeaffcb0ec77323486a28d139b0cbaa81e423"
+          }
+        },
+        {
+          "seed": 460000019,
+          "training_seed": 42,
+          "consumed": {
+            "Rank_off": 38,
+            "Recover_off": 38,
+            "Idle": 38,
+            "Idle_off": 38
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "aad27f21c674e5471f2fd0fb761f700b0e09ca162db2c48847c75b69d763eb22",
+            "Recover_off": "aad27f21c674e5471f2fd0fb761f700b0e09ca162db2c48847c75b69d763eb22",
+            "Idle": "aad27f21c674e5471f2fd0fb761f700b0e09ca162db2c48847c75b69d763eb22",
+            "Idle_off": "aad27f21c674e5471f2fd0fb761f700b0e09ca162db2c48847c75b69d763eb22"
+          }
+        },
+        {
+          "seed": 460100000,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 17,
+            "Recover_off": 17,
+            "Idle": 17,
+            "Idle_off": 17
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "9e776d071cab2afde9618945f120467fc2e787c24305ea67021bc9d4f38bb5fc",
+            "Recover_off": "9e776d071cab2afde9618945f120467fc2e787c24305ea67021bc9d4f38bb5fc",
+            "Idle": "9e776d071cab2afde9618945f120467fc2e787c24305ea67021bc9d4f38bb5fc",
+            "Idle_off": "9e776d071cab2afde9618945f120467fc2e787c24305ea67021bc9d4f38bb5fc"
+          }
+        },
+        {
+          "seed": 460100001,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 30,
+            "Recover_off": 30,
+            "Idle": 30,
+            "Idle_off": 30
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "7c862e98247e22289ba3633c022b73b83c7bbbe41d45e7c6086ac78c359bea80",
+            "Recover_off": "7c862e98247e22289ba3633c022b73b83c7bbbe41d45e7c6086ac78c359bea80",
+            "Idle": "7c862e98247e22289ba3633c022b73b83c7bbbe41d45e7c6086ac78c359bea80",
+            "Idle_off": "7c862e98247e22289ba3633c022b73b83c7bbbe41d45e7c6086ac78c359bea80"
+          }
+        },
+        {
+          "seed": 460100002,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 25,
+            "Recover_off": 25,
+            "Idle": 25,
+            "Idle_off": 25
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "c5ee1f139a76edd479d6203f53f3ee2b13f9e4fc340d7dc0b693f8d79f4a9820",
+            "Recover_off": "c5ee1f139a76edd479d6203f53f3ee2b13f9e4fc340d7dc0b693f8d79f4a9820",
+            "Idle": "c5ee1f139a76edd479d6203f53f3ee2b13f9e4fc340d7dc0b693f8d79f4a9820",
+            "Idle_off": "c5ee1f139a76edd479d6203f53f3ee2b13f9e4fc340d7dc0b693f8d79f4a9820"
+          }
+        },
+        {
+          "seed": 460100003,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 60,
+            "Recover_off": 60,
+            "Idle": 60,
+            "Idle_off": 60
+          },
+          "end_reasons": {
+            "Rank_off": "max_ticks",
+            "Recover_off": "max_ticks",
+            "Idle": "max_ticks",
+            "Idle_off": "max_ticks"
+          },
+          "hashes": {
+            "Rank_off": "a0d1149e9ce3c8aa3f1d06de35a92cb962fadd8d28a9ac6da0a7f8e8437f4ab5",
+            "Recover_off": "a0d1149e9ce3c8aa3f1d06de35a92cb962fadd8d28a9ac6da0a7f8e8437f4ab5",
+            "Idle": "a0d1149e9ce3c8aa3f1d06de35a92cb962fadd8d28a9ac6da0a7f8e8437f4ab5",
+            "Idle_off": "a0d1149e9ce3c8aa3f1d06de35a92cb962fadd8d28a9ac6da0a7f8e8437f4ab5"
+          }
+        },
+        {
+          "seed": 460100004,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 12,
+            "Recover_off": 12,
+            "Idle": 12,
+            "Idle_off": 12
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "97ccb7c7a05df11321102a74d59dee99d2f7a566e1e76d5e2c85fea014b00d9c",
+            "Recover_off": "97ccb7c7a05df11321102a74d59dee99d2f7a566e1e76d5e2c85fea014b00d9c",
+            "Idle": "97ccb7c7a05df11321102a74d59dee99d2f7a566e1e76d5e2c85fea014b00d9c",
+            "Idle_off": "97ccb7c7a05df11321102a74d59dee99d2f7a566e1e76d5e2c85fea014b00d9c"
+          }
+        },
+        {
+          "seed": 460100005,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 56,
+            "Recover_off": 56,
+            "Idle": 56,
+            "Idle_off": 56
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "d48ec0d40fce04d06aa2e5cf18bf7e2a7147a1fe74fb21a4fded27fe9f8bdf22",
+            "Recover_off": "d48ec0d40fce04d06aa2e5cf18bf7e2a7147a1fe74fb21a4fded27fe9f8bdf22",
+            "Idle": "d48ec0d40fce04d06aa2e5cf18bf7e2a7147a1fe74fb21a4fded27fe9f8bdf22",
+            "Idle_off": "d48ec0d40fce04d06aa2e5cf18bf7e2a7147a1fe74fb21a4fded27fe9f8bdf22"
+          }
+        },
+        {
+          "seed": 460100006,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 18,
+            "Recover_off": 18,
+            "Idle": 18,
+            "Idle_off": 18
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "b77437dfafbca3552cf8972c4495404ed0157270cd968f5bc2ccd0c7bdb9cdad",
+            "Recover_off": "b77437dfafbca3552cf8972c4495404ed0157270cd968f5bc2ccd0c7bdb9cdad",
+            "Idle": "b77437dfafbca3552cf8972c4495404ed0157270cd968f5bc2ccd0c7bdb9cdad",
+            "Idle_off": "b77437dfafbca3552cf8972c4495404ed0157270cd968f5bc2ccd0c7bdb9cdad"
+          }
+        },
+        {
+          "seed": 460100007,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 21,
+            "Recover_off": 21,
+            "Idle": 21,
+            "Idle_off": 21
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "8e04aaeb5e9b47f7a212638c6410b34da633121c6e65b6ee4613b67b05cea061",
+            "Recover_off": "8e04aaeb5e9b47f7a212638c6410b34da633121c6e65b6ee4613b67b05cea061",
+            "Idle": "8e04aaeb5e9b47f7a212638c6410b34da633121c6e65b6ee4613b67b05cea061",
+            "Idle_off": "8e04aaeb5e9b47f7a212638c6410b34da633121c6e65b6ee4613b67b05cea061"
+          }
+        },
+        {
+          "seed": 460100008,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 52,
+            "Recover_off": 52,
+            "Idle": 52,
+            "Idle_off": 52
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "ec38cbc6496202f52a5441725a693728c33c9f6c35bf29b41c669968b9210862",
+            "Recover_off": "ec38cbc6496202f52a5441725a693728c33c9f6c35bf29b41c669968b9210862",
+            "Idle": "ec38cbc6496202f52a5441725a693728c33c9f6c35bf29b41c669968b9210862",
+            "Idle_off": "ec38cbc6496202f52a5441725a693728c33c9f6c35bf29b41c669968b9210862"
+          }
+        },
+        {
+          "seed": 460100009,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 60,
+            "Recover_off": 60,
+            "Idle": 60,
+            "Idle_off": 60
+          },
+          "end_reasons": {
+            "Rank_off": "max_ticks",
+            "Recover_off": "max_ticks",
+            "Idle": "max_ticks",
+            "Idle_off": "max_ticks"
+          },
+          "hashes": {
+            "Rank_off": "addc9a93685da7e148236346e5101c9786519747270e710f68d6b30fdb1dad9c",
+            "Recover_off": "addc9a93685da7e148236346e5101c9786519747270e710f68d6b30fdb1dad9c",
+            "Idle": "addc9a93685da7e148236346e5101c9786519747270e710f68d6b30fdb1dad9c",
+            "Idle_off": "addc9a93685da7e148236346e5101c9786519747270e710f68d6b30fdb1dad9c"
+          }
+        },
+        {
+          "seed": 460100010,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 27,
+            "Recover_off": 27,
+            "Idle": 27,
+            "Idle_off": 27
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "9c9b864530f4bd03b0572abdcdc54854ef9868121d2d156ff1bb33bd99bc35b4",
+            "Recover_off": "9c9b864530f4bd03b0572abdcdc54854ef9868121d2d156ff1bb33bd99bc35b4",
+            "Idle": "9c9b864530f4bd03b0572abdcdc54854ef9868121d2d156ff1bb33bd99bc35b4",
+            "Idle_off": "9c9b864530f4bd03b0572abdcdc54854ef9868121d2d156ff1bb33bd99bc35b4"
+          }
+        },
+        {
+          "seed": 460100011,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 30,
+            "Recover_off": 30,
+            "Idle": 30,
+            "Idle_off": 30
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "7d012559719ec24b9dd6e37ce7bca254ebf57125fb15cd7171bf82c573a1adbf",
+            "Recover_off": "7d012559719ec24b9dd6e37ce7bca254ebf57125fb15cd7171bf82c573a1adbf",
+            "Idle": "7d012559719ec24b9dd6e37ce7bca254ebf57125fb15cd7171bf82c573a1adbf",
+            "Idle_off": "7d012559719ec24b9dd6e37ce7bca254ebf57125fb15cd7171bf82c573a1adbf"
+          }
+        },
+        {
+          "seed": 460100012,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 22,
+            "Recover_off": 22,
+            "Idle": 22,
+            "Idle_off": 22
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "da7381fb9ed59cfc0f48459688daaba2f31acf52a4bcbaa4f12fdd01be267fac",
+            "Recover_off": "da7381fb9ed59cfc0f48459688daaba2f31acf52a4bcbaa4f12fdd01be267fac",
+            "Idle": "da7381fb9ed59cfc0f48459688daaba2f31acf52a4bcbaa4f12fdd01be267fac",
+            "Idle_off": "da7381fb9ed59cfc0f48459688daaba2f31acf52a4bcbaa4f12fdd01be267fac"
+          }
+        },
+        {
+          "seed": 460100013,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 21,
+            "Recover_off": 21,
+            "Idle": 21,
+            "Idle_off": 21
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "47d8ffaab67626aba8e67adb97989d617f89122ce0267bc11cca521173377f58",
+            "Recover_off": "47d8ffaab67626aba8e67adb97989d617f89122ce0267bc11cca521173377f58",
+            "Idle": "47d8ffaab67626aba8e67adb97989d617f89122ce0267bc11cca521173377f58",
+            "Idle_off": "47d8ffaab67626aba8e67adb97989d617f89122ce0267bc11cca521173377f58"
+          }
+        },
+        {
+          "seed": 460100014,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 15,
+            "Recover_off": 15,
+            "Idle": 15,
+            "Idle_off": 15
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "b0bcf776f2e12491cd231177056c72b03c7796863c142c36fa0661b0849f2658",
+            "Recover_off": "b0bcf776f2e12491cd231177056c72b03c7796863c142c36fa0661b0849f2658",
+            "Idle": "b0bcf776f2e12491cd231177056c72b03c7796863c142c36fa0661b0849f2658",
+            "Idle_off": "b0bcf776f2e12491cd231177056c72b03c7796863c142c36fa0661b0849f2658"
+          }
+        },
+        {
+          "seed": 460100015,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 7,
+            "Recover_off": 7,
+            "Idle": 7,
+            "Idle_off": 7
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "8536bdb92afe14d4dc599509b8d5e0cfc519e81af327b998c04b36e43fde5ff8",
+            "Recover_off": "8536bdb92afe14d4dc599509b8d5e0cfc519e81af327b998c04b36e43fde5ff8",
+            "Idle": "8536bdb92afe14d4dc599509b8d5e0cfc519e81af327b998c04b36e43fde5ff8",
+            "Idle_off": "8536bdb92afe14d4dc599509b8d5e0cfc519e81af327b998c04b36e43fde5ff8"
+          }
+        },
+        {
+          "seed": 460100016,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 17,
+            "Recover_off": 17,
+            "Idle": 17,
+            "Idle_off": 17
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "1c83c3269bfb05b8b51a9db30e776b764c88716381c377b0aecc033ec4b67f3c",
+            "Recover_off": "1c83c3269bfb05b8b51a9db30e776b764c88716381c377b0aecc033ec4b67f3c",
+            "Idle": "1c83c3269bfb05b8b51a9db30e776b764c88716381c377b0aecc033ec4b67f3c",
+            "Idle_off": "1c83c3269bfb05b8b51a9db30e776b764c88716381c377b0aecc033ec4b67f3c"
+          }
+        },
+        {
+          "seed": 460100017,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 21,
+            "Recover_off": 21,
+            "Idle": 21,
+            "Idle_off": 21
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "fdc2246182350c83882936fe197bbc264c5ef3dd17f3bbd63d6b9174d5a826ee",
+            "Recover_off": "fdc2246182350c83882936fe197bbc264c5ef3dd17f3bbd63d6b9174d5a826ee",
+            "Idle": "fdc2246182350c83882936fe197bbc264c5ef3dd17f3bbd63d6b9174d5a826ee",
+            "Idle_off": "fdc2246182350c83882936fe197bbc264c5ef3dd17f3bbd63d6b9174d5a826ee"
+          }
+        },
+        {
+          "seed": 460100018,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 44,
+            "Recover_off": 44,
+            "Idle": 44,
+            "Idle_off": 44
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "bc607d8d35002be83ada5bb9680ad25cfa5bd1d3195dad575171b036fb8cf795",
+            "Recover_off": "bc607d8d35002be83ada5bb9680ad25cfa5bd1d3195dad575171b036fb8cf795",
+            "Idle": "bc607d8d35002be83ada5bb9680ad25cfa5bd1d3195dad575171b036fb8cf795",
+            "Idle_off": "bc607d8d35002be83ada5bb9680ad25cfa5bd1d3195dad575171b036fb8cf795"
+          }
+        },
+        {
+          "seed": 460100019,
+          "training_seed": 43,
+          "consumed": {
+            "Rank_off": 19,
+            "Recover_off": 19,
+            "Idle": 19,
+            "Idle_off": 19
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "55f1f6cf09f15f49d666008a3615a3cff3838768cf8867614ff11804ce5c889c",
+            "Recover_off": "55f1f6cf09f15f49d666008a3615a3cff3838768cf8867614ff11804ce5c889c",
+            "Idle": "55f1f6cf09f15f49d666008a3615a3cff3838768cf8867614ff11804ce5c889c",
+            "Idle_off": "55f1f6cf09f15f49d666008a3615a3cff3838768cf8867614ff11804ce5c889c"
+          }
+        },
+        {
+          "seed": 460200000,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 25,
+            "Recover_off": 25,
+            "Idle": 25,
+            "Idle_off": 25
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "c602ad299f2226ccb48d41797dc6b7bc44bda6a8b394632cbfbb64f2cfbfe6fe",
+            "Recover_off": "c602ad299f2226ccb48d41797dc6b7bc44bda6a8b394632cbfbb64f2cfbfe6fe",
+            "Idle": "c602ad299f2226ccb48d41797dc6b7bc44bda6a8b394632cbfbb64f2cfbfe6fe",
+            "Idle_off": "c602ad299f2226ccb48d41797dc6b7bc44bda6a8b394632cbfbb64f2cfbfe6fe"
+          }
+        },
+        {
+          "seed": 460200001,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 26,
+            "Recover_off": 26,
+            "Idle": 26,
+            "Idle_off": 26
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "cb10ce88a8164d82e70cd564754a58dceee98fd22d1867faa5a25b3c038bd7c9",
+            "Recover_off": "cb10ce88a8164d82e70cd564754a58dceee98fd22d1867faa5a25b3c038bd7c9",
+            "Idle": "cb10ce88a8164d82e70cd564754a58dceee98fd22d1867faa5a25b3c038bd7c9",
+            "Idle_off": "cb10ce88a8164d82e70cd564754a58dceee98fd22d1867faa5a25b3c038bd7c9"
+          }
+        },
+        {
+          "seed": 460200002,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 52,
+            "Recover_off": 52,
+            "Idle": 52,
+            "Idle_off": 52
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "9272bebc291948d87846ce8f6251c2b4f60017adcd358bb39ed4c0c59e3bc96d",
+            "Recover_off": "9272bebc291948d87846ce8f6251c2b4f60017adcd358bb39ed4c0c59e3bc96d",
+            "Idle": "9272bebc291948d87846ce8f6251c2b4f60017adcd358bb39ed4c0c59e3bc96d",
+            "Idle_off": "9272bebc291948d87846ce8f6251c2b4f60017adcd358bb39ed4c0c59e3bc96d"
+          }
+        },
+        {
+          "seed": 460200003,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 21,
+            "Recover_off": 21,
+            "Idle": 21,
+            "Idle_off": 21
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "5bb7aa4e9cea3d156a21a9540980571863334c3a56475d1227564dd2f26c1a56",
+            "Recover_off": "5bb7aa4e9cea3d156a21a9540980571863334c3a56475d1227564dd2f26c1a56",
+            "Idle": "5bb7aa4e9cea3d156a21a9540980571863334c3a56475d1227564dd2f26c1a56",
+            "Idle_off": "5bb7aa4e9cea3d156a21a9540980571863334c3a56475d1227564dd2f26c1a56"
+          }
+        },
+        {
+          "seed": 460200004,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 42,
+            "Recover_off": 42,
+            "Idle": 42,
+            "Idle_off": 42
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "103895aaa715730333f6c641e7e60fc3466f65744f12924a6173195746f22826",
+            "Recover_off": "103895aaa715730333f6c641e7e60fc3466f65744f12924a6173195746f22826",
+            "Idle": "103895aaa715730333f6c641e7e60fc3466f65744f12924a6173195746f22826",
+            "Idle_off": "103895aaa715730333f6c641e7e60fc3466f65744f12924a6173195746f22826"
+          }
+        },
+        {
+          "seed": 460200005,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 30,
+            "Recover_off": 30,
+            "Idle": 30,
+            "Idle_off": 30
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "143300429d21f2ef5a9fc31333128ff3ca86adafaf8569aedd02e7634106e94a",
+            "Recover_off": "143300429d21f2ef5a9fc31333128ff3ca86adafaf8569aedd02e7634106e94a",
+            "Idle": "143300429d21f2ef5a9fc31333128ff3ca86adafaf8569aedd02e7634106e94a",
+            "Idle_off": "143300429d21f2ef5a9fc31333128ff3ca86adafaf8569aedd02e7634106e94a"
+          }
+        },
+        {
+          "seed": 460200006,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 26,
+            "Recover_off": 26,
+            "Idle": 26,
+            "Idle_off": 26
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "0d63362f73b77b1f5c8aab451b70e54466e569c44ea8fd6e0811926ecb250e2e",
+            "Recover_off": "0d63362f73b77b1f5c8aab451b70e54466e569c44ea8fd6e0811926ecb250e2e",
+            "Idle": "0d63362f73b77b1f5c8aab451b70e54466e569c44ea8fd6e0811926ecb250e2e",
+            "Idle_off": "0d63362f73b77b1f5c8aab451b70e54466e569c44ea8fd6e0811926ecb250e2e"
+          }
+        },
+        {
+          "seed": 460200007,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 9,
+            "Recover_off": 9,
+            "Idle": 9,
+            "Idle_off": 9
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "9a70a9b242551934deda5b2da20d7789a87b3919e916d2f5e304565442bbf356",
+            "Recover_off": "9a70a9b242551934deda5b2da20d7789a87b3919e916d2f5e304565442bbf356",
+            "Idle": "9a70a9b242551934deda5b2da20d7789a87b3919e916d2f5e304565442bbf356",
+            "Idle_off": "9a70a9b242551934deda5b2da20d7789a87b3919e916d2f5e304565442bbf356"
+          }
+        },
+        {
+          "seed": 460200008,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 11,
+            "Recover_off": 11,
+            "Idle": 11,
+            "Idle_off": 11
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "11444058f16ccb7c2f8fd16ecd096d0e9662abe682dac0aa87361341634ba3e9",
+            "Recover_off": "11444058f16ccb7c2f8fd16ecd096d0e9662abe682dac0aa87361341634ba3e9",
+            "Idle": "11444058f16ccb7c2f8fd16ecd096d0e9662abe682dac0aa87361341634ba3e9",
+            "Idle_off": "11444058f16ccb7c2f8fd16ecd096d0e9662abe682dac0aa87361341634ba3e9"
+          }
+        },
+        {
+          "seed": 460200009,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 31,
+            "Recover_off": 31,
+            "Idle": 31,
+            "Idle_off": 31
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "cfe765bf16821ba8dba6d842c0b53f9bdf8c6293b08c024e26e9388787cea8b5",
+            "Recover_off": "cfe765bf16821ba8dba6d842c0b53f9bdf8c6293b08c024e26e9388787cea8b5",
+            "Idle": "cfe765bf16821ba8dba6d842c0b53f9bdf8c6293b08c024e26e9388787cea8b5",
+            "Idle_off": "cfe765bf16821ba8dba6d842c0b53f9bdf8c6293b08c024e26e9388787cea8b5"
+          }
+        },
+        {
+          "seed": 460200010,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 42,
+            "Recover_off": 42,
+            "Idle": 42,
+            "Idle_off": 42
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "2baaca7baa3e1d4d611c309269b6015e158ef99383753e14bb1c5cb2b5aa2569",
+            "Recover_off": "2baaca7baa3e1d4d611c309269b6015e158ef99383753e14bb1c5cb2b5aa2569",
+            "Idle": "2baaca7baa3e1d4d611c309269b6015e158ef99383753e14bb1c5cb2b5aa2569",
+            "Idle_off": "2baaca7baa3e1d4d611c309269b6015e158ef99383753e14bb1c5cb2b5aa2569"
+          }
+        },
+        {
+          "seed": 460200011,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 35,
+            "Recover_off": 35,
+            "Idle": 35,
+            "Idle_off": 35
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "78f3a8e4a51fc9f1c7ce910efee6519ded2d5dc66eb43c26220575b9346a59ed",
+            "Recover_off": "78f3a8e4a51fc9f1c7ce910efee6519ded2d5dc66eb43c26220575b9346a59ed",
+            "Idle": "78f3a8e4a51fc9f1c7ce910efee6519ded2d5dc66eb43c26220575b9346a59ed",
+            "Idle_off": "78f3a8e4a51fc9f1c7ce910efee6519ded2d5dc66eb43c26220575b9346a59ed"
+          }
+        },
+        {
+          "seed": 460200012,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 52,
+            "Recover_off": 52,
+            "Idle": 52,
+            "Idle_off": 52
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "4b6de4bff61c957538c7909445123f0991422d37b963f275810bbbcd43e67c8d",
+            "Recover_off": "4b6de4bff61c957538c7909445123f0991422d37b963f275810bbbcd43e67c8d",
+            "Idle": "4b6de4bff61c957538c7909445123f0991422d37b963f275810bbbcd43e67c8d",
+            "Idle_off": "4b6de4bff61c957538c7909445123f0991422d37b963f275810bbbcd43e67c8d"
+          }
+        },
+        {
+          "seed": 460200013,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 36,
+            "Recover_off": 36,
+            "Idle": 36,
+            "Idle_off": 36
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "6533a58ce5393b4f596af14bb1f9fc9f6f6dba1bba8af5c741b13a486dde5112",
+            "Recover_off": "6533a58ce5393b4f596af14bb1f9fc9f6f6dba1bba8af5c741b13a486dde5112",
+            "Idle": "6533a58ce5393b4f596af14bb1f9fc9f6f6dba1bba8af5c741b13a486dde5112",
+            "Idle_off": "6533a58ce5393b4f596af14bb1f9fc9f6f6dba1bba8af5c741b13a486dde5112"
+          }
+        },
+        {
+          "seed": 460200014,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 28,
+            "Recover_off": 28,
+            "Idle": 28,
+            "Idle_off": 28
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "5e8a8bcbdff20bc219b5f2b60c7ee8fa465b93cded4126f1f9ce21d02d65a31e",
+            "Recover_off": "5e8a8bcbdff20bc219b5f2b60c7ee8fa465b93cded4126f1f9ce21d02d65a31e",
+            "Idle": "5e8a8bcbdff20bc219b5f2b60c7ee8fa465b93cded4126f1f9ce21d02d65a31e",
+            "Idle_off": "5e8a8bcbdff20bc219b5f2b60c7ee8fa465b93cded4126f1f9ce21d02d65a31e"
+          }
+        },
+        {
+          "seed": 460200015,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 26,
+            "Recover_off": 26,
+            "Idle": 26,
+            "Idle_off": 26
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "d9fa9ec22599d79ba026f8df4b2f512130d96c59eb7f6a1eb55a5ad4ecb75f59",
+            "Recover_off": "d9fa9ec22599d79ba026f8df4b2f512130d96c59eb7f6a1eb55a5ad4ecb75f59",
+            "Idle": "d9fa9ec22599d79ba026f8df4b2f512130d96c59eb7f6a1eb55a5ad4ecb75f59",
+            "Idle_off": "d9fa9ec22599d79ba026f8df4b2f512130d96c59eb7f6a1eb55a5ad4ecb75f59"
+          }
+        },
+        {
+          "seed": 460200016,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 11,
+            "Recover_off": 11,
+            "Idle": 11,
+            "Idle_off": 11
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "49ba470c84b32e52503786217f2713bcb0239002621f062ad4098d32b03c66cf",
+            "Recover_off": "49ba470c84b32e52503786217f2713bcb0239002621f062ad4098d32b03c66cf",
+            "Idle": "49ba470c84b32e52503786217f2713bcb0239002621f062ad4098d32b03c66cf",
+            "Idle_off": "49ba470c84b32e52503786217f2713bcb0239002621f062ad4098d32b03c66cf"
+          }
+        },
+        {
+          "seed": 460200017,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 43,
+            "Recover_off": 43,
+            "Idle": 43,
+            "Idle_off": 43
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "ca08409a235f6dc0168dc297e8fe8e5f2e0ea75d4f7d181ec244b72868335e53",
+            "Recover_off": "ca08409a235f6dc0168dc297e8fe8e5f2e0ea75d4f7d181ec244b72868335e53",
+            "Idle": "ca08409a235f6dc0168dc297e8fe8e5f2e0ea75d4f7d181ec244b72868335e53",
+            "Idle_off": "ca08409a235f6dc0168dc297e8fe8e5f2e0ea75d4f7d181ec244b72868335e53"
+          }
+        },
+        {
+          "seed": 460200018,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 25,
+            "Recover_off": 25,
+            "Idle": 25,
+            "Idle_off": 25
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "6460f00925c6e06c2baab099949d3f26dca8efa72f6da54eea7db8430b5561e7",
+            "Recover_off": "6460f00925c6e06c2baab099949d3f26dca8efa72f6da54eea7db8430b5561e7",
+            "Idle": "6460f00925c6e06c2baab099949d3f26dca8efa72f6da54eea7db8430b5561e7",
+            "Idle_off": "6460f00925c6e06c2baab099949d3f26dca8efa72f6da54eea7db8430b5561e7"
+          }
+        },
+        {
+          "seed": 460200019,
+          "training_seed": 44,
+          "consumed": {
+            "Rank_off": 21,
+            "Recover_off": 21,
+            "Idle": 21,
+            "Idle_off": 21
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "10eeaf82164b8f05c13765d5aef95744fd2e91858cc358d35c124822687bdca9",
+            "Recover_off": "10eeaf82164b8f05c13765d5aef95744fd2e91858cc358d35c124822687bdca9",
+            "Idle": "10eeaf82164b8f05c13765d5aef95744fd2e91858cc358d35c124822687bdca9",
+            "Idle_off": "10eeaf82164b8f05c13765d5aef95744fd2e91858cc358d35c124822687bdca9"
+          }
+        },
+        {
+          "seed": 460300000,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 48,
+            "Recover_off": 48,
+            "Idle": 48,
+            "Idle_off": 48
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "325e94037677b971b7860bf653b65656c1d0d5247fb4b765d930a24a5d31e17b",
+            "Recover_off": "325e94037677b971b7860bf653b65656c1d0d5247fb4b765d930a24a5d31e17b",
+            "Idle": "325e94037677b971b7860bf653b65656c1d0d5247fb4b765d930a24a5d31e17b",
+            "Idle_off": "325e94037677b971b7860bf653b65656c1d0d5247fb4b765d930a24a5d31e17b"
+          }
+        },
+        {
+          "seed": 460300001,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 19,
+            "Recover_off": 19,
+            "Idle": 19,
+            "Idle_off": 19
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "839c0111841759fd88c620aff57bdccaf562b905051c24cc1c88cb12fd5997d3",
+            "Recover_off": "839c0111841759fd88c620aff57bdccaf562b905051c24cc1c88cb12fd5997d3",
+            "Idle": "839c0111841759fd88c620aff57bdccaf562b905051c24cc1c88cb12fd5997d3",
+            "Idle_off": "839c0111841759fd88c620aff57bdccaf562b905051c24cc1c88cb12fd5997d3"
+          }
+        },
+        {
+          "seed": 460300002,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 10,
+            "Recover_off": 10,
+            "Idle": 10,
+            "Idle_off": 10
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "30bb05795a7e6741cf0dab39e7118afc14573fd85a42a4cc3f9f6757a5a067c7",
+            "Recover_off": "30bb05795a7e6741cf0dab39e7118afc14573fd85a42a4cc3f9f6757a5a067c7",
+            "Idle": "30bb05795a7e6741cf0dab39e7118afc14573fd85a42a4cc3f9f6757a5a067c7",
+            "Idle_off": "30bb05795a7e6741cf0dab39e7118afc14573fd85a42a4cc3f9f6757a5a067c7"
+          }
+        },
+        {
+          "seed": 460300003,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 28,
+            "Recover_off": 28,
+            "Idle": 28,
+            "Idle_off": 28
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "d44b9357633c51ca89f83477038de7c9f7bfa807d700770fe1ea78b5417e118e",
+            "Recover_off": "d44b9357633c51ca89f83477038de7c9f7bfa807d700770fe1ea78b5417e118e",
+            "Idle": "d44b9357633c51ca89f83477038de7c9f7bfa807d700770fe1ea78b5417e118e",
+            "Idle_off": "d44b9357633c51ca89f83477038de7c9f7bfa807d700770fe1ea78b5417e118e"
+          }
+        },
+        {
+          "seed": 460300004,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 31,
+            "Recover_off": 31,
+            "Idle": 31,
+            "Idle_off": 31
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "20c3a2321b9af416e088a43239719bd107ebb4d38511a30b83603026097ccace",
+            "Recover_off": "20c3a2321b9af416e088a43239719bd107ebb4d38511a30b83603026097ccace",
+            "Idle": "20c3a2321b9af416e088a43239719bd107ebb4d38511a30b83603026097ccace",
+            "Idle_off": "20c3a2321b9af416e088a43239719bd107ebb4d38511a30b83603026097ccace"
+          }
+        },
+        {
+          "seed": 460300005,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 36,
+            "Recover_off": 36,
+            "Idle": 36,
+            "Idle_off": 36
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "8cc3bba35f81f2046dc00e560a8f02c6dcf1d8b0fdb30ed595dad607bb302667",
+            "Recover_off": "8cc3bba35f81f2046dc00e560a8f02c6dcf1d8b0fdb30ed595dad607bb302667",
+            "Idle": "8cc3bba35f81f2046dc00e560a8f02c6dcf1d8b0fdb30ed595dad607bb302667",
+            "Idle_off": "8cc3bba35f81f2046dc00e560a8f02c6dcf1d8b0fdb30ed595dad607bb302667"
+          }
+        },
+        {
+          "seed": 460300006,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 27,
+            "Recover_off": 27,
+            "Idle": 27,
+            "Idle_off": 27
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "22b33660538885ee3eddf6b7e6bb0a0708a8f97df89515e53d35daa89b4d6f86",
+            "Recover_off": "22b33660538885ee3eddf6b7e6bb0a0708a8f97df89515e53d35daa89b4d6f86",
+            "Idle": "22b33660538885ee3eddf6b7e6bb0a0708a8f97df89515e53d35daa89b4d6f86",
+            "Idle_off": "22b33660538885ee3eddf6b7e6bb0a0708a8f97df89515e53d35daa89b4d6f86"
+          }
+        },
+        {
+          "seed": 460300007,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 23,
+            "Recover_off": 23,
+            "Idle": 23,
+            "Idle_off": 23
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "d94a291a9bd91129c8d5f5a41b06383fc226ebb0a029ba0b68b39914e627b4dc",
+            "Recover_off": "d94a291a9bd91129c8d5f5a41b06383fc226ebb0a029ba0b68b39914e627b4dc",
+            "Idle": "d94a291a9bd91129c8d5f5a41b06383fc226ebb0a029ba0b68b39914e627b4dc",
+            "Idle_off": "d94a291a9bd91129c8d5f5a41b06383fc226ebb0a029ba0b68b39914e627b4dc"
+          }
+        },
+        {
+          "seed": 460300008,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 21,
+            "Recover_off": 21,
+            "Idle": 21,
+            "Idle_off": 21
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "a48c27773006562ca838567eecb07fddb80a9940fe010a3aa3f0b88f70b90a95",
+            "Recover_off": "a48c27773006562ca838567eecb07fddb80a9940fe010a3aa3f0b88f70b90a95",
+            "Idle": "a48c27773006562ca838567eecb07fddb80a9940fe010a3aa3f0b88f70b90a95",
+            "Idle_off": "a48c27773006562ca838567eecb07fddb80a9940fe010a3aa3f0b88f70b90a95"
+          }
+        },
+        {
+          "seed": 460300009,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 12,
+            "Recover_off": 12,
+            "Idle": 12,
+            "Idle_off": 12
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "8e7e17ec1639f6cdc9a1e9635f09b97535365b99ede5647bb0ec6d3c5a9f8f86",
+            "Recover_off": "8e7e17ec1639f6cdc9a1e9635f09b97535365b99ede5647bb0ec6d3c5a9f8f86",
+            "Idle": "8e7e17ec1639f6cdc9a1e9635f09b97535365b99ede5647bb0ec6d3c5a9f8f86",
+            "Idle_off": "8e7e17ec1639f6cdc9a1e9635f09b97535365b99ede5647bb0ec6d3c5a9f8f86"
+          }
+        },
+        {
+          "seed": 460300010,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 15,
+            "Recover_off": 15,
+            "Idle": 15,
+            "Idle_off": 15
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "90bb8b2bc6105ac4a2b45a29812d7cc201e7ad63dde3d2f7f0bc77e9ab8ca86b",
+            "Recover_off": "90bb8b2bc6105ac4a2b45a29812d7cc201e7ad63dde3d2f7f0bc77e9ab8ca86b",
+            "Idle": "90bb8b2bc6105ac4a2b45a29812d7cc201e7ad63dde3d2f7f0bc77e9ab8ca86b",
+            "Idle_off": "90bb8b2bc6105ac4a2b45a29812d7cc201e7ad63dde3d2f7f0bc77e9ab8ca86b"
+          }
+        },
+        {
+          "seed": 460300011,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 35,
+            "Recover_off": 35,
+            "Idle": 35,
+            "Idle_off": 35
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "1e571df43b684bd4189f4232fa29cc9239b98882b646d0fe071016812972182b",
+            "Recover_off": "1e571df43b684bd4189f4232fa29cc9239b98882b646d0fe071016812972182b",
+            "Idle": "1e571df43b684bd4189f4232fa29cc9239b98882b646d0fe071016812972182b",
+            "Idle_off": "1e571df43b684bd4189f4232fa29cc9239b98882b646d0fe071016812972182b"
+          }
+        },
+        {
+          "seed": 460300012,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 42,
+            "Recover_off": 42,
+            "Idle": 42,
+            "Idle_off": 42
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "60a6cfecb77cef6a9669c5f5189770bce17b5e0929f74903a4b963181b2b686e",
+            "Recover_off": "60a6cfecb77cef6a9669c5f5189770bce17b5e0929f74903a4b963181b2b686e",
+            "Idle": "60a6cfecb77cef6a9669c5f5189770bce17b5e0929f74903a4b963181b2b686e",
+            "Idle_off": "60a6cfecb77cef6a9669c5f5189770bce17b5e0929f74903a4b963181b2b686e"
+          }
+        },
+        {
+          "seed": 460300013,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 10,
+            "Recover_off": 10,
+            "Idle": 10,
+            "Idle_off": 10
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "10285717d31508fc3578b53e05213a710cd5f51c6dc7315faede2921f694d897",
+            "Recover_off": "10285717d31508fc3578b53e05213a710cd5f51c6dc7315faede2921f694d897",
+            "Idle": "10285717d31508fc3578b53e05213a710cd5f51c6dc7315faede2921f694d897",
+            "Idle_off": "10285717d31508fc3578b53e05213a710cd5f51c6dc7315faede2921f694d897"
+          }
+        },
+        {
+          "seed": 460300014,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 54,
+            "Recover_off": 54,
+            "Idle": 54,
+            "Idle_off": 54
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "2c9d9384b0885f9f89cf3fdc5e578569e9afdf40663c04069d4ecc2189a58308",
+            "Recover_off": "2c9d9384b0885f9f89cf3fdc5e578569e9afdf40663c04069d4ecc2189a58308",
+            "Idle": "2c9d9384b0885f9f89cf3fdc5e578569e9afdf40663c04069d4ecc2189a58308",
+            "Idle_off": "2c9d9384b0885f9f89cf3fdc5e578569e9afdf40663c04069d4ecc2189a58308"
+          }
+        },
+        {
+          "seed": 460300015,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 39,
+            "Recover_off": 39,
+            "Idle": 39,
+            "Idle_off": 39
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "6be37014d800963f4573831779edc2da5f7740047e937914390a83f5f18ba010",
+            "Recover_off": "6be37014d800963f4573831779edc2da5f7740047e937914390a83f5f18ba010",
+            "Idle": "6be37014d800963f4573831779edc2da5f7740047e937914390a83f5f18ba010",
+            "Idle_off": "6be37014d800963f4573831779edc2da5f7740047e937914390a83f5f18ba010"
+          }
+        },
+        {
+          "seed": 460300016,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 60,
+            "Recover_off": 60,
+            "Idle": 60,
+            "Idle_off": 60
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "e505ed9dde8b7397f04649d131b3a06ba0efe4e96795bda42f1945a349135cc4",
+            "Recover_off": "e505ed9dde8b7397f04649d131b3a06ba0efe4e96795bda42f1945a349135cc4",
+            "Idle": "e505ed9dde8b7397f04649d131b3a06ba0efe4e96795bda42f1945a349135cc4",
+            "Idle_off": "e505ed9dde8b7397f04649d131b3a06ba0efe4e96795bda42f1945a349135cc4"
+          }
+        },
+        {
+          "seed": 460300017,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 23,
+            "Recover_off": 23,
+            "Idle": 23,
+            "Idle_off": 23
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "8016665a5c0f05d02122c291eda5974cb45b3f97551192be66a91fd271d6574f",
+            "Recover_off": "8016665a5c0f05d02122c291eda5974cb45b3f97551192be66a91fd271d6574f",
+            "Idle": "8016665a5c0f05d02122c291eda5974cb45b3f97551192be66a91fd271d6574f",
+            "Idle_off": "8016665a5c0f05d02122c291eda5974cb45b3f97551192be66a91fd271d6574f"
+          }
+        },
+        {
+          "seed": 460300018,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 24,
+            "Recover_off": 24,
+            "Idle": 24,
+            "Idle_off": 24
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "cd422a34d766cc157c5f311e547c260559cb793b619008babccf3159e65d0769",
+            "Recover_off": "cd422a34d766cc157c5f311e547c260559cb793b619008babccf3159e65d0769",
+            "Idle": "cd422a34d766cc157c5f311e547c260559cb793b619008babccf3159e65d0769",
+            "Idle_off": "cd422a34d766cc157c5f311e547c260559cb793b619008babccf3159e65d0769"
+          }
+        },
+        {
+          "seed": 460300019,
+          "training_seed": 45,
+          "consumed": {
+            "Rank_off": 37,
+            "Recover_off": 37,
+            "Idle": 37,
+            "Idle_off": 37
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "e5dfdb607343ecb3aaecaa0d89ca06417d4f36e5c18e220034a6daaa35063cfe",
+            "Recover_off": "e5dfdb607343ecb3aaecaa0d89ca06417d4f36e5c18e220034a6daaa35063cfe",
+            "Idle": "e5dfdb607343ecb3aaecaa0d89ca06417d4f36e5c18e220034a6daaa35063cfe",
+            "Idle_off": "e5dfdb607343ecb3aaecaa0d89ca06417d4f36e5c18e220034a6daaa35063cfe"
+          }
+        },
+        {
+          "seed": 460400000,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 13,
+            "Recover_off": 13,
+            "Idle": 13,
+            "Idle_off": 13
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "63528b6d54802944d8a85543779536a2af8e99ec7c4e71c14587425e81bac317",
+            "Recover_off": "63528b6d54802944d8a85543779536a2af8e99ec7c4e71c14587425e81bac317",
+            "Idle": "63528b6d54802944d8a85543779536a2af8e99ec7c4e71c14587425e81bac317",
+            "Idle_off": "63528b6d54802944d8a85543779536a2af8e99ec7c4e71c14587425e81bac317"
+          }
+        },
+        {
+          "seed": 460400001,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 29,
+            "Recover_off": 29,
+            "Idle": 29,
+            "Idle_off": 29
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "25fb002737540ae0bd0e71349678ed6b90bdd0264217c516057769baa12f0ed5",
+            "Recover_off": "25fb002737540ae0bd0e71349678ed6b90bdd0264217c516057769baa12f0ed5",
+            "Idle": "25fb002737540ae0bd0e71349678ed6b90bdd0264217c516057769baa12f0ed5",
+            "Idle_off": "25fb002737540ae0bd0e71349678ed6b90bdd0264217c516057769baa12f0ed5"
+          }
+        },
+        {
+          "seed": 460400002,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 17,
+            "Recover_off": 17,
+            "Idle": 17,
+            "Idle_off": 17
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "5f4cfd39e624f59d5bb319f434a5ea4dbf2f916036298b142c8f941de29b0a3c",
+            "Recover_off": "5f4cfd39e624f59d5bb319f434a5ea4dbf2f916036298b142c8f941de29b0a3c",
+            "Idle": "5f4cfd39e624f59d5bb319f434a5ea4dbf2f916036298b142c8f941de29b0a3c",
+            "Idle_off": "5f4cfd39e624f59d5bb319f434a5ea4dbf2f916036298b142c8f941de29b0a3c"
+          }
+        },
+        {
+          "seed": 460400003,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 18,
+            "Recover_off": 18,
+            "Idle": 18,
+            "Idle_off": 18
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "e7a208a00d466fd39ddb9e5ae5414a12d751f9110e8fd43e5a9b2fabedf14827",
+            "Recover_off": "e7a208a00d466fd39ddb9e5ae5414a12d751f9110e8fd43e5a9b2fabedf14827",
+            "Idle": "e7a208a00d466fd39ddb9e5ae5414a12d751f9110e8fd43e5a9b2fabedf14827",
+            "Idle_off": "e7a208a00d466fd39ddb9e5ae5414a12d751f9110e8fd43e5a9b2fabedf14827"
+          }
+        },
+        {
+          "seed": 460400004,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 39,
+            "Recover_off": 39,
+            "Idle": 39,
+            "Idle_off": 39
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "bef64f0c40429e833beff0976148fe0f03f8c9f4952fa6756e3cb6caa30b609f",
+            "Recover_off": "bef64f0c40429e833beff0976148fe0f03f8c9f4952fa6756e3cb6caa30b609f",
+            "Idle": "bef64f0c40429e833beff0976148fe0f03f8c9f4952fa6756e3cb6caa30b609f",
+            "Idle_off": "bef64f0c40429e833beff0976148fe0f03f8c9f4952fa6756e3cb6caa30b609f"
+          }
+        },
+        {
+          "seed": 460400005,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 57,
+            "Recover_off": 57,
+            "Idle": 57,
+            "Idle_off": 57
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "6b911101553a5eb340937e2299041f7f17d707cc35aed62424b3c760b1453aa1",
+            "Recover_off": "6b911101553a5eb340937e2299041f7f17d707cc35aed62424b3c760b1453aa1",
+            "Idle": "6b911101553a5eb340937e2299041f7f17d707cc35aed62424b3c760b1453aa1",
+            "Idle_off": "6b911101553a5eb340937e2299041f7f17d707cc35aed62424b3c760b1453aa1"
+          }
+        },
+        {
+          "seed": 460400006,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 27,
+            "Recover_off": 27,
+            "Idle": 27,
+            "Idle_off": 27
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "eb57fae33be0a5eec6b690da4bcabf88620c963effb3a3bf0182d97bedc90e04",
+            "Recover_off": "eb57fae33be0a5eec6b690da4bcabf88620c963effb3a3bf0182d97bedc90e04",
+            "Idle": "eb57fae33be0a5eec6b690da4bcabf88620c963effb3a3bf0182d97bedc90e04",
+            "Idle_off": "eb57fae33be0a5eec6b690da4bcabf88620c963effb3a3bf0182d97bedc90e04"
+          }
+        },
+        {
+          "seed": 460400007,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 37,
+            "Recover_off": 37,
+            "Idle": 37,
+            "Idle_off": 37
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "70711094948c2069b9589dbe01e7ae627d1634e27ff1ff3811a1de0de7385e73",
+            "Recover_off": "70711094948c2069b9589dbe01e7ae627d1634e27ff1ff3811a1de0de7385e73",
+            "Idle": "70711094948c2069b9589dbe01e7ae627d1634e27ff1ff3811a1de0de7385e73",
+            "Idle_off": "70711094948c2069b9589dbe01e7ae627d1634e27ff1ff3811a1de0de7385e73"
+          }
+        },
+        {
+          "seed": 460400008,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 44,
+            "Recover_off": 44,
+            "Idle": 44,
+            "Idle_off": 44
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "2acc59b26fa32648ac7de13b708451b71b1bf4cfc6c30e830744713e10d7b925",
+            "Recover_off": "2acc59b26fa32648ac7de13b708451b71b1bf4cfc6c30e830744713e10d7b925",
+            "Idle": "2acc59b26fa32648ac7de13b708451b71b1bf4cfc6c30e830744713e10d7b925",
+            "Idle_off": "2acc59b26fa32648ac7de13b708451b71b1bf4cfc6c30e830744713e10d7b925"
+          }
+        },
+        {
+          "seed": 460400009,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 30,
+            "Recover_off": 30,
+            "Idle": 30,
+            "Idle_off": 30
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "8f3a3e2ba61606ff9aa44fa6b8474e4a5b60cf0f70c464baf8c97f8be4673bf4",
+            "Recover_off": "8f3a3e2ba61606ff9aa44fa6b8474e4a5b60cf0f70c464baf8c97f8be4673bf4",
+            "Idle": "8f3a3e2ba61606ff9aa44fa6b8474e4a5b60cf0f70c464baf8c97f8be4673bf4",
+            "Idle_off": "8f3a3e2ba61606ff9aa44fa6b8474e4a5b60cf0f70c464baf8c97f8be4673bf4"
+          }
+        },
+        {
+          "seed": 460400010,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 21,
+            "Recover_off": 21,
+            "Idle": 21,
+            "Idle_off": 21
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "140083953185def6bb2052cb5c65e70fe6e19cec154c2ceed64bf31649db046c",
+            "Recover_off": "140083953185def6bb2052cb5c65e70fe6e19cec154c2ceed64bf31649db046c",
+            "Idle": "140083953185def6bb2052cb5c65e70fe6e19cec154c2ceed64bf31649db046c",
+            "Idle_off": "140083953185def6bb2052cb5c65e70fe6e19cec154c2ceed64bf31649db046c"
+          }
+        },
+        {
+          "seed": 460400011,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 15,
+            "Recover_off": 15,
+            "Idle": 15,
+            "Idle_off": 15
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "5d1068a46bd7d741b8f3b904cea10ed9be99230e954044074fdf0954ef90724f",
+            "Recover_off": "5d1068a46bd7d741b8f3b904cea10ed9be99230e954044074fdf0954ef90724f",
+            "Idle": "5d1068a46bd7d741b8f3b904cea10ed9be99230e954044074fdf0954ef90724f",
+            "Idle_off": "5d1068a46bd7d741b8f3b904cea10ed9be99230e954044074fdf0954ef90724f"
+          }
+        },
+        {
+          "seed": 460400012,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 26,
+            "Recover_off": 26,
+            "Idle": 26,
+            "Idle_off": 26
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "0fd08e68848914bf0801179157ab7494bd5b2ee6ed9885a4493efb00c0188fdc",
+            "Recover_off": "0fd08e68848914bf0801179157ab7494bd5b2ee6ed9885a4493efb00c0188fdc",
+            "Idle": "0fd08e68848914bf0801179157ab7494bd5b2ee6ed9885a4493efb00c0188fdc",
+            "Idle_off": "0fd08e68848914bf0801179157ab7494bd5b2ee6ed9885a4493efb00c0188fdc"
+          }
+        },
+        {
+          "seed": 460400013,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 24,
+            "Recover_off": 24,
+            "Idle": 24,
+            "Idle_off": 24
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "ed8de822d63f03a05df26483f38bf6fc76d269b2bae69fd6af97e451b661d585",
+            "Recover_off": "ed8de822d63f03a05df26483f38bf6fc76d269b2bae69fd6af97e451b661d585",
+            "Idle": "ed8de822d63f03a05df26483f38bf6fc76d269b2bae69fd6af97e451b661d585",
+            "Idle_off": "ed8de822d63f03a05df26483f38bf6fc76d269b2bae69fd6af97e451b661d585"
+          }
+        },
+        {
+          "seed": 460400014,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 36,
+            "Recover_off": 36,
+            "Idle": 36,
+            "Idle_off": 36
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "44a215bd87f3b6ed6b4f9908d4ff50f161b710809e759665763c122b76ffc482",
+            "Recover_off": "44a215bd87f3b6ed6b4f9908d4ff50f161b710809e759665763c122b76ffc482",
+            "Idle": "44a215bd87f3b6ed6b4f9908d4ff50f161b710809e759665763c122b76ffc482",
+            "Idle_off": "44a215bd87f3b6ed6b4f9908d4ff50f161b710809e759665763c122b76ffc482"
+          }
+        },
+        {
+          "seed": 460400015,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 32,
+            "Recover_off": 32,
+            "Idle": 32,
+            "Idle_off": 32
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "4e59865c189de2657de11580f0dbdd6bd4099c03d395a2787afd6d982aab9a19",
+            "Recover_off": "4e59865c189de2657de11580f0dbdd6bd4099c03d395a2787afd6d982aab9a19",
+            "Idle": "4e59865c189de2657de11580f0dbdd6bd4099c03d395a2787afd6d982aab9a19",
+            "Idle_off": "4e59865c189de2657de11580f0dbdd6bd4099c03d395a2787afd6d982aab9a19"
+          }
+        },
+        {
+          "seed": 460400016,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 21,
+            "Recover_off": 21,
+            "Idle": 21,
+            "Idle_off": 21
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "b4267a2b6b79f8ead9d404d6cf2a190df9d075395da8b73bb81af08df2efdb4b",
+            "Recover_off": "b4267a2b6b79f8ead9d404d6cf2a190df9d075395da8b73bb81af08df2efdb4b",
+            "Idle": "b4267a2b6b79f8ead9d404d6cf2a190df9d075395da8b73bb81af08df2efdb4b",
+            "Idle_off": "b4267a2b6b79f8ead9d404d6cf2a190df9d075395da8b73bb81af08df2efdb4b"
+          }
+        },
+        {
+          "seed": 460400017,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 32,
+            "Recover_off": 32,
+            "Idle": 32,
+            "Idle_off": 32
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "daa1529e53f808454626689e5120fdd975a664d965e7c61cd21159fc3de815a5",
+            "Recover_off": "daa1529e53f808454626689e5120fdd975a664d965e7c61cd21159fc3de815a5",
+            "Idle": "daa1529e53f808454626689e5120fdd975a664d965e7c61cd21159fc3de815a5",
+            "Idle_off": "daa1529e53f808454626689e5120fdd975a664d965e7c61cd21159fc3de815a5"
+          }
+        },
+        {
+          "seed": 460400018,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 14,
+            "Recover_off": 14,
+            "Idle": 14,
+            "Idle_off": 14
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "3293595ca14d1140f469798d4a34d52cad502fb0d44a4a39b79e9b6426358594",
+            "Recover_off": "3293595ca14d1140f469798d4a34d52cad502fb0d44a4a39b79e9b6426358594",
+            "Idle": "3293595ca14d1140f469798d4a34d52cad502fb0d44a4a39b79e9b6426358594",
+            "Idle_off": "3293595ca14d1140f469798d4a34d52cad502fb0d44a4a39b79e9b6426358594"
+          }
+        },
+        {
+          "seed": 460400019,
+          "training_seed": 46,
+          "consumed": {
+            "Rank_off": 43,
+            "Recover_off": 43,
+            "Idle": 43,
+            "Idle_off": 43
+          },
+          "end_reasons": {
+            "Rank_off": "critical_compromise",
+            "Recover_off": "critical_compromise",
+            "Idle": "critical_compromise",
+            "Idle_off": "critical_compromise"
+          },
+          "hashes": {
+            "Rank_off": "73151b2fb0aa31aaa896f6c1f61cfaade80762a6de1eeec82e40937b9f0170a5",
+            "Recover_off": "73151b2fb0aa31aaa896f6c1f61cfaade80762a6de1eeec82e40937b9f0170a5",
+            "Idle": "73151b2fb0aa31aaa896f6c1f61cfaade80762a6de1eeec82e40937b9f0170a5",
+            "Idle_off": "73151b2fb0aa31aaa896f6c1f61cfaade80762a6de1eeec82e40937b9f0170a5"
+          }
+        }
+      ],
+      "episode_count": 100
+    }
+  },
+  "overlap_check": {
+    "passed": true,
+    "errors": []
+  }
+}

@@ -1,0 +1,7270 @@
+[
+  {
+    "seed": 42,
+    "split": "test_known_variant",
+    "policy": "Rank_off",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 591,
+      "total_incidents": 237,
+      "confusion_matrix": {
+        "tp": 106,
+        "fp": 0,
+        "tn": 3167,
+        "fn": 864
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 374,
+        "defensive_outcomes": {
+          "executed": 106,
+          "approval_denied": 268
+        },
+        "proposals": {
+          "MONITOR": 177,
+          "RESTRICT_TEMP": 374,
+          "RESTORE": 40
+        },
+        "changed_defensive_actions": 268,
+        "uncontained_incidents": 95,
+        "repeated_proposals": 244,
+        "proposal_transitions": 571
+      },
+      "precision": 1.0,
+      "recall": 0.1093,
+      "f1": 0.1971,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 1.1008,
+      "mean_ttr_ticks": 4.2254,
+      "undetected_incidents_censored": 108,
+      "unrecovered_incidents_censored": 166,
+      "miss_rate": 0.4008,
+      "mean_availability": 0.5088,
+      "memory_hit_rate": 0.0,
+      "approval_required_rate": 0.5804,
+      "resource_cost": 50.4,
+      "mean_episode_reward": -44.783,
+      "inference_latency_p50_ms": 0.0483,
+      "inference_latency_p95_ms": 0.1575,
+      "repeat_rate": 0.4273,
+      "peak_eligible": 0,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.6007,
+        "miss": -1.2149,
+        "false_positive": -0.0,
+        "disruption": -0.8842,
+        "action_cost": -0.0171,
+        "raw_total": -1.5154,
+        "clipped_total": -1.5155,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 350000000,
+          "ticks": 22,
+          "reward": -36.260000000000005,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000001,
+          "ticks": 55,
+          "reward": -116.35999999999997,
+          "unresolved": 11,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000002,
+          "ticks": 13,
+          "reward": -12.020000000000003,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000003,
+          "ticks": 11,
+          "reward": -8.55,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000004,
+          "ticks": 60,
+          "reward": -160.23999999999998,
+          "unresolved": 8,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350000005,
+          "ticks": 28,
+          "reward": -40.89,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000006,
+          "ticks": 32,
+          "reward": -39.84,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000007,
+          "ticks": 14,
+          "reward": -0.8700000000000019,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000008,
+          "ticks": 38,
+          "reward": -62.499999999999986,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000009,
+          "ticks": 45,
+          "reward": -25.82000000000001,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000010,
+          "ticks": 13,
+          "reward": -10.360000000000003,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000011,
+          "ticks": 58,
+          "reward": -93.53999999999999,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000012,
+          "ticks": 35,
+          "reward": -49.370000000000005,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000013,
+          "ticks": 10,
+          "reward": -5.44,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000014,
+          "ticks": 21,
+          "reward": -5.160000000000002,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000015,
+          "ticks": 23,
+          "reward": -24.53000000000001,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000016,
+          "ticks": 13,
+          "reward": -11.860000000000003,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000017,
+          "ticks": 26,
+          "reward": -7.500000000000002,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000018,
+          "ticks": 29,
+          "reward": -120.76999999999998,
+          "unresolved": 14,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000019,
+          "ticks": 45,
+          "reward": -63.78,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 19,
+          "ticks": 531,
+          "unresolved": 87,
+          "reward_per_tick": -1.385
+        },
+        "max_ticks": {
+          "episodes": 1,
+          "ticks": 60,
+          "unresolved": 8,
+          "reward_per_tick": -2.6707
+        }
+      },
+      "per_family_containment": {
+        "privilege_drift": {
+          "total": 81,
+          "contained": 46,
+          "detected": 46,
+          "containment_rate": 0.5679
+        },
+        "repeated_anomaly": {
+          "total": 70,
+          "contained": 56,
+          "detected": 56,
+          "containment_rate": 0.8
+        },
+        "service_degradation": {
+          "total": 86,
+          "contained": 40,
+          "detected": 40,
+          "containment_rate": 0.4651
+        }
+      }
+    }
+  },
+  {
+    "seed": 42,
+    "split": "test_known_variant",
+    "policy": "Recover",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 591,
+      "total_incidents": 237,
+      "confusion_matrix": {
+        "tp": 104,
+        "fp": 0,
+        "tn": 3137,
+        "fn": 896
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 383,
+        "defensive_outcomes": {
+          "executed": 104,
+          "approval_denied": 279
+        },
+        "proposals": {
+          "MONITOR": 116,
+          "RESTRICT_TEMP": 383,
+          "RESTORE": 92
+        },
+        "changed_defensive_actions": 279,
+        "uncontained_incidents": 96,
+        "repeated_proposals": 240,
+        "proposal_transitions": 571
+      },
+      "precision": 1.0,
+      "recall": 0.104,
+      "f1": 0.1884,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 1.2205,
+      "mean_ttr_ticks": 4.5541,
+      "undetected_incidents_censored": 110,
+      "unrecovered_incidents_censored": 163,
+      "miss_rate": 0.4051,
+      "mean_availability": 0.6,
+      "memory_hit_rate": 0.978,
+      "approval_required_rate": 0.6142,
+      "resource_cost": 60.0,
+      "mean_episode_reward": -41.253,
+      "inference_latency_p50_ms": 0.0542,
+      "inference_latency_p95_ms": 0.1263,
+      "repeat_rate": 0.4203,
+      "peak_eligible": 12,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.5964,
+        "miss": -1.2521,
+        "false_positive": -0.0,
+        "disruption": -0.72,
+        "action_cost": -0.0203,
+        "raw_total": -1.396,
+        "clipped_total": -1.396,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 350000000,
+          "ticks": 22,
+          "reward": -36.260000000000005,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000001,
+          "ticks": 55,
+          "reward": -93.89,
+          "unresolved": 11,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000002,
+          "ticks": 13,
+          "reward": -12.020000000000003,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000003,
+          "ticks": 11,
+          "reward": -8.55,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000004,
+          "ticks": 60,
+          "reward": -159.83999999999997,
+          "unresolved": 8,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350000005,
+          "ticks": 28,
+          "reward": -40.89,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000006,
+          "ticks": 32,
+          "reward": -29.140000000000004,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000007,
+          "ticks": 14,
+          "reward": -0.8700000000000019,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000008,
+          "ticks": 38,
+          "reward": -48.73,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000009,
+          "ticks": 45,
+          "reward": -18.16000000000001,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000010,
+          "ticks": 13,
+          "reward": -10.360000000000003,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000011,
+          "ticks": 58,
+          "reward": -83.25999999999999,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000012,
+          "ticks": 35,
+          "reward": -28.95,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000013,
+          "ticks": 10,
+          "reward": -5.44,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000014,
+          "ticks": 21,
+          "reward": -20.160000000000004,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000015,
+          "ticks": 23,
+          "reward": -26.960000000000004,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000016,
+          "ticks": 13,
+          "reward": -11.860000000000003,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000017,
+          "ticks": 26,
+          "reward": -5.780000000000002,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000018,
+          "ticks": 29,
+          "reward": -120.76999999999998,
+          "unresolved": 14,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000019,
+          "ticks": 45,
+          "reward": -63.17,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 19,
+          "ticks": 531,
+          "unresolved": 88,
+          "reward_per_tick": -1.2528
+        },
+        "max_ticks": {
+          "episodes": 1,
+          "ticks": 60,
+          "unresolved": 8,
+          "reward_per_tick": -2.664
+        }
+      },
+      "same_state_memory": {
+        "all": {
+          "ticks": 591,
+          "changed": 0,
+          "change_rate": 0.0,
+          "hits": 578,
+          "changed_on_hit": 0,
+          "change_rate_on_hit": 0.0
+        },
+        "repeated_anomaly": {
+          "ticks": 70,
+          "changed": 0,
+          "change_rate": 0.0,
+          "hits": 70,
+          "changed_on_hit": 0,
+          "change_rate_on_hit": 0.0
+        }
+      },
+      "per_family_containment": {
+        "privilege_drift": {
+          "total": 81,
+          "contained": 46,
+          "detected": 46,
+          "containment_rate": 0.5679
+        },
+        "repeated_anomaly": {
+          "total": 70,
+          "contained": 56,
+          "detected": 56,
+          "containment_rate": 0.8
+        },
+        "service_degradation": {
+          "total": 86,
+          "contained": 39,
+          "detected": 39,
+          "containment_rate": 0.4535
+        }
+      }
+    }
+  },
+  {
+    "seed": 42,
+    "split": "test_known_variant",
+    "policy": "Recover_off",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 591,
+      "total_incidents": 237,
+      "confusion_matrix": {
+        "tp": 104,
+        "fp": 0,
+        "tn": 3137,
+        "fn": 896
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 383,
+        "defensive_outcomes": {
+          "executed": 104,
+          "approval_denied": 279
+        },
+        "proposals": {
+          "MONITOR": 116,
+          "RESTRICT_TEMP": 383,
+          "RESTORE": 92
+        },
+        "changed_defensive_actions": 279,
+        "uncontained_incidents": 96,
+        "repeated_proposals": 240,
+        "proposal_transitions": 571
+      },
+      "precision": 1.0,
+      "recall": 0.104,
+      "f1": 0.1884,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 1.2205,
+      "mean_ttr_ticks": 4.5541,
+      "undetected_incidents_censored": 110,
+      "unrecovered_incidents_censored": 163,
+      "miss_rate": 0.4051,
+      "mean_availability": 0.6,
+      "memory_hit_rate": 0.0,
+      "approval_required_rate": 0.6142,
+      "resource_cost": 60.0,
+      "mean_episode_reward": -41.253,
+      "inference_latency_p50_ms": 0.0498,
+      "inference_latency_p95_ms": 0.1094,
+      "repeat_rate": 0.4203,
+      "peak_eligible": 0,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.5964,
+        "miss": -1.2521,
+        "false_positive": -0.0,
+        "disruption": -0.72,
+        "action_cost": -0.0203,
+        "raw_total": -1.396,
+        "clipped_total": -1.396,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 350000000,
+          "ticks": 22,
+          "reward": -36.260000000000005,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000001,
+          "ticks": 55,
+          "reward": -93.89,
+          "unresolved": 11,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000002,
+          "ticks": 13,
+          "reward": -12.020000000000003,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000003,
+          "ticks": 11,
+          "reward": -8.55,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000004,
+          "ticks": 60,
+          "reward": -159.83999999999997,
+          "unresolved": 8,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350000005,
+          "ticks": 28,
+          "reward": -40.89,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000006,
+          "ticks": 32,
+          "reward": -29.140000000000004,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000007,
+          "ticks": 14,
+          "reward": -0.8700000000000019,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000008,
+          "ticks": 38,
+          "reward": -48.73,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000009,
+          "ticks": 45,
+          "reward": -18.16000000000001,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000010,
+          "ticks": 13,
+          "reward": -10.360000000000003,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000011,
+          "ticks": 58,
+          "reward": -83.25999999999999,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000012,
+          "ticks": 35,
+          "reward": -28.95,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000013,
+          "ticks": 10,
+          "reward": -5.44,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000014,
+          "ticks": 21,
+          "reward": -20.160000000000004,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000015,
+          "ticks": 23,
+          "reward": -26.960000000000004,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000016,
+          "ticks": 13,
+          "reward": -11.860000000000003,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000017,
+          "ticks": 26,
+          "reward": -5.780000000000002,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000018,
+          "ticks": 29,
+          "reward": -120.76999999999998,
+          "unresolved": 14,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350000019,
+          "ticks": 45,
+          "reward": -63.17,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 19,
+          "ticks": 531,
+          "unresolved": 88,
+          "reward_per_tick": -1.2528
+        },
+        "max_ticks": {
+          "episodes": 1,
+          "ticks": 60,
+          "unresolved": 8,
+          "reward_per_tick": -2.664
+        }
+      },
+      "per_family_containment": {
+        "privilege_drift": {
+          "total": 81,
+          "contained": 46,
+          "detected": 46,
+          "containment_rate": 0.5679
+        },
+        "repeated_anomaly": {
+          "total": 70,
+          "contained": 56,
+          "detected": 56,
+          "containment_rate": 0.8
+        },
+        "service_degradation": {
+          "total": 86,
+          "contained": 39,
+          "detected": 39,
+          "containment_rate": 0.4535
+        }
+      }
+    }
+  },
+  {
+    "seed": 42,
+    "split": "test_novel",
+    "policy": "Rank_off",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 578,
+      "total_incidents": 226,
+      "confusion_matrix": {
+        "tp": 148,
+        "fp": 0,
+        "tn": 3433,
+        "fn": 465
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 299,
+        "defensive_outcomes": {
+          "executed": 148,
+          "approval_denied": 151
+        },
+        "proposals": {
+          "MONITOR": 225,
+          "RESTRICT_TEMP": 299,
+          "RESTORE": 54
+        },
+        "changed_defensive_actions": 151,
+        "uncontained_incidents": 52,
+        "repeated_proposals": 180,
+        "proposal_transitions": 558
+      },
+      "precision": 1.0,
+      "recall": 0.2414,
+      "f1": 0.3889,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 0.7964,
+      "mean_ttr_ticks": 3.3364,
+      "undetected_incidents_censored": 59,
+      "unrecovered_incidents_censored": 119,
+      "miss_rate": 0.2301,
+      "mean_availability": 0.6318,
+      "memory_hit_rate": 0.0,
+      "approval_required_rate": 0.4446,
+      "resource_cost": 70.0,
+      "mean_episode_reward": -12.802,
+      "inference_latency_p50_ms": 0.0448,
+      "inference_latency_p95_ms": 0.1002,
+      "repeat_rate": 0.3226,
+      "peak_eligible": 0,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.7526,
+        "miss": -0.5087,
+        "false_positive": -0.0,
+        "disruption": -0.6627,
+        "action_cost": -0.0242,
+        "raw_total": -0.443,
+        "clipped_total": -0.443,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 450000000,
+          "ticks": 25,
+          "reward": 1.459999999999999,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000001,
+          "ticks": 32,
+          "reward": -6.800000000000007,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000002,
+          "ticks": 26,
+          "reward": -25.240000000000006,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000003,
+          "ticks": 33,
+          "reward": -15.140000000000004,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000004,
+          "ticks": 27,
+          "reward": 2.439999999999997,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000005,
+          "ticks": 16,
+          "reward": -2.0800000000000014,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000006,
+          "ticks": 52,
+          "reward": -17.94000000000001,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000007,
+          "ticks": 60,
+          "reward": -97.69999999999997,
+          "unresolved": 5,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 450000008,
+          "ticks": 36,
+          "reward": -10.380000000000006,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000009,
+          "ticks": 42,
+          "reward": 3.8799999999999963,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000010,
+          "ticks": 22,
+          "reward": -0.6200000000000028,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000011,
+          "ticks": 31,
+          "reward": 1.319999999999997,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000012,
+          "ticks": 20,
+          "reward": -4.020000000000002,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000013,
+          "ticks": 59,
+          "reward": -45.280000000000015,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000014,
+          "ticks": 8,
+          "reward": -3.7400000000000007,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000015,
+          "ticks": 15,
+          "reward": -14.100000000000001,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000016,
+          "ticks": 21,
+          "reward": -9.62,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000017,
+          "ticks": 11,
+          "reward": -7.800000000000002,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000018,
+          "ticks": 21,
+          "reward": -4.400000000000004,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000019,
+          "ticks": 21,
+          "reward": -0.2800000000000038,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 19,
+          "ticks": 518,
+          "unresolved": 47,
+          "reward_per_tick": -0.3057
+        },
+        "max_ticks": {
+          "episodes": 1,
+          "ticks": 60,
+          "unresolved": 5,
+          "reward_per_tick": -1.6283
+        }
+      },
+      "per_family_containment": {
+        "novel_burst": {
+          "total": 226,
+          "contained": 174,
+          "detected": 174,
+          "containment_rate": 0.7699
+        }
+      }
+    }
+  },
+  {
+    "seed": 42,
+    "split": "test_novel",
+    "policy": "Recover",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 578,
+      "total_incidents": 226,
+      "confusion_matrix": {
+        "tp": 147,
+        "fp": 0,
+        "tn": 3427,
+        "fn": 472
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 300,
+        "defensive_outcomes": {
+          "executed": 147,
+          "approval_denied": 153
+        },
+        "proposals": {
+          "MONITOR": 192,
+          "RESTRICT_TEMP": 300,
+          "RESTORE": 86
+        },
+        "changed_defensive_actions": 153,
+        "uncontained_incidents": 53,
+        "repeated_proposals": 167,
+        "proposal_transitions": 558
+      },
+      "precision": 1.0,
+      "recall": 0.2375,
+      "f1": 0.3838,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 0.8253,
+      "mean_ttr_ticks": 3.6293,
+      "undetected_incidents_censored": 60,
+      "unrecovered_incidents_censored": 110,
+      "miss_rate": 0.2345,
+      "mean_availability": 0.7003,
+      "memory_hit_rate": 0.9758,
+      "approval_required_rate": 0.4689,
+      "resource_cost": 76.0,
+      "mean_episode_reward": -9.623,
+      "inference_latency_p50_ms": 0.0536,
+      "inference_latency_p95_ms": 0.113,
+      "repeat_rate": 0.2993,
+      "peak_eligible": 12,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.7483,
+        "miss": -0.5156,
+        "false_positive": -0.0,
+        "disruption": -0.5394,
+        "action_cost": -0.0263,
+        "raw_total": -0.333,
+        "clipped_total": -0.333,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 450000000,
+          "ticks": 25,
+          "reward": 1.459999999999999,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000001,
+          "ticks": 32,
+          "reward": 3.919999999999998,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000002,
+          "ticks": 26,
+          "reward": -16.760000000000005,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000003,
+          "ticks": 33,
+          "reward": -7.440000000000007,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000004,
+          "ticks": 27,
+          "reward": 2.439999999999997,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000005,
+          "ticks": 16,
+          "reward": -2.0800000000000014,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000006,
+          "ticks": 52,
+          "reward": -1.580000000000007,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000007,
+          "ticks": 60,
+          "reward": -77.78,
+          "unresolved": 5,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 450000008,
+          "ticks": 36,
+          "reward": -10.460000000000004,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000009,
+          "ticks": 42,
+          "reward": 3.839999999999997,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000010,
+          "ticks": 22,
+          "reward": -0.6200000000000028,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000011,
+          "ticks": 31,
+          "reward": 1.319999999999997,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000012,
+          "ticks": 20,
+          "reward": -4.020000000000002,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000013,
+          "ticks": 59,
+          "reward": -44.60000000000001,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000014,
+          "ticks": 8,
+          "reward": -3.7400000000000007,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000015,
+          "ticks": 15,
+          "reward": -14.100000000000001,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000016,
+          "ticks": 21,
+          "reward": -9.78,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000017,
+          "ticks": 11,
+          "reward": -7.800000000000002,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000018,
+          "ticks": 21,
+          "reward": -4.400000000000004,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000019,
+          "ticks": 21,
+          "reward": -0.2800000000000038,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 19,
+          "ticks": 518,
+          "unresolved": 48,
+          "reward_per_tick": -0.2214
+        },
+        "max_ticks": {
+          "episodes": 1,
+          "ticks": 60,
+          "unresolved": 5,
+          "reward_per_tick": -1.2963
+        }
+      },
+      "same_state_memory": {
+        "all": {
+          "ticks": 578,
+          "changed": 0,
+          "change_rate": 0.0,
+          "hits": 564,
+          "changed_on_hit": 0,
+          "change_rate_on_hit": 0.0
+        },
+        "repeated_anomaly": {
+          "ticks": 0,
+          "changed": 0,
+          "change_rate": null,
+          "hits": 0,
+          "changed_on_hit": 0,
+          "change_rate_on_hit": null
+        }
+      },
+      "per_family_containment": {
+        "novel_burst": {
+          "total": 226,
+          "contained": 173,
+          "detected": 173,
+          "containment_rate": 0.7655
+        }
+      }
+    }
+  },
+  {
+    "seed": 42,
+    "split": "test_novel",
+    "policy": "Recover_off",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 578,
+      "total_incidents": 226,
+      "confusion_matrix": {
+        "tp": 147,
+        "fp": 0,
+        "tn": 3427,
+        "fn": 472
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 300,
+        "defensive_outcomes": {
+          "executed": 147,
+          "approval_denied": 153
+        },
+        "proposals": {
+          "MONITOR": 192,
+          "RESTRICT_TEMP": 300,
+          "RESTORE": 86
+        },
+        "changed_defensive_actions": 153,
+        "uncontained_incidents": 53,
+        "repeated_proposals": 167,
+        "proposal_transitions": 558
+      },
+      "precision": 1.0,
+      "recall": 0.2375,
+      "f1": 0.3838,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 0.8253,
+      "mean_ttr_ticks": 3.6293,
+      "undetected_incidents_censored": 60,
+      "unrecovered_incidents_censored": 110,
+      "miss_rate": 0.2345,
+      "mean_availability": 0.7003,
+      "memory_hit_rate": 0.0,
+      "approval_required_rate": 0.4689,
+      "resource_cost": 76.0,
+      "mean_episode_reward": -9.623,
+      "inference_latency_p50_ms": 0.0512,
+      "inference_latency_p95_ms": 0.1006,
+      "repeat_rate": 0.2993,
+      "peak_eligible": 0,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.7483,
+        "miss": -0.5156,
+        "false_positive": -0.0,
+        "disruption": -0.5394,
+        "action_cost": -0.0263,
+        "raw_total": -0.333,
+        "clipped_total": -0.333,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 450000000,
+          "ticks": 25,
+          "reward": 1.459999999999999,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000001,
+          "ticks": 32,
+          "reward": 3.919999999999998,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000002,
+          "ticks": 26,
+          "reward": -16.760000000000005,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000003,
+          "ticks": 33,
+          "reward": -7.440000000000007,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000004,
+          "ticks": 27,
+          "reward": 2.439999999999997,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000005,
+          "ticks": 16,
+          "reward": -2.0800000000000014,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000006,
+          "ticks": 52,
+          "reward": -1.580000000000007,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000007,
+          "ticks": 60,
+          "reward": -77.78,
+          "unresolved": 5,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 450000008,
+          "ticks": 36,
+          "reward": -10.460000000000004,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000009,
+          "ticks": 42,
+          "reward": 3.839999999999997,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000010,
+          "ticks": 22,
+          "reward": -0.6200000000000028,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000011,
+          "ticks": 31,
+          "reward": 1.319999999999997,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000012,
+          "ticks": 20,
+          "reward": -4.020000000000002,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000013,
+          "ticks": 59,
+          "reward": -44.60000000000001,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000014,
+          "ticks": 8,
+          "reward": -3.7400000000000007,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000015,
+          "ticks": 15,
+          "reward": -14.100000000000001,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000016,
+          "ticks": 21,
+          "reward": -9.78,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000017,
+          "ticks": 11,
+          "reward": -7.800000000000002,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000018,
+          "ticks": 21,
+          "reward": -4.400000000000004,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450000019,
+          "ticks": 21,
+          "reward": -0.2800000000000038,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 19,
+          "ticks": 518,
+          "unresolved": 48,
+          "reward_per_tick": -0.2214
+        },
+        "max_ticks": {
+          "episodes": 1,
+          "ticks": 60,
+          "unresolved": 5,
+          "reward_per_tick": -1.2963
+        }
+      },
+      "per_family_containment": {
+        "novel_burst": {
+          "total": 226,
+          "contained": 173,
+          "detected": 173,
+          "containment_rate": 0.7655
+        }
+      }
+    }
+  },
+  {
+    "seed": 43,
+    "split": "test_known_variant",
+    "policy": "Rank_off",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 670,
+      "total_incidents": 267,
+      "confusion_matrix": {
+        "tp": 134,
+        "fp": 0,
+        "tn": 3694,
+        "fn": 862
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 405,
+        "defensive_outcomes": {
+          "executed": 134,
+          "approval_denied": 270,
+          "response_skipped": 1
+        },
+        "proposals": {
+          "RESTRICT_TEMP": 405,
+          "MONITOR": 214,
+          "RESTORE": 51
+        },
+        "changed_defensive_actions": 271,
+        "uncontained_incidents": 77,
+        "repeated_proposals": 255,
+        "proposal_transitions": 650
+      },
+      "precision": 1.0,
+      "recall": 0.1345,
+      "f1": 0.2371,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 1.1686,
+      "mean_ttr_ticks": 6.1099,
+      "undetected_incidents_censored": 95,
+      "unrecovered_incidents_censored": 176,
+      "miss_rate": 0.2884,
+      "mean_availability": 0.4556,
+      "memory_hit_rate": 0.0,
+      "approval_required_rate": 0.5642,
+      "resource_cost": 63.8,
+      "mean_episode_reward": -41.7635,
+      "inference_latency_p50_ms": 0.0436,
+      "inference_latency_p95_ms": 0.1046,
+      "repeat_rate": 0.3923,
+      "peak_eligible": 0,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.709,
+        "miss": -0.9493,
+        "false_positive": -0.0,
+        "disruption": -0.9799,
+        "action_cost": -0.019,
+        "raw_total": -1.2393,
+        "clipped_total": -1.2467,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 350100000,
+          "ticks": 60,
+          "reward": -49.53000000000001,
+          "unresolved": 1,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350100001,
+          "ticks": 26,
+          "reward": -7.960000000000003,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100002,
+          "ticks": 11,
+          "reward": -2.4000000000000012,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100003,
+          "ticks": 29,
+          "reward": -34.10000000000001,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100004,
+          "ticks": 30,
+          "reward": -69.56,
+          "unresolved": 9,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100005,
+          "ticks": 31,
+          "reward": -49.63,
+          "unresolved": 8,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100006,
+          "ticks": 46,
+          "reward": -103.36,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100007,
+          "ticks": 25,
+          "reward": -14.670000000000005,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100008,
+          "ticks": 50,
+          "reward": -47.19,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100009,
+          "ticks": 29,
+          "reward": -75.83999999999999,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100010,
+          "ticks": 27,
+          "reward": -52.16,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100011,
+          "ticks": 48,
+          "reward": -22.630000000000003,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100012,
+          "ticks": 17,
+          "reward": -0.04000000000000048,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100013,
+          "ticks": 60,
+          "reward": -103.65999999999997,
+          "unresolved": 1,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350100014,
+          "ticks": 36,
+          "reward": -20.790000000000003,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100015,
+          "ticks": 38,
+          "reward": -78.61999999999999,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100016,
+          "ticks": 25,
+          "reward": -27.840000000000007,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100017,
+          "ticks": 16,
+          "reward": -0.05000000000000426,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100018,
+          "ticks": 57,
+          "reward": -67.52,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100019,
+          "ticks": 9,
+          "reward": -7.720000000000001,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 18,
+          "ticks": 550,
+          "unresolved": 75,
+          "reward_per_tick": -1.2401
+        },
+        "max_ticks": {
+          "episodes": 2,
+          "ticks": 120,
+          "unresolved": 2,
+          "reward_per_tick": -1.2766
+        }
+      },
+      "per_family_containment": {
+        "privilege_drift": {
+          "total": 96,
+          "contained": 60,
+          "detected": 60,
+          "containment_rate": 0.625
+        },
+        "repeated_anomaly": {
+          "total": 100,
+          "contained": 85,
+          "detected": 85,
+          "containment_rate": 0.85
+        },
+        "service_degradation": {
+          "total": 71,
+          "contained": 45,
+          "detected": 45,
+          "containment_rate": 0.6338
+        }
+      }
+    }
+  },
+  {
+    "seed": 43,
+    "split": "test_known_variant",
+    "policy": "Recover",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 670,
+      "total_incidents": 267,
+      "confusion_matrix": {
+        "tp": 133,
+        "fp": 0,
+        "tn": 3669,
+        "fn": 888
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 408,
+        "defensive_outcomes": {
+          "executed": 133,
+          "approval_denied": 275
+        },
+        "proposals": {
+          "RESTRICT_TEMP": 408,
+          "MONITOR": 140,
+          "RESTORE": 122
+        },
+        "changed_defensive_actions": 275,
+        "uncontained_incidents": 78,
+        "repeated_proposals": 237,
+        "proposal_transitions": 650
+      },
+      "precision": 1.0,
+      "recall": 0.1303,
+      "f1": 0.2306,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 1.2105,
+      "mean_ttr_ticks": 7.9593,
+      "undetected_incidents_censored": 96,
+      "unrecovered_incidents_censored": 144,
+      "miss_rate": 0.2921,
+      "mean_availability": 0.569,
+      "memory_hit_rate": 0.9358,
+      "approval_required_rate": 0.5731,
+      "resource_cost": 77.6,
+      "mean_episode_reward": -36.0865,
+      "inference_latency_p50_ms": 0.0537,
+      "inference_latency_p95_ms": 0.1218,
+      "repeat_rate": 0.3646,
+      "peak_eligible": 18,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.7052,
+        "miss": -0.9761,
+        "false_positive": -0.0,
+        "disruption": -0.7757,
+        "action_cost": -0.0232,
+        "raw_total": -1.0698,
+        "clipped_total": -1.0772,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 350100000,
+          "ticks": 60,
+          "reward": -42.030000000000015,
+          "unresolved": 1,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350100001,
+          "ticks": 26,
+          "reward": -7.960000000000003,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100002,
+          "ticks": 11,
+          "reward": -2.4000000000000012,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100003,
+          "ticks": 29,
+          "reward": -19.820000000000004,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100004,
+          "ticks": 30,
+          "reward": -66.72,
+          "unresolved": 9,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100005,
+          "ticks": 31,
+          "reward": -40.83,
+          "unresolved": 8,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100006,
+          "ticks": 46,
+          "reward": -99.92,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100007,
+          "ticks": 25,
+          "reward": -13.630000000000003,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100008,
+          "ticks": 50,
+          "reward": -49.04,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100009,
+          "ticks": 29,
+          "reward": -71.11999999999999,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100010,
+          "ticks": 27,
+          "reward": -39.77,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100011,
+          "ticks": 48,
+          "reward": -19.78000000000001,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100012,
+          "ticks": 17,
+          "reward": -0.04000000000000048,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100013,
+          "ticks": 60,
+          "reward": -85.71999999999998,
+          "unresolved": 1,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350100014,
+          "ticks": 36,
+          "reward": -16.229999999999997,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100015,
+          "ticks": 38,
+          "reward": -74.67999999999999,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100016,
+          "ticks": 25,
+          "reward": -22.030000000000005,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100017,
+          "ticks": 16,
+          "reward": -0.05000000000000426,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100018,
+          "ticks": 57,
+          "reward": -42.24000000000001,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100019,
+          "ticks": 9,
+          "reward": -7.720000000000001,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 18,
+          "ticks": 550,
+          "unresolved": 76,
+          "reward_per_tick": -1.08
+        },
+        "max_ticks": {
+          "episodes": 2,
+          "ticks": 120,
+          "unresolved": 2,
+          "reward_per_tick": -1.0646
+        }
+      },
+      "same_state_memory": {
+        "all": {
+          "ticks": 670,
+          "changed": 0,
+          "change_rate": 0.0,
+          "hits": 627,
+          "changed_on_hit": 0,
+          "change_rate_on_hit": 0.0
+        },
+        "repeated_anomaly": {
+          "ticks": 100,
+          "changed": 0,
+          "change_rate": 0.0,
+          "hits": 100,
+          "changed_on_hit": 0,
+          "change_rate_on_hit": 0.0
+        }
+      },
+      "per_family_containment": {
+        "privilege_drift": {
+          "total": 96,
+          "contained": 60,
+          "detected": 60,
+          "containment_rate": 0.625
+        },
+        "repeated_anomaly": {
+          "total": 100,
+          "contained": 85,
+          "detected": 85,
+          "containment_rate": 0.85
+        },
+        "service_degradation": {
+          "total": 71,
+          "contained": 44,
+          "detected": 44,
+          "containment_rate": 0.6197
+        }
+      }
+    }
+  },
+  {
+    "seed": 43,
+    "split": "test_known_variant",
+    "policy": "Recover_off",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 670,
+      "total_incidents": 267,
+      "confusion_matrix": {
+        "tp": 133,
+        "fp": 0,
+        "tn": 3669,
+        "fn": 888
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 408,
+        "defensive_outcomes": {
+          "executed": 133,
+          "approval_denied": 275
+        },
+        "proposals": {
+          "RESTRICT_TEMP": 408,
+          "MONITOR": 140,
+          "RESTORE": 122
+        },
+        "changed_defensive_actions": 275,
+        "uncontained_incidents": 78,
+        "repeated_proposals": 237,
+        "proposal_transitions": 650
+      },
+      "precision": 1.0,
+      "recall": 0.1303,
+      "f1": 0.2306,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 1.2105,
+      "mean_ttr_ticks": 7.9593,
+      "undetected_incidents_censored": 96,
+      "unrecovered_incidents_censored": 144,
+      "miss_rate": 0.2921,
+      "mean_availability": 0.569,
+      "memory_hit_rate": 0.0,
+      "approval_required_rate": 0.5731,
+      "resource_cost": 77.6,
+      "mean_episode_reward": -36.0865,
+      "inference_latency_p50_ms": 0.0546,
+      "inference_latency_p95_ms": 0.1525,
+      "repeat_rate": 0.3646,
+      "peak_eligible": 0,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.7052,
+        "miss": -0.9761,
+        "false_positive": -0.0,
+        "disruption": -0.7757,
+        "action_cost": -0.0232,
+        "raw_total": -1.0698,
+        "clipped_total": -1.0772,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 350100000,
+          "ticks": 60,
+          "reward": -42.030000000000015,
+          "unresolved": 1,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350100001,
+          "ticks": 26,
+          "reward": -7.960000000000003,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100002,
+          "ticks": 11,
+          "reward": -2.4000000000000012,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100003,
+          "ticks": 29,
+          "reward": -19.820000000000004,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100004,
+          "ticks": 30,
+          "reward": -66.72,
+          "unresolved": 9,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100005,
+          "ticks": 31,
+          "reward": -40.83,
+          "unresolved": 8,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100006,
+          "ticks": 46,
+          "reward": -99.92,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100007,
+          "ticks": 25,
+          "reward": -13.630000000000003,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100008,
+          "ticks": 50,
+          "reward": -49.04,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100009,
+          "ticks": 29,
+          "reward": -71.11999999999999,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100010,
+          "ticks": 27,
+          "reward": -39.77,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100011,
+          "ticks": 48,
+          "reward": -19.78000000000001,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100012,
+          "ticks": 17,
+          "reward": -0.04000000000000048,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100013,
+          "ticks": 60,
+          "reward": -85.71999999999998,
+          "unresolved": 1,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350100014,
+          "ticks": 36,
+          "reward": -16.229999999999997,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100015,
+          "ticks": 38,
+          "reward": -74.67999999999999,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100016,
+          "ticks": 25,
+          "reward": -22.030000000000005,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100017,
+          "ticks": 16,
+          "reward": -0.05000000000000426,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100018,
+          "ticks": 57,
+          "reward": -42.24000000000001,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350100019,
+          "ticks": 9,
+          "reward": -7.720000000000001,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 18,
+          "ticks": 550,
+          "unresolved": 76,
+          "reward_per_tick": -1.08
+        },
+        "max_ticks": {
+          "episodes": 2,
+          "ticks": 120,
+          "unresolved": 2,
+          "reward_per_tick": -1.0646
+        }
+      },
+      "per_family_containment": {
+        "privilege_drift": {
+          "total": 96,
+          "contained": 60,
+          "detected": 60,
+          "containment_rate": 0.625
+        },
+        "repeated_anomaly": {
+          "total": 100,
+          "contained": 85,
+          "detected": 85,
+          "containment_rate": 0.85
+        },
+        "service_degradation": {
+          "total": 71,
+          "contained": 44,
+          "detected": 44,
+          "containment_rate": 0.6197
+        }
+      }
+    }
+  },
+  {
+    "seed": 43,
+    "split": "test_novel",
+    "policy": "Rank_off",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 693,
+      "total_incidents": 274,
+      "confusion_matrix": {
+        "tp": 195,
+        "fp": 0,
+        "tn": 4158,
+        "fn": 498
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 334,
+        "defensive_outcomes": {
+          "executed": 195,
+          "approval_denied": 138,
+          "response_skipped": 1
+        },
+        "proposals": {
+          "MONITOR": 280,
+          "RESTRICT_TEMP": 334,
+          "RESTORE": 79
+        },
+        "changed_defensive_actions": 139,
+        "uncontained_incidents": 51,
+        "repeated_proposals": 188,
+        "proposal_transitions": 673
+      },
+      "precision": 1.0,
+      "recall": 0.2814,
+      "f1": 0.4392,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 0.6406,
+      "mean_ttr_ticks": 4.9769,
+      "undetected_incidents_censored": 57,
+      "unrecovered_incidents_censored": 101,
+      "miss_rate": 0.1861,
+      "mean_availability": 0.6127,
+      "memory_hit_rate": 0.0,
+      "approval_required_rate": 0.3752,
+      "resource_cost": 93.8,
+      "mean_episode_reward": -12.919,
+      "inference_latency_p50_ms": 0.0471,
+      "inference_latency_p95_ms": 0.1258,
+      "repeat_rate": 0.2793,
+      "peak_eligible": 0,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.8045,
+        "miss": -0.4531,
+        "false_positive": -0.0,
+        "disruption": -0.6971,
+        "action_cost": -0.0271,
+        "raw_total": -0.3728,
+        "clipped_total": -0.3728,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 450100000,
+          "ticks": 33,
+          "reward": -5.6200000000000045,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100001,
+          "ticks": 28,
+          "reward": 1.7999999999999972,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100002,
+          "ticks": 38,
+          "reward": 6.399999999999993,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100003,
+          "ticks": 49,
+          "reward": -25.140000000000008,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100004,
+          "ticks": 33,
+          "reward": -22.08000000000001,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100005,
+          "ticks": 28,
+          "reward": 0.4399999999999977,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100006,
+          "ticks": 25,
+          "reward": 1.0799999999999976,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100007,
+          "ticks": 41,
+          "reward": -4.680000000000004,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100008,
+          "ticks": 50,
+          "reward": -42.280000000000015,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100009,
+          "ticks": 19,
+          "reward": -2.0200000000000027,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100010,
+          "ticks": 17,
+          "reward": -1.3000000000000034,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100011,
+          "ticks": 40,
+          "reward": 12.98,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100012,
+          "ticks": 30,
+          "reward": -17.420000000000005,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100013,
+          "ticks": 60,
+          "reward": -42.16000000000001,
+          "unresolved": 5,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 450100014,
+          "ticks": 31,
+          "reward": -1.8800000000000034,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100015,
+          "ticks": 24,
+          "reward": -18.28,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100016,
+          "ticks": 58,
+          "reward": -76.99999999999999,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100017,
+          "ticks": 12,
+          "reward": -0.8400000000000021,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100018,
+          "ticks": 52,
+          "reward": -27.160000000000007,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100019,
+          "ticks": 25,
+          "reward": 6.779999999999997,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 19,
+          "ticks": 633,
+          "unresolved": 46,
+          "reward_per_tick": -0.3416
+        },
+        "max_ticks": {
+          "episodes": 1,
+          "ticks": 60,
+          "unresolved": 5,
+          "reward_per_tick": -0.7027
+        }
+      },
+      "per_family_containment": {
+        "novel_burst": {
+          "total": 274,
+          "contained": 223,
+          "detected": 223,
+          "containment_rate": 0.8139
+        }
+      }
+    }
+  },
+  {
+    "seed": 43,
+    "split": "test_novel",
+    "policy": "Recover",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 693,
+      "total_incidents": 274,
+      "confusion_matrix": {
+        "tp": 195,
+        "fp": 0,
+        "tn": 4158,
+        "fn": 498
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 335,
+        "defensive_outcomes": {
+          "executed": 195,
+          "approval_denied": 139,
+          "response_skipped": 1
+        },
+        "proposals": {
+          "MONITOR": 231,
+          "RESTRICT_TEMP": 335,
+          "RESTORE": 127
+        },
+        "changed_defensive_actions": 140,
+        "uncontained_incidents": 51,
+        "repeated_proposals": 180,
+        "proposal_transitions": 673
+      },
+      "precision": 1.0,
+      "recall": 0.2814,
+      "f1": 0.4392,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 0.6406,
+      "mean_ttr_ticks": 3.838,
+      "undetected_incidents_censored": 57,
+      "unrecovered_incidents_censored": 95,
+      "miss_rate": 0.1861,
+      "mean_availability": 0.7131,
+      "memory_hit_rate": 0.8918,
+      "approval_required_rate": 0.4084,
+      "resource_cost": 103.4,
+      "mean_episode_reward": -6.751,
+      "inference_latency_p50_ms": 0.0547,
+      "inference_latency_p95_ms": 0.14,
+      "repeat_rate": 0.2675,
+      "peak_eligible": 18,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.8045,
+        "miss": -0.4531,
+        "false_positive": -0.0,
+        "disruption": -0.5164,
+        "action_cost": -0.0298,
+        "raw_total": -0.1948,
+        "clipped_total": -0.1948,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 450100000,
+          "ticks": 33,
+          "reward": -5.6200000000000045,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100001,
+          "ticks": 28,
+          "reward": 2.4799999999999978,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100002,
+          "ticks": 38,
+          "reward": 9.92,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100003,
+          "ticks": 49,
+          "reward": -5.8600000000000065,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100004,
+          "ticks": 33,
+          "reward": -16.480000000000008,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100005,
+          "ticks": 28,
+          "reward": 0.4399999999999977,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100006,
+          "ticks": 25,
+          "reward": 1.0799999999999976,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100007,
+          "ticks": 41,
+          "reward": 0.039999999999996705,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100008,
+          "ticks": 50,
+          "reward": -18.720000000000006,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100009,
+          "ticks": 19,
+          "reward": -2.0200000000000027,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100010,
+          "ticks": 17,
+          "reward": -1.3000000000000034,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100011,
+          "ticks": 40,
+          "reward": 12.98,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100012,
+          "ticks": 30,
+          "reward": -9.580000000000004,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100013,
+          "ticks": 60,
+          "reward": -25.240000000000002,
+          "unresolved": 5,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 450100014,
+          "ticks": 31,
+          "reward": -1.8800000000000034,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100015,
+          "ticks": 24,
+          "reward": -11.880000000000003,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100016,
+          "ticks": 58,
+          "reward": -64.32,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100017,
+          "ticks": 12,
+          "reward": -0.8400000000000021,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100018,
+          "ticks": 52,
+          "reward": -5.720000000000003,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100019,
+          "ticks": 25,
+          "reward": 7.499999999999997,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 19,
+          "ticks": 633,
+          "unresolved": 46,
+          "reward_per_tick": -0.1734
+        },
+        "max_ticks": {
+          "episodes": 1,
+          "ticks": 60,
+          "unresolved": 5,
+          "reward_per_tick": -0.4207
+        }
+      },
+      "same_state_memory": {
+        "all": {
+          "ticks": 693,
+          "changed": 1,
+          "change_rate": 0.0014,
+          "hits": 618,
+          "changed_on_hit": 1,
+          "change_rate_on_hit": 0.0016
+        },
+        "repeated_anomaly": {
+          "ticks": 0,
+          "changed": 0,
+          "change_rate": null,
+          "hits": 0,
+          "changed_on_hit": 0,
+          "change_rate_on_hit": null
+        }
+      },
+      "per_family_containment": {
+        "novel_burst": {
+          "total": 274,
+          "contained": 223,
+          "detected": 223,
+          "containment_rate": 0.8139
+        }
+      }
+    }
+  },
+  {
+    "seed": 43,
+    "split": "test_novel",
+    "policy": "Recover_off",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 693,
+      "total_incidents": 274,
+      "confusion_matrix": {
+        "tp": 195,
+        "fp": 0,
+        "tn": 4158,
+        "fn": 498
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 334,
+        "defensive_outcomes": {
+          "executed": 195,
+          "approval_denied": 138,
+          "response_skipped": 1
+        },
+        "proposals": {
+          "MONITOR": 232,
+          "RESTRICT_TEMP": 334,
+          "RESTORE": 127
+        },
+        "changed_defensive_actions": 139,
+        "uncontained_incidents": 51,
+        "repeated_proposals": 182,
+        "proposal_transitions": 673
+      },
+      "precision": 1.0,
+      "recall": 0.2814,
+      "f1": 0.4392,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 0.6406,
+      "mean_ttr_ticks": 3.838,
+      "undetected_incidents_censored": 57,
+      "unrecovered_incidents_censored": 95,
+      "miss_rate": 0.1861,
+      "mean_availability": 0.7131,
+      "memory_hit_rate": 0.0,
+      "approval_required_rate": 0.4069,
+      "resource_cost": 103.4,
+      "mean_episode_reward": -6.751,
+      "inference_latency_p50_ms": 0.0545,
+      "inference_latency_p95_ms": 0.1285,
+      "repeat_rate": 0.2704,
+      "peak_eligible": 0,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.8045,
+        "miss": -0.4531,
+        "false_positive": -0.0,
+        "disruption": -0.5164,
+        "action_cost": -0.0298,
+        "raw_total": -0.1948,
+        "clipped_total": -0.1948,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 450100000,
+          "ticks": 33,
+          "reward": -5.6200000000000045,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100001,
+          "ticks": 28,
+          "reward": 2.4799999999999978,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100002,
+          "ticks": 38,
+          "reward": 9.92,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100003,
+          "ticks": 49,
+          "reward": -5.8600000000000065,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100004,
+          "ticks": 33,
+          "reward": -16.480000000000008,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100005,
+          "ticks": 28,
+          "reward": 0.4399999999999977,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100006,
+          "ticks": 25,
+          "reward": 1.0799999999999976,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100007,
+          "ticks": 41,
+          "reward": 0.039999999999996705,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100008,
+          "ticks": 50,
+          "reward": -18.720000000000006,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100009,
+          "ticks": 19,
+          "reward": -2.0200000000000027,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100010,
+          "ticks": 17,
+          "reward": -1.3000000000000034,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100011,
+          "ticks": 40,
+          "reward": 12.98,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100012,
+          "ticks": 30,
+          "reward": -9.580000000000004,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100013,
+          "ticks": 60,
+          "reward": -25.240000000000002,
+          "unresolved": 5,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 450100014,
+          "ticks": 31,
+          "reward": -1.8800000000000034,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100015,
+          "ticks": 24,
+          "reward": -11.880000000000003,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100016,
+          "ticks": 58,
+          "reward": -64.32,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100017,
+          "ticks": 12,
+          "reward": -0.8400000000000021,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100018,
+          "ticks": 52,
+          "reward": -5.720000000000003,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450100019,
+          "ticks": 25,
+          "reward": 7.499999999999997,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 19,
+          "ticks": 633,
+          "unresolved": 46,
+          "reward_per_tick": -0.1734
+        },
+        "max_ticks": {
+          "episodes": 1,
+          "ticks": 60,
+          "unresolved": 5,
+          "reward_per_tick": -0.4207
+        }
+      },
+      "per_family_containment": {
+        "novel_burst": {
+          "total": 274,
+          "contained": 223,
+          "detected": 223,
+          "containment_rate": 0.8139
+        }
+      }
+    }
+  },
+  {
+    "seed": 44,
+    "split": "test_known_variant",
+    "policy": "Rank_off",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 607,
+      "total_incidents": 223,
+      "confusion_matrix": {
+        "tp": 109,
+        "fp": 0,
+        "tn": 3429,
+        "fn": 711
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 351,
+        "defensive_outcomes": {
+          "approval_denied": 242,
+          "executed": 109
+        },
+        "proposals": {
+          "RESTRICT_TEMP": 351,
+          "MONITOR": 206,
+          "RESTORE": 50
+        },
+        "changed_defensive_actions": 242,
+        "uncontained_incidents": 75,
+        "repeated_proposals": 244,
+        "proposal_transitions": 587
+      },
+      "precision": 1.0,
+      "recall": 0.1329,
+      "f1": 0.2346,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 0.791,
+      "mean_ttr_ticks": 4.8804,
+      "undetected_incidents_censored": 89,
+      "unrecovered_incidents_censored": 131,
+      "miss_rate": 0.3363,
+      "mean_availability": 0.5393,
+      "memory_hit_rate": 0.0,
+      "approval_required_rate": 0.5453,
+      "resource_cost": 53.6,
+      "mean_episode_reward": -36.0035,
+      "inference_latency_p50_ms": 0.0481,
+      "inference_latency_p95_ms": 0.1045,
+      "repeat_rate": 0.4157,
+      "peak_eligible": 0,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.6096,
+        "miss": -0.939,
+        "false_positive": -0.0,
+        "disruption": -0.8293,
+        "action_cost": -0.0177,
+        "raw_total": -1.1764,
+        "clipped_total": -1.1863,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 350200000,
+          "ticks": 36,
+          "reward": -48.55999999999998,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200001,
+          "ticks": 7,
+          "reward": -7.44,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200002,
+          "ticks": 39,
+          "reward": -78.6,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200003,
+          "ticks": 41,
+          "reward": -13.260000000000005,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200004,
+          "ticks": 17,
+          "reward": -7.150000000000001,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200005,
+          "ticks": 35,
+          "reward": -70.50999999999999,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200006,
+          "ticks": 35,
+          "reward": -14.540000000000003,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200007,
+          "ticks": 32,
+          "reward": -38.49000000000001,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200008,
+          "ticks": 60,
+          "reward": -162.31999999999996,
+          "unresolved": 11,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350200009,
+          "ticks": 35,
+          "reward": -82.53999999999998,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200010,
+          "ticks": 30,
+          "reward": -48.36,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200011,
+          "ticks": 26,
+          "reward": -8.280000000000003,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200012,
+          "ticks": 21,
+          "reward": -3.5800000000000005,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200013,
+          "ticks": 15,
+          "reward": -0.0300000000000038,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200014,
+          "ticks": 14,
+          "reward": -19.220000000000002,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200015,
+          "ticks": 34,
+          "reward": -24.120000000000005,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200016,
+          "ticks": 27,
+          "reward": -50.2,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200017,
+          "ticks": 60,
+          "reward": -27.250000000000014,
+          "unresolved": 5,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350200018,
+          "ticks": 26,
+          "reward": -2.8000000000000016,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200019,
+          "ticks": 17,
+          "reward": -12.820000000000004,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 18,
+          "ticks": 487,
+          "unresolved": 59,
+          "reward_per_tick": -1.0893
+        },
+        "max_ticks": {
+          "episodes": 2,
+          "ticks": 120,
+          "unresolved": 16,
+          "reward_per_tick": -1.5797
+        }
+      },
+      "per_family_containment": {
+        "privilege_drift": {
+          "total": 76,
+          "contained": 45,
+          "detected": 45,
+          "containment_rate": 0.5921
+        },
+        "repeated_anomaly": {
+          "total": 85,
+          "contained": 71,
+          "detected": 71,
+          "containment_rate": 0.8353
+        },
+        "service_degradation": {
+          "total": 62,
+          "contained": 32,
+          "detected": 32,
+          "containment_rate": 0.5161
+        }
+      }
+    }
+  },
+  {
+    "seed": 44,
+    "split": "test_known_variant",
+    "policy": "Recover",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 607,
+      "total_incidents": 223,
+      "confusion_matrix": {
+        "tp": 108,
+        "fp": 0,
+        "tn": 3429,
+        "fn": 712
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 352,
+        "defensive_outcomes": {
+          "approval_denied": 244,
+          "executed": 108
+        },
+        "proposals": {
+          "RESTRICT_TEMP": 352,
+          "MONITOR": 150,
+          "RESTORE": 105
+        },
+        "changed_defensive_actions": 244,
+        "uncontained_incidents": 76,
+        "repeated_proposals": 243,
+        "proposal_transitions": 587
+      },
+      "precision": 1.0,
+      "recall": 0.1317,
+      "f1": 0.2327,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 0.797,
+      "mean_ttr_ticks": 5.2574,
+      "undetected_incidents_censored": 90,
+      "unrecovered_incidents_censored": 122,
+      "miss_rate": 0.3408,
+      "mean_availability": 0.6147,
+      "memory_hit_rate": 0.9292,
+      "approval_required_rate": 0.57,
+      "resource_cost": 64.2,
+      "mean_episode_reward": -32.417,
+      "inference_latency_p50_ms": 0.0588,
+      "inference_latency_p95_ms": 0.1531,
+      "repeat_rate": 0.414,
+      "peak_eligible": 10,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.6054,
+        "miss": -0.9489,
+        "false_positive": -0.0,
+        "disruption": -0.6936,
+        "action_cost": -0.0212,
+        "raw_total": -1.0583,
+        "clipped_total": -1.0681,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 350200000,
+          "ticks": 36,
+          "reward": -33.59,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200001,
+          "ticks": 7,
+          "reward": -7.44,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200002,
+          "ticks": 39,
+          "reward": -66.99999999999999,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200003,
+          "ticks": 41,
+          "reward": -2.580000000000003,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200004,
+          "ticks": 17,
+          "reward": -7.150000000000001,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200005,
+          "ticks": 35,
+          "reward": -69.34,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200006,
+          "ticks": 35,
+          "reward": -14.540000000000003,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200007,
+          "ticks": 32,
+          "reward": -33.01000000000001,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200008,
+          "ticks": 60,
+          "reward": -154.23999999999995,
+          "unresolved": 11,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350200009,
+          "ticks": 35,
+          "reward": -82.78,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200010,
+          "ticks": 30,
+          "reward": -42.68,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200011,
+          "ticks": 26,
+          "reward": -8.280000000000003,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200012,
+          "ticks": 21,
+          "reward": -2.22,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200013,
+          "ticks": 15,
+          "reward": -0.0300000000000038,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200014,
+          "ticks": 14,
+          "reward": -19.220000000000002,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200015,
+          "ticks": 34,
+          "reward": -24.120000000000005,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200016,
+          "ticks": 27,
+          "reward": -33.83,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200017,
+          "ticks": 60,
+          "reward": -30.670000000000012,
+          "unresolved": 6,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350200018,
+          "ticks": 26,
+          "reward": -2.8000000000000016,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200019,
+          "ticks": 17,
+          "reward": -12.820000000000004,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 18,
+          "ticks": 487,
+          "unresolved": 59,
+          "reward_per_tick": -0.9516
+        },
+        "max_ticks": {
+          "episodes": 2,
+          "ticks": 120,
+          "unresolved": 17,
+          "reward_per_tick": -1.5409
+        }
+      },
+      "same_state_memory": {
+        "all": {
+          "ticks": 607,
+          "changed": 0,
+          "change_rate": 0.0,
+          "hits": 564,
+          "changed_on_hit": 0,
+          "change_rate_on_hit": 0.0
+        },
+        "repeated_anomaly": {
+          "ticks": 85,
+          "changed": 0,
+          "change_rate": 0.0,
+          "hits": 85,
+          "changed_on_hit": 0,
+          "change_rate_on_hit": 0.0
+        }
+      },
+      "per_family_containment": {
+        "privilege_drift": {
+          "total": 76,
+          "contained": 45,
+          "detected": 45,
+          "containment_rate": 0.5921
+        },
+        "repeated_anomaly": {
+          "total": 85,
+          "contained": 71,
+          "detected": 71,
+          "containment_rate": 0.8353
+        },
+        "service_degradation": {
+          "total": 62,
+          "contained": 31,
+          "detected": 31,
+          "containment_rate": 0.5
+        }
+      }
+    }
+  },
+  {
+    "seed": 44,
+    "split": "test_known_variant",
+    "policy": "Recover_off",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 607,
+      "total_incidents": 223,
+      "confusion_matrix": {
+        "tp": 108,
+        "fp": 0,
+        "tn": 3429,
+        "fn": 712
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 352,
+        "defensive_outcomes": {
+          "approval_denied": 244,
+          "executed": 108
+        },
+        "proposals": {
+          "RESTRICT_TEMP": 352,
+          "MONITOR": 150,
+          "RESTORE": 105
+        },
+        "changed_defensive_actions": 244,
+        "uncontained_incidents": 76,
+        "repeated_proposals": 243,
+        "proposal_transitions": 587
+      },
+      "precision": 1.0,
+      "recall": 0.1317,
+      "f1": 0.2327,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 0.797,
+      "mean_ttr_ticks": 5.2574,
+      "undetected_incidents_censored": 90,
+      "unrecovered_incidents_censored": 122,
+      "miss_rate": 0.3408,
+      "mean_availability": 0.6147,
+      "memory_hit_rate": 0.0,
+      "approval_required_rate": 0.57,
+      "resource_cost": 64.2,
+      "mean_episode_reward": -32.417,
+      "inference_latency_p50_ms": 0.0536,
+      "inference_latency_p95_ms": 0.1139,
+      "repeat_rate": 0.414,
+      "peak_eligible": 0,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.6054,
+        "miss": -0.9489,
+        "false_positive": -0.0,
+        "disruption": -0.6936,
+        "action_cost": -0.0212,
+        "raw_total": -1.0583,
+        "clipped_total": -1.0681,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 350200000,
+          "ticks": 36,
+          "reward": -33.59,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200001,
+          "ticks": 7,
+          "reward": -7.44,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200002,
+          "ticks": 39,
+          "reward": -66.99999999999999,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200003,
+          "ticks": 41,
+          "reward": -2.580000000000003,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200004,
+          "ticks": 17,
+          "reward": -7.150000000000001,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200005,
+          "ticks": 35,
+          "reward": -69.34,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200006,
+          "ticks": 35,
+          "reward": -14.540000000000003,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200007,
+          "ticks": 32,
+          "reward": -33.01000000000001,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200008,
+          "ticks": 60,
+          "reward": -154.23999999999995,
+          "unresolved": 11,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350200009,
+          "ticks": 35,
+          "reward": -82.78,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200010,
+          "ticks": 30,
+          "reward": -42.68,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200011,
+          "ticks": 26,
+          "reward": -8.280000000000003,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200012,
+          "ticks": 21,
+          "reward": -2.22,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200013,
+          "ticks": 15,
+          "reward": -0.0300000000000038,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200014,
+          "ticks": 14,
+          "reward": -19.220000000000002,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200015,
+          "ticks": 34,
+          "reward": -24.120000000000005,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200016,
+          "ticks": 27,
+          "reward": -33.83,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200017,
+          "ticks": 60,
+          "reward": -30.670000000000012,
+          "unresolved": 6,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350200018,
+          "ticks": 26,
+          "reward": -2.8000000000000016,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350200019,
+          "ticks": 17,
+          "reward": -12.820000000000004,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 18,
+          "ticks": 487,
+          "unresolved": 59,
+          "reward_per_tick": -0.9516
+        },
+        "max_ticks": {
+          "episodes": 2,
+          "ticks": 120,
+          "unresolved": 17,
+          "reward_per_tick": -1.5409
+        }
+      },
+      "per_family_containment": {
+        "privilege_drift": {
+          "total": 76,
+          "contained": 45,
+          "detected": 45,
+          "containment_rate": 0.5921
+        },
+        "repeated_anomaly": {
+          "total": 85,
+          "contained": 71,
+          "detected": 71,
+          "containment_rate": 0.8353
+        },
+        "service_degradation": {
+          "total": 62,
+          "contained": 31,
+          "detected": 31,
+          "containment_rate": 0.5
+        }
+      }
+    }
+  },
+  {
+    "seed": 44,
+    "split": "test_novel",
+    "policy": "Rank_off",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 632,
+      "total_incidents": 236,
+      "confusion_matrix": {
+        "tp": 158,
+        "fp": 0,
+        "tn": 3770,
+        "fn": 496
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 333,
+        "defensive_outcomes": {
+          "executed": 158,
+          "approval_denied": 174,
+          "response_skipped": 1
+        },
+        "proposals": {
+          "MONITOR": 237,
+          "RESTRICT_TEMP": 333,
+          "RESTORE": 62
+        },
+        "changed_defensive_actions": 175,
+        "uncontained_incidents": 39,
+        "repeated_proposals": 211,
+        "proposal_transitions": 612
+      },
+      "precision": 1.0,
+      "recall": 0.2416,
+      "f1": 0.3892,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 0.8571,
+      "mean_ttr_ticks": 5.6983,
+      "undetected_incidents_censored": 54,
+      "unrecovered_incidents_censored": 120,
+      "miss_rate": 0.1653,
+      "mean_availability": 0.557,
+      "memory_hit_rate": 0.0,
+      "approval_required_rate": 0.4256,
+      "resource_cost": 75.6,
+      "mean_episode_reward": -16.98,
+      "inference_latency_p50_ms": 0.0451,
+      "inference_latency_p95_ms": 0.1083,
+      "repeat_rate": 0.3448,
+      "peak_eligible": 0,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.7793,
+        "miss": -0.4937,
+        "false_positive": -0.0,
+        "disruption": -0.7975,
+        "action_cost": -0.0239,
+        "raw_total": -0.5358,
+        "clipped_total": -0.5373,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 450200000,
+          "ticks": 60,
+          "reward": -69.75999999999998,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200001,
+          "ticks": 34,
+          "reward": 4.639999999999998,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200002,
+          "ticks": 13,
+          "reward": -14.700000000000003,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200003,
+          "ticks": 44,
+          "reward": -35.60000000000001,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200004,
+          "ticks": 28,
+          "reward": -25.46000000000001,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200005,
+          "ticks": 52,
+          "reward": -18.620000000000005,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200006,
+          "ticks": 10,
+          "reward": -12.220000000000002,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200007,
+          "ticks": 9,
+          "reward": -8.560000000000002,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200008,
+          "ticks": 40,
+          "reward": 1.0399999999999974,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200009,
+          "ticks": 24,
+          "reward": -11.400000000000002,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200010,
+          "ticks": 20,
+          "reward": -13.180000000000003,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200011,
+          "ticks": 32,
+          "reward": 2.159999999999993,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200012,
+          "ticks": 38,
+          "reward": -14.120000000000008,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200013,
+          "ticks": 18,
+          "reward": 2.34,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200014,
+          "ticks": 60,
+          "reward": -71.91999999999996,
+          "unresolved": 1,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 450200015,
+          "ticks": 10,
+          "reward": -0.08000000000000007,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200016,
+          "ticks": 33,
+          "reward": -12.280000000000005,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200017,
+          "ticks": 34,
+          "reward": -6.7800000000000065,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200018,
+          "ticks": 53,
+          "reward": -25.10000000000001,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200019,
+          "ticks": 20,
+          "reward": -10.000000000000002,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 19,
+          "ticks": 572,
+          "unresolved": 38,
+          "reward_per_tick": -0.468
+        },
+        "max_ticks": {
+          "episodes": 1,
+          "ticks": 60,
+          "unresolved": 1,
+          "reward_per_tick": -1.1987
+        }
+      },
+      "per_family_containment": {
+        "novel_burst": {
+          "total": 236,
+          "contained": 197,
+          "detected": 197,
+          "containment_rate": 0.8347
+        }
+      }
+    }
+  },
+  {
+    "seed": 44,
+    "split": "test_novel",
+    "policy": "Recover",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 632,
+      "total_incidents": 236,
+      "confusion_matrix": {
+        "tp": 153,
+        "fp": 1,
+        "tn": 3704,
+        "fn": 566
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 336,
+        "defensive_outcomes": {
+          "executed": 154,
+          "approval_denied": 182
+        },
+        "proposals": {
+          "MONITOR": 173,
+          "RESTRICT_TEMP": 336,
+          "RESTORE": 123
+        },
+        "changed_defensive_actions": 182,
+        "uncontained_incidents": 42,
+        "repeated_proposals": 197,
+        "proposal_transitions": 612
+      },
+      "precision": 0.9935,
+      "recall": 0.2128,
+      "f1": 0.3505,
+      "fpr": 0.0003,
+      "mean_ttd_ticks": 0.9045,
+      "mean_ttr_ticks": 6.8308,
+      "undetected_incidents_censored": 58,
+      "unrecovered_incidents_censored": 106,
+      "miss_rate": 0.178,
+      "mean_availability": 0.6506,
+      "memory_hit_rate": 0.913,
+      "approval_required_rate": 0.4778,
+      "resource_cost": 86.2,
+      "mean_episode_reward": -15.278,
+      "inference_latency_p50_ms": 0.0532,
+      "inference_latency_p95_ms": 0.1136,
+      "repeat_rate": 0.3219,
+      "peak_eligible": 10,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.7674,
+        "miss": -0.5918,
+        "false_positive": -0.0014,
+        "disruption": -0.6289,
+        "action_cost": -0.0273,
+        "raw_total": -0.4819,
+        "clipped_total": -0.4835,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 450200000,
+          "ticks": 60,
+          "reward": -60.15999999999999,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200001,
+          "ticks": 34,
+          "reward": 4.639999999999998,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200002,
+          "ticks": 13,
+          "reward": -14.700000000000003,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200003,
+          "ticks": 44,
+          "reward": -13.84,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200004,
+          "ticks": 28,
+          "reward": -10.160000000000002,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200005,
+          "ticks": 52,
+          "reward": -9.900000000000007,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200006,
+          "ticks": 10,
+          "reward": -12.220000000000002,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200007,
+          "ticks": 9,
+          "reward": -8.560000000000002,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200008,
+          "ticks": 40,
+          "reward": -42.199999999999996,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200009,
+          "ticks": 24,
+          "reward": -11.400000000000002,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200010,
+          "ticks": 20,
+          "reward": -13.180000000000003,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200011,
+          "ticks": 32,
+          "reward": 2.199999999999994,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200012,
+          "ticks": 38,
+          "reward": -2.7600000000000056,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200013,
+          "ticks": 18,
+          "reward": 2.34,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200014,
+          "ticks": 60,
+          "reward": -54.099999999999994,
+          "unresolved": 2,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 450200015,
+          "ticks": 10,
+          "reward": -0.08000000000000007,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200016,
+          "ticks": 33,
+          "reward": -12.280000000000005,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200017,
+          "ticks": 34,
+          "reward": 4.699999999999993,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200018,
+          "ticks": 53,
+          "reward": -43.900000000000006,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200019,
+          "ticks": 20,
+          "reward": -10.000000000000002,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 19,
+          "ticks": 572,
+          "unresolved": 40,
+          "reward_per_tick": -0.4396
+        },
+        "max_ticks": {
+          "episodes": 1,
+          "ticks": 60,
+          "unresolved": 2,
+          "reward_per_tick": -0.9017
+        }
+      },
+      "same_state_memory": {
+        "all": {
+          "ticks": 632,
+          "changed": 1,
+          "change_rate": 0.0016,
+          "hits": 577,
+          "changed_on_hit": 1,
+          "change_rate_on_hit": 0.0017
+        },
+        "repeated_anomaly": {
+          "ticks": 0,
+          "changed": 0,
+          "change_rate": null,
+          "hits": 0,
+          "changed_on_hit": 0,
+          "change_rate_on_hit": null
+        }
+      },
+      "per_family_containment": {
+        "novel_burst": {
+          "total": 236,
+          "contained": 194,
+          "detected": 194,
+          "containment_rate": 0.822
+        }
+      }
+    }
+  },
+  {
+    "seed": 44,
+    "split": "test_novel",
+    "policy": "Recover_off",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 632,
+      "total_incidents": 236,
+      "confusion_matrix": {
+        "tp": 153,
+        "fp": 0,
+        "tn": 3705,
+        "fn": 566
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 335,
+        "defensive_outcomes": {
+          "executed": 153,
+          "approval_denied": 182
+        },
+        "proposals": {
+          "MONITOR": 173,
+          "RESTRICT_TEMP": 335,
+          "RESTORE": 124
+        },
+        "changed_defensive_actions": 182,
+        "uncontained_incidents": 42,
+        "repeated_proposals": 197,
+        "proposal_transitions": 612
+      },
+      "precision": 1.0,
+      "recall": 0.2128,
+      "f1": 0.3509,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 0.9045,
+      "mean_ttr_ticks": 6.8308,
+      "undetected_incidents_censored": 58,
+      "unrecovered_incidents_censored": 106,
+      "miss_rate": 0.178,
+      "mean_availability": 0.6506,
+      "memory_hit_rate": 0.0,
+      "approval_required_rate": 0.4778,
+      "resource_cost": 86.0,
+      "mean_episode_reward": -15.231,
+      "inference_latency_p50_ms": 0.0509,
+      "inference_latency_p95_ms": 0.1278,
+      "repeat_rate": 0.3219,
+      "peak_eligible": 0,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.7674,
+        "miss": -0.5918,
+        "false_positive": -0.0,
+        "disruption": -0.6289,
+        "action_cost": -0.0272,
+        "raw_total": -0.4804,
+        "clipped_total": -0.482,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 450200000,
+          "ticks": 60,
+          "reward": -60.15999999999999,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200001,
+          "ticks": 34,
+          "reward": 4.639999999999998,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200002,
+          "ticks": 13,
+          "reward": -14.700000000000003,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200003,
+          "ticks": 44,
+          "reward": -13.84,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200004,
+          "ticks": 28,
+          "reward": -9.22,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200005,
+          "ticks": 52,
+          "reward": -9.900000000000007,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200006,
+          "ticks": 10,
+          "reward": -12.220000000000002,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200007,
+          "ticks": 9,
+          "reward": -8.560000000000002,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200008,
+          "ticks": 40,
+          "reward": -42.199999999999996,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200009,
+          "ticks": 24,
+          "reward": -11.400000000000002,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200010,
+          "ticks": 20,
+          "reward": -13.180000000000003,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200011,
+          "ticks": 32,
+          "reward": 2.199999999999994,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200012,
+          "ticks": 38,
+          "reward": -2.7600000000000056,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200013,
+          "ticks": 18,
+          "reward": 2.34,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200014,
+          "ticks": 60,
+          "reward": -54.099999999999994,
+          "unresolved": 2,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 450200015,
+          "ticks": 10,
+          "reward": -0.08000000000000007,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200016,
+          "ticks": 33,
+          "reward": -12.280000000000005,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200017,
+          "ticks": 34,
+          "reward": 4.699999999999993,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200018,
+          "ticks": 53,
+          "reward": -43.900000000000006,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450200019,
+          "ticks": 20,
+          "reward": -10.000000000000002,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 19,
+          "ticks": 572,
+          "unresolved": 40,
+          "reward_per_tick": -0.438
+        },
+        "max_ticks": {
+          "episodes": 1,
+          "ticks": 60,
+          "unresolved": 2,
+          "reward_per_tick": -0.9017
+        }
+      },
+      "per_family_containment": {
+        "novel_burst": {
+          "total": 236,
+          "contained": 194,
+          "detected": 194,
+          "containment_rate": 0.822
+        }
+      }
+    }
+  },
+  {
+    "seed": 45,
+    "split": "test_known_variant",
+    "policy": "Rank_off",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 702,
+      "total_incidents": 294,
+      "confusion_matrix": {
+        "tp": 125,
+        "fp": 0,
+        "tn": 3704,
+        "fn": 1085
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 465,
+        "defensive_outcomes": {
+          "executed": 125,
+          "approval_denied": 340
+        },
+        "proposals": {
+          "MONITOR": 192,
+          "RESTRICT_TEMP": 465,
+          "RESTORE": 45
+        },
+        "changed_defensive_actions": 340,
+        "uncontained_incidents": 104,
+        "repeated_proposals": 304,
+        "proposal_transitions": 682
+      },
+      "precision": 1.0,
+      "recall": 0.1033,
+      "f1": 0.1873,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 1.4096,
+      "mean_ttr_ticks": 4.8101,
+      "undetected_incidents_censored": 128,
+      "unrecovered_incidents_censored": 215,
+      "miss_rate": 0.3537,
+      "mean_availability": 0.4293,
+      "memory_hit_rate": 0.0,
+      "approval_required_rate": 0.6225,
+      "resource_cost": 59.0,
+      "mean_episode_reward": -62.0965,
+      "inference_latency_p50_ms": 0.0452,
+      "inference_latency_p95_ms": 0.0943,
+      "repeat_rate": 0.4457,
+      "peak_eligible": 0,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.6766,
+        "miss": -1.3989,
+        "false_positive": -0.0,
+        "disruption": -1.0273,
+        "action_cost": -0.0168,
+        "raw_total": -1.7663,
+        "clipped_total": -1.7691,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 350300000,
+          "ticks": 19,
+          "reward": -16.500000000000004,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300001,
+          "ticks": 32,
+          "reward": -7.690000000000004,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300002,
+          "ticks": 60,
+          "reward": -107.64999999999996,
+          "unresolved": 0,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350300003,
+          "ticks": 23,
+          "reward": -29.60000000000001,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300004,
+          "ticks": 34,
+          "reward": -46.330000000000005,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300005,
+          "ticks": 48,
+          "reward": -177.53999999999996,
+          "unresolved": 13,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300006,
+          "ticks": 16,
+          "reward": -5.44,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300007,
+          "ticks": 33,
+          "reward": -68.4,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300008,
+          "ticks": 43,
+          "reward": -163.63999999999996,
+          "unresolved": 8,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300009,
+          "ticks": 16,
+          "reward": -40.160000000000004,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300010,
+          "ticks": 7,
+          "reward": -7.900000000000001,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300011,
+          "ticks": 39,
+          "reward": -20.740000000000006,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300012,
+          "ticks": 49,
+          "reward": -94.70999999999997,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300013,
+          "ticks": 29,
+          "reward": -50.559999999999995,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300014,
+          "ticks": 34,
+          "reward": -98.97999999999999,
+          "unresolved": 9,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300015,
+          "ticks": 60,
+          "reward": -98.66999999999997,
+          "unresolved": 3,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350300016,
+          "ticks": 42,
+          "reward": -65.44,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300017,
+          "ticks": 49,
+          "reward": -63.46,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300018,
+          "ticks": 28,
+          "reward": -35.97000000000001,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300019,
+          "ticks": 41,
+          "reward": -42.550000000000004,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 18,
+          "ticks": 582,
+          "unresolved": 101,
+          "reward_per_tick": -1.7794
+        },
+        "max_ticks": {
+          "episodes": 2,
+          "ticks": 120,
+          "unresolved": 3,
+          "reward_per_tick": -1.7193
+        }
+      },
+      "per_family_containment": {
+        "privilege_drift": {
+          "total": 90,
+          "contained": 50,
+          "detected": 50,
+          "containment_rate": 0.5556
+        },
+        "repeated_anomaly": {
+          "total": 94,
+          "contained": 78,
+          "detected": 78,
+          "containment_rate": 0.8298
+        },
+        "service_degradation": {
+          "total": 110,
+          "contained": 62,
+          "detected": 62,
+          "containment_rate": 0.5636
+        }
+      }
+    }
+  },
+  {
+    "seed": 45,
+    "split": "test_known_variant",
+    "policy": "Recover",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 702,
+      "total_incidents": 294,
+      "confusion_matrix": {
+        "tp": 125,
+        "fp": 0,
+        "tn": 3717,
+        "fn": 1072
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 471,
+        "defensive_outcomes": {
+          "executed": 125,
+          "approval_denied": 346
+        },
+        "proposals": {
+          "MONITOR": 109,
+          "RESTRICT_TEMP": 471,
+          "RESTORE": 122
+        },
+        "changed_defensive_actions": 346,
+        "uncontained_incidents": 104,
+        "repeated_proposals": 298,
+        "proposal_transitions": 682
+      },
+      "precision": 1.0,
+      "recall": 0.1044,
+      "f1": 0.1891,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 1.4518,
+      "mean_ttr_ticks": 4.9341,
+      "undetected_incidents_censored": 128,
+      "unrecovered_incidents_censored": 203,
+      "miss_rate": 0.3537,
+      "mean_availability": 0.5239,
+      "memory_hit_rate": 0.9501,
+      "approval_required_rate": 0.6282,
+      "resource_cost": 74.4,
+      "mean_episode_reward": -55.7745,
+      "inference_latency_p50_ms": 0.0535,
+      "inference_latency_p95_ms": 0.1121,
+      "repeat_rate": 0.437,
+      "peak_eligible": 12,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.6766,
+        "miss": -1.3846,
+        "false_positive": -0.0,
+        "disruption": -0.8571,
+        "action_cost": -0.0212,
+        "raw_total": -1.5862,
+        "clipped_total": -1.589,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 350300000,
+          "ticks": 19,
+          "reward": -16.500000000000004,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300001,
+          "ticks": 32,
+          "reward": -3.6800000000000077,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300002,
+          "ticks": 60,
+          "reward": -104.80000000000001,
+          "unresolved": 1,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350300003,
+          "ticks": 23,
+          "reward": -18.960000000000004,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300004,
+          "ticks": 34,
+          "reward": -37.57000000000001,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300005,
+          "ticks": 48,
+          "reward": -176.97999999999996,
+          "unresolved": 13,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300006,
+          "ticks": 16,
+          "reward": -5.44,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300007,
+          "ticks": 33,
+          "reward": -63.74,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300008,
+          "ticks": 43,
+          "reward": -164.20000000000002,
+          "unresolved": 8,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300009,
+          "ticks": 16,
+          "reward": -40.160000000000004,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300010,
+          "ticks": 7,
+          "reward": -7.900000000000001,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300011,
+          "ticks": 39,
+          "reward": -20.780000000000005,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300012,
+          "ticks": 49,
+          "reward": -90.62999999999998,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300013,
+          "ticks": 29,
+          "reward": -31.400000000000002,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300014,
+          "ticks": 34,
+          "reward": -99.01999999999998,
+          "unresolved": 9,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300015,
+          "ticks": 60,
+          "reward": -88.00999999999999,
+          "unresolved": 3,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350300016,
+          "ticks": 42,
+          "reward": -39.080000000000005,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300017,
+          "ticks": 49,
+          "reward": -63.46,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300018,
+          "ticks": 28,
+          "reward": -35.97000000000001,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300019,
+          "ticks": 41,
+          "reward": -7.2100000000000035,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 18,
+          "ticks": 582,
+          "unresolved": 100,
+          "reward_per_tick": -1.5854
+        },
+        "max_ticks": {
+          "episodes": 2,
+          "ticks": 120,
+          "unresolved": 4,
+          "reward_per_tick": -1.6068
+        }
+      },
+      "same_state_memory": {
+        "all": {
+          "ticks": 702,
+          "changed": 0,
+          "change_rate": 0.0,
+          "hits": 667,
+          "changed_on_hit": 0,
+          "change_rate_on_hit": 0.0
+        },
+        "repeated_anomaly": {
+          "ticks": 94,
+          "changed": 0,
+          "change_rate": 0.0,
+          "hits": 94,
+          "changed_on_hit": 0,
+          "change_rate_on_hit": 0.0
+        }
+      },
+      "per_family_containment": {
+        "privilege_drift": {
+          "total": 90,
+          "contained": 50,
+          "detected": 50,
+          "containment_rate": 0.5556
+        },
+        "repeated_anomaly": {
+          "total": 94,
+          "contained": 78,
+          "detected": 78,
+          "containment_rate": 0.8298
+        },
+        "service_degradation": {
+          "total": 110,
+          "contained": 62,
+          "detected": 62,
+          "containment_rate": 0.5636
+        }
+      }
+    }
+  },
+  {
+    "seed": 45,
+    "split": "test_known_variant",
+    "policy": "Recover_off",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 702,
+      "total_incidents": 294,
+      "confusion_matrix": {
+        "tp": 125,
+        "fp": 0,
+        "tn": 3717,
+        "fn": 1072
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 471,
+        "defensive_outcomes": {
+          "executed": 125,
+          "approval_denied": 346
+        },
+        "proposals": {
+          "MONITOR": 109,
+          "RESTRICT_TEMP": 471,
+          "RESTORE": 122
+        },
+        "changed_defensive_actions": 346,
+        "uncontained_incidents": 104,
+        "repeated_proposals": 298,
+        "proposal_transitions": 682
+      },
+      "precision": 1.0,
+      "recall": 0.1044,
+      "f1": 0.1891,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 1.4518,
+      "mean_ttr_ticks": 4.9341,
+      "undetected_incidents_censored": 128,
+      "unrecovered_incidents_censored": 203,
+      "miss_rate": 0.3537,
+      "mean_availability": 0.5239,
+      "memory_hit_rate": 0.0,
+      "approval_required_rate": 0.6282,
+      "resource_cost": 74.4,
+      "mean_episode_reward": -55.7745,
+      "inference_latency_p50_ms": 0.0502,
+      "inference_latency_p95_ms": 0.095,
+      "repeat_rate": 0.437,
+      "peak_eligible": 0,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.6766,
+        "miss": -1.3846,
+        "false_positive": -0.0,
+        "disruption": -0.8571,
+        "action_cost": -0.0212,
+        "raw_total": -1.5862,
+        "clipped_total": -1.589,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 350300000,
+          "ticks": 19,
+          "reward": -16.500000000000004,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300001,
+          "ticks": 32,
+          "reward": -3.6800000000000077,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300002,
+          "ticks": 60,
+          "reward": -104.80000000000001,
+          "unresolved": 1,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350300003,
+          "ticks": 23,
+          "reward": -18.960000000000004,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300004,
+          "ticks": 34,
+          "reward": -37.57000000000001,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300005,
+          "ticks": 48,
+          "reward": -176.97999999999996,
+          "unresolved": 13,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300006,
+          "ticks": 16,
+          "reward": -5.44,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300007,
+          "ticks": 33,
+          "reward": -63.74,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300008,
+          "ticks": 43,
+          "reward": -164.20000000000002,
+          "unresolved": 8,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300009,
+          "ticks": 16,
+          "reward": -40.160000000000004,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300010,
+          "ticks": 7,
+          "reward": -7.900000000000001,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300011,
+          "ticks": 39,
+          "reward": -20.780000000000005,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300012,
+          "ticks": 49,
+          "reward": -90.62999999999998,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300013,
+          "ticks": 29,
+          "reward": -31.400000000000002,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300014,
+          "ticks": 34,
+          "reward": -99.01999999999998,
+          "unresolved": 9,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300015,
+          "ticks": 60,
+          "reward": -88.00999999999999,
+          "unresolved": 3,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350300016,
+          "ticks": 42,
+          "reward": -39.080000000000005,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300017,
+          "ticks": 49,
+          "reward": -63.46,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300018,
+          "ticks": 28,
+          "reward": -35.97000000000001,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350300019,
+          "ticks": 41,
+          "reward": -7.2100000000000035,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 18,
+          "ticks": 582,
+          "unresolved": 100,
+          "reward_per_tick": -1.5854
+        },
+        "max_ticks": {
+          "episodes": 2,
+          "ticks": 120,
+          "unresolved": 4,
+          "reward_per_tick": -1.6068
+        }
+      },
+      "per_family_containment": {
+        "privilege_drift": {
+          "total": 90,
+          "contained": 50,
+          "detected": 50,
+          "containment_rate": 0.5556
+        },
+        "repeated_anomaly": {
+          "total": 94,
+          "contained": 78,
+          "detected": 78,
+          "containment_rate": 0.8298
+        },
+        "service_degradation": {
+          "total": 110,
+          "contained": 62,
+          "detected": 62,
+          "containment_rate": 0.5636
+        }
+      }
+    }
+  },
+  {
+    "seed": 45,
+    "split": "test_novel",
+    "policy": "Rank_off",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 617,
+      "total_incidents": 224,
+      "confusion_matrix": {
+        "tp": 147,
+        "fp": 0,
+        "tn": 3817,
+        "fn": 355
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 284,
+        "defensive_outcomes": {
+          "executed": 147,
+          "approval_denied": 137
+        },
+        "proposals": {
+          "RESTRICT_TEMP": 284,
+          "MONITOR": 270,
+          "RESTORE": 63
+        },
+        "changed_defensive_actions": 137,
+        "uncontained_incidents": 60,
+        "repeated_proposals": 197,
+        "proposal_transitions": 597
+      },
+      "precision": 1.0,
+      "recall": 0.2928,
+      "f1": 0.453,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 0.5583,
+      "mean_ttr_ticks": 4.5917,
+      "undetected_incidents_censored": 61,
+      "unrecovered_incidents_censored": 104,
+      "miss_rate": 0.2679,
+      "mean_availability": 0.7024,
+      "memory_hit_rate": 0.0,
+      "approval_required_rate": 0.3955,
+      "resource_cost": 71.4,
+      "mean_episode_reward": -7.438,
+      "inference_latency_p50_ms": 0.0453,
+      "inference_latency_p95_ms": 0.0741,
+      "repeat_rate": 0.33,
+      "peak_eligible": 0,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.6645,
+        "miss": -0.3468,
+        "false_positive": -0.0,
+        "disruption": -0.5356,
+        "action_cost": -0.0231,
+        "raw_total": -0.2411,
+        "clipped_total": -0.2411,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 450300000,
+          "ticks": 57,
+          "reward": -25.20000000000001,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300001,
+          "ticks": 54,
+          "reward": -32.42000000000001,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300002,
+          "ticks": 40,
+          "reward": -3.540000000000004,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300003,
+          "ticks": 33,
+          "reward": -0.4800000000000022,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300004,
+          "ticks": 27,
+          "reward": -1.5600000000000023,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300005,
+          "ticks": 55,
+          "reward": -5.54000000000001,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300006,
+          "ticks": 54,
+          "reward": -39.400000000000006,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300007,
+          "ticks": 27,
+          "reward": 4.18,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300008,
+          "ticks": 24,
+          "reward": -2.820000000000002,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300009,
+          "ticks": 21,
+          "reward": -1.3000000000000018,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300010,
+          "ticks": 35,
+          "reward": 3.4999999999999973,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300011,
+          "ticks": 32,
+          "reward": -24.180000000000007,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300012,
+          "ticks": 19,
+          "reward": 3.7799999999999976,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300013,
+          "ticks": 18,
+          "reward": 0.3999999999999977,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300014,
+          "ticks": 27,
+          "reward": -7.700000000000001,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300015,
+          "ticks": 17,
+          "reward": -4.280000000000002,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300016,
+          "ticks": 19,
+          "reward": -2.700000000000003,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300017,
+          "ticks": 25,
+          "reward": -4.400000000000003,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300018,
+          "ticks": 21,
+          "reward": -2.820000000000003,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300019,
+          "ticks": 12,
+          "reward": -2.280000000000002,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 20,
+          "ticks": 617,
+          "unresolved": 60,
+          "reward_per_tick": -0.2411
+        },
+        "max_ticks": {
+          "episodes": 0,
+          "ticks": 0,
+          "unresolved": 0,
+          "reward_per_tick": null
+        }
+      },
+      "per_family_containment": {
+        "novel_burst": {
+          "total": 224,
+          "contained": 164,
+          "detected": 164,
+          "containment_rate": 0.7321
+        }
+      }
+    }
+  },
+  {
+    "seed": 45,
+    "split": "test_novel",
+    "policy": "Recover",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 617,
+      "total_incidents": 224,
+      "confusion_matrix": {
+        "tp": 146,
+        "fp": 1,
+        "tn": 3809,
+        "fn": 363
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 289,
+        "defensive_outcomes": {
+          "executed": 147,
+          "approval_denied": 142
+        },
+        "proposals": {
+          "RESTRICT_TEMP": 289,
+          "MONITOR": 241,
+          "RESTORE": 87
+        },
+        "changed_defensive_actions": 142,
+        "uncontained_incidents": 60,
+        "repeated_proposals": 196,
+        "proposal_transitions": 597
+      },
+      "precision": 0.9932,
+      "recall": 0.2868,
+      "f1": 0.4451,
+      "fpr": 0.0003,
+      "mean_ttd_ticks": 0.6196,
+      "mean_ttr_ticks": 3.3594,
+      "undetected_incidents_censored": 61,
+      "unrecovered_incidents_censored": 96,
+      "miss_rate": 0.2679,
+      "mean_availability": 0.7413,
+      "memory_hit_rate": 0.9611,
+      "approval_required_rate": 0.4149,
+      "resource_cost": 76.2,
+      "mean_episode_reward": -5.671,
+      "inference_latency_p50_ms": 0.0538,
+      "inference_latency_p95_ms": 0.1142,
+      "repeat_rate": 0.3283,
+      "peak_eligible": 12,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.6645,
+        "miss": -0.3566,
+        "false_positive": -0.0015,
+        "disruption": -0.4656,
+        "action_cost": -0.0247,
+        "raw_total": -0.1838,
+        "clipped_total": -0.1838,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 450300000,
+          "ticks": 57,
+          "reward": -18.080000000000005,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300001,
+          "ticks": 54,
+          "reward": -22.380000000000006,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300002,
+          "ticks": 40,
+          "reward": -3.620000000000005,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300003,
+          "ticks": 33,
+          "reward": -1.5000000000000022,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300004,
+          "ticks": 27,
+          "reward": -1.6000000000000023,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300005,
+          "ticks": 55,
+          "reward": -5.260000000000009,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300006,
+          "ticks": 54,
+          "reward": -26.000000000000007,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300007,
+          "ticks": 27,
+          "reward": 4.899999999999999,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300008,
+          "ticks": 24,
+          "reward": -2.820000000000002,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300009,
+          "ticks": 21,
+          "reward": -1.3000000000000018,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300010,
+          "ticks": 35,
+          "reward": 3.4999999999999973,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300011,
+          "ticks": 32,
+          "reward": -21.340000000000003,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300012,
+          "ticks": 19,
+          "reward": 3.019999999999998,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300013,
+          "ticks": 18,
+          "reward": 0.3999999999999977,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300014,
+          "ticks": 27,
+          "reward": -7.700000000000001,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300015,
+          "ticks": 17,
+          "reward": -4.280000000000002,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300016,
+          "ticks": 19,
+          "reward": -2.700000000000003,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300017,
+          "ticks": 25,
+          "reward": -1.5600000000000027,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300018,
+          "ticks": 21,
+          "reward": -2.820000000000003,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300019,
+          "ticks": 12,
+          "reward": -2.280000000000002,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 20,
+          "ticks": 617,
+          "unresolved": 60,
+          "reward_per_tick": -0.1838
+        },
+        "max_ticks": {
+          "episodes": 0,
+          "ticks": 0,
+          "unresolved": 0,
+          "reward_per_tick": null
+        }
+      },
+      "same_state_memory": {
+        "all": {
+          "ticks": 617,
+          "changed": 1,
+          "change_rate": 0.0016,
+          "hits": 593,
+          "changed_on_hit": 1,
+          "change_rate_on_hit": 0.0017
+        },
+        "repeated_anomaly": {
+          "ticks": 0,
+          "changed": 0,
+          "change_rate": null,
+          "hits": 0,
+          "changed_on_hit": 0,
+          "change_rate_on_hit": null
+        }
+      },
+      "per_family_containment": {
+        "novel_burst": {
+          "total": 224,
+          "contained": 164,
+          "detected": 164,
+          "containment_rate": 0.7321
+        }
+      }
+    }
+  },
+  {
+    "seed": 45,
+    "split": "test_novel",
+    "policy": "Recover_off",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 617,
+      "total_incidents": 224,
+      "confusion_matrix": {
+        "tp": 146,
+        "fp": 0,
+        "tn": 3810,
+        "fn": 363
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 288,
+        "defensive_outcomes": {
+          "executed": 146,
+          "approval_denied": 142
+        },
+        "proposals": {
+          "RESTRICT_TEMP": 288,
+          "MONITOR": 243,
+          "RESTORE": 86
+        },
+        "changed_defensive_actions": 142,
+        "uncontained_incidents": 60,
+        "repeated_proposals": 197,
+        "proposal_transitions": 597
+      },
+      "precision": 1.0,
+      "recall": 0.2868,
+      "f1": 0.4458,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 0.6196,
+      "mean_ttr_ticks": 3.3594,
+      "undetected_incidents_censored": 61,
+      "unrecovered_incidents_censored": 96,
+      "miss_rate": 0.2679,
+      "mean_availability": 0.7413,
+      "memory_hit_rate": 0.0,
+      "approval_required_rate": 0.4149,
+      "resource_cost": 75.6,
+      "mean_episode_reward": -5.62,
+      "inference_latency_p50_ms": 0.0534,
+      "inference_latency_p95_ms": 0.1118,
+      "repeat_rate": 0.33,
+      "peak_eligible": 0,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.6645,
+        "miss": -0.3566,
+        "false_positive": -0.0,
+        "disruption": -0.4656,
+        "action_cost": -0.0245,
+        "raw_total": -0.1822,
+        "clipped_total": -0.1822,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 450300000,
+          "ticks": 57,
+          "reward": -18.080000000000005,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300001,
+          "ticks": 54,
+          "reward": -22.380000000000006,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300002,
+          "ticks": 40,
+          "reward": -3.620000000000005,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300003,
+          "ticks": 33,
+          "reward": -0.4800000000000022,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300004,
+          "ticks": 27,
+          "reward": -1.6000000000000023,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300005,
+          "ticks": 55,
+          "reward": -5.260000000000009,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300006,
+          "ticks": 54,
+          "reward": -26.000000000000007,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300007,
+          "ticks": 27,
+          "reward": 4.899999999999999,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300008,
+          "ticks": 24,
+          "reward": -2.820000000000002,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300009,
+          "ticks": 21,
+          "reward": -1.3000000000000018,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300010,
+          "ticks": 35,
+          "reward": 3.4999999999999973,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300011,
+          "ticks": 32,
+          "reward": -21.340000000000003,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300012,
+          "ticks": 19,
+          "reward": 3.019999999999998,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300013,
+          "ticks": 18,
+          "reward": 0.3999999999999977,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300014,
+          "ticks": 27,
+          "reward": -7.700000000000001,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300015,
+          "ticks": 17,
+          "reward": -4.280000000000002,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300016,
+          "ticks": 19,
+          "reward": -2.700000000000003,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300017,
+          "ticks": 25,
+          "reward": -1.5600000000000027,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300018,
+          "ticks": 21,
+          "reward": -2.820000000000003,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450300019,
+          "ticks": 12,
+          "reward": -2.280000000000002,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 20,
+          "ticks": 617,
+          "unresolved": 60,
+          "reward_per_tick": -0.1822
+        },
+        "max_ticks": {
+          "episodes": 0,
+          "ticks": 0,
+          "unresolved": 0,
+          "reward_per_tick": null
+        }
+      },
+      "per_family_containment": {
+        "novel_burst": {
+          "total": 224,
+          "contained": 164,
+          "detected": 164,
+          "containment_rate": 0.7321
+        }
+      }
+    }
+  },
+  {
+    "seed": 46,
+    "split": "test_known_variant",
+    "policy": "Rank_off",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 663,
+      "total_incidents": 265,
+      "confusion_matrix": {
+        "tp": 126,
+        "fp": 0,
+        "tn": 3601,
+        "fn": 914
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 441,
+        "defensive_outcomes": {
+          "approval_denied": 315,
+          "executed": 126
+        },
+        "proposals": {
+          "RESTRICT_TEMP": 441,
+          "MONITOR": 185,
+          "RESTORE": 37
+        },
+        "changed_defensive_actions": 315,
+        "uncontained_incidents": 86,
+        "repeated_proposals": 275,
+        "proposal_transitions": 643
+      },
+      "precision": 1.0,
+      "recall": 0.1212,
+      "f1": 0.2162,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 1.4417,
+      "mean_ttr_ticks": 5.3529,
+      "undetected_incidents_censored": 102,
+      "unrecovered_incidents_censored": 180,
+      "miss_rate": 0.3245,
+      "mean_availability": 0.4384,
+      "memory_hit_rate": 0.0,
+      "approval_required_rate": 0.6003,
+      "resource_cost": 57.8,
+      "mean_episode_reward": -45.8635,
+      "inference_latency_p50_ms": 0.0435,
+      "inference_latency_p95_ms": 0.1082,
+      "repeat_rate": 0.4277,
+      "peak_eligible": 0,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.675,
+        "miss": -1.0287,
+        "false_positive": -0.0,
+        "disruption": -1.0109,
+        "action_cost": -0.0174,
+        "raw_total": -1.382,
+        "clipped_total": -1.3835,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 350400000,
+          "ticks": 37,
+          "reward": -102.89999999999998,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400001,
+          "ticks": 60,
+          "reward": -83.56999999999994,
+          "unresolved": 3,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350400002,
+          "ticks": 22,
+          "reward": -27.680000000000007,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400003,
+          "ticks": 30,
+          "reward": -4.490000000000004,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400004,
+          "ticks": 26,
+          "reward": -28.42000000000001,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400005,
+          "ticks": 33,
+          "reward": -44.76,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400006,
+          "ticks": 60,
+          "reward": -140.64,
+          "unresolved": 10,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350400007,
+          "ticks": 11,
+          "reward": -3.9700000000000015,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400008,
+          "ticks": 16,
+          "reward": -21.240000000000002,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400009,
+          "ticks": 60,
+          "reward": -62.519999999999996,
+          "unresolved": 3,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350400010,
+          "ticks": 21,
+          "reward": -25.940000000000005,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400011,
+          "ticks": 45,
+          "reward": -52.17999999999999,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400012,
+          "ticks": 15,
+          "reward": -15.220000000000002,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400013,
+          "ticks": 41,
+          "reward": -63.13999999999999,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400014,
+          "ticks": 60,
+          "reward": -66.61,
+          "unresolved": 5,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350400015,
+          "ticks": 14,
+          "reward": -13.880000000000003,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400016,
+          "ticks": 21,
+          "reward": -2.890000000000001,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400017,
+          "ticks": 20,
+          "reward": -24.440000000000005,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400018,
+          "ticks": 30,
+          "reward": -59.26,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400019,
+          "ticks": 41,
+          "reward": -73.52,
+          "unresolved": 8,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 16,
+          "ticks": 423,
+          "unresolved": 65,
+          "reward_per_tick": -1.3332
+        },
+        "max_ticks": {
+          "episodes": 4,
+          "ticks": 240,
+          "unresolved": 21,
+          "reward_per_tick": -1.4722
+        }
+      },
+      "per_family_containment": {
+        "privilege_drift": {
+          "total": 80,
+          "contained": 48,
+          "detected": 48,
+          "containment_rate": 0.6
+        },
+        "repeated_anomaly": {
+          "total": 97,
+          "contained": 81,
+          "detected": 81,
+          "containment_rate": 0.8351
+        },
+        "service_degradation": {
+          "total": 88,
+          "contained": 50,
+          "detected": 50,
+          "containment_rate": 0.5682
+        }
+      }
+    }
+  },
+  {
+    "seed": 46,
+    "split": "test_known_variant",
+    "policy": "Recover",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 663,
+      "total_incidents": 265,
+      "confusion_matrix": {
+        "tp": 123,
+        "fp": 0,
+        "tn": 3548,
+        "fn": 970
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 446,
+        "defensive_outcomes": {
+          "approval_denied": 323,
+          "executed": 123
+        },
+        "proposals": {
+          "RESTRICT_TEMP": 446,
+          "RESTORE": 97,
+          "MONITOR": 120
+        },
+        "changed_defensive_actions": 323,
+        "uncontained_incidents": 90,
+        "repeated_proposals": 262,
+        "proposal_transitions": 643
+      },
+      "precision": 1.0,
+      "recall": 0.1125,
+      "f1": 0.2022,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 1.4875,
+      "mean_ttr_ticks": 5.4891,
+      "undetected_incidents_censored": 105,
+      "unrecovered_incidents_censored": 173,
+      "miss_rate": 0.3396,
+      "mean_availability": 0.5434,
+      "memory_hit_rate": 0.911,
+      "approval_required_rate": 0.6305,
+      "resource_cost": 68.6,
+      "mean_episode_reward": -42.5075,
+      "inference_latency_p50_ms": 0.0545,
+      "inference_latency_p95_ms": 0.1154,
+      "repeat_rate": 0.4075,
+      "peak_eligible": 11,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.6599,
+        "miss": -1.098,
+        "false_positive": -0.0,
+        "disruption": -0.8219,
+        "action_cost": -0.0207,
+        "raw_total": -1.2808,
+        "clipped_total": -1.2823,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 350400000,
+          "ticks": 37,
+          "reward": -94.17999999999999,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400001,
+          "ticks": 60,
+          "reward": -69.25999999999998,
+          "unresolved": 3,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350400002,
+          "ticks": 22,
+          "reward": -19.17,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400003,
+          "ticks": 30,
+          "reward": -4.490000000000004,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400004,
+          "ticks": 26,
+          "reward": -22.480000000000004,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400005,
+          "ticks": 33,
+          "reward": -54.46,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400006,
+          "ticks": 60,
+          "reward": -129.63,
+          "unresolved": 10,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350400007,
+          "ticks": 11,
+          "reward": -3.9700000000000015,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400008,
+          "ticks": 16,
+          "reward": -21.240000000000002,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400009,
+          "ticks": 60,
+          "reward": -40.82,
+          "unresolved": 3,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350400010,
+          "ticks": 21,
+          "reward": -25.940000000000005,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400011,
+          "ticks": 45,
+          "reward": -35.669999999999995,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400012,
+          "ticks": 15,
+          "reward": -15.220000000000002,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400013,
+          "ticks": 41,
+          "reward": -84.94999999999999,
+          "unresolved": 8,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400014,
+          "ticks": 60,
+          "reward": -55.31999999999999,
+          "unresolved": 5,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350400015,
+          "ticks": 14,
+          "reward": -13.880000000000003,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400016,
+          "ticks": 21,
+          "reward": -2.890000000000001,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400017,
+          "ticks": 20,
+          "reward": -24.440000000000005,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400018,
+          "ticks": 30,
+          "reward": -59.26,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400019,
+          "ticks": 41,
+          "reward": -72.88,
+          "unresolved": 8,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 16,
+          "ticks": 423,
+          "unresolved": 69,
+          "reward_per_tick": -1.3123
+        },
+        "max_ticks": {
+          "episodes": 4,
+          "ticks": 240,
+          "unresolved": 21,
+          "reward_per_tick": -1.2293
+        }
+      },
+      "same_state_memory": {
+        "all": {
+          "ticks": 663,
+          "changed": 0,
+          "change_rate": 0.0,
+          "hits": 604,
+          "changed_on_hit": 0,
+          "change_rate_on_hit": 0.0
+        },
+        "repeated_anomaly": {
+          "ticks": 97,
+          "changed": 0,
+          "change_rate": 0.0,
+          "hits": 97,
+          "changed_on_hit": 0,
+          "change_rate_on_hit": 0.0
+        }
+      },
+      "per_family_containment": {
+        "privilege_drift": {
+          "total": 80,
+          "contained": 48,
+          "detected": 48,
+          "containment_rate": 0.6
+        },
+        "repeated_anomaly": {
+          "total": 97,
+          "contained": 81,
+          "detected": 81,
+          "containment_rate": 0.8351
+        },
+        "service_degradation": {
+          "total": 88,
+          "contained": 46,
+          "detected": 46,
+          "containment_rate": 0.5227
+        }
+      }
+    }
+  },
+  {
+    "seed": 46,
+    "split": "test_known_variant",
+    "policy": "Recover_off",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 663,
+      "total_incidents": 265,
+      "confusion_matrix": {
+        "tp": 123,
+        "fp": 0,
+        "tn": 3548,
+        "fn": 970
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 446,
+        "defensive_outcomes": {
+          "approval_denied": 323,
+          "executed": 123
+        },
+        "proposals": {
+          "RESTRICT_TEMP": 446,
+          "RESTORE": 97,
+          "MONITOR": 120
+        },
+        "changed_defensive_actions": 323,
+        "uncontained_incidents": 90,
+        "repeated_proposals": 262,
+        "proposal_transitions": 643
+      },
+      "precision": 1.0,
+      "recall": 0.1125,
+      "f1": 0.2022,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 1.4875,
+      "mean_ttr_ticks": 5.4891,
+      "undetected_incidents_censored": 105,
+      "unrecovered_incidents_censored": 173,
+      "miss_rate": 0.3396,
+      "mean_availability": 0.5434,
+      "memory_hit_rate": 0.0,
+      "approval_required_rate": 0.6305,
+      "resource_cost": 68.6,
+      "mean_episode_reward": -42.5075,
+      "inference_latency_p50_ms": 0.0486,
+      "inference_latency_p95_ms": 0.0851,
+      "repeat_rate": 0.4075,
+      "peak_eligible": 0,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.6599,
+        "miss": -1.098,
+        "false_positive": -0.0,
+        "disruption": -0.8219,
+        "action_cost": -0.0207,
+        "raw_total": -1.2808,
+        "clipped_total": -1.2823,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 350400000,
+          "ticks": 37,
+          "reward": -94.17999999999999,
+          "unresolved": 7,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400001,
+          "ticks": 60,
+          "reward": -69.25999999999998,
+          "unresolved": 3,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350400002,
+          "ticks": 22,
+          "reward": -19.17,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400003,
+          "ticks": 30,
+          "reward": -4.490000000000004,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400004,
+          "ticks": 26,
+          "reward": -22.480000000000004,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400005,
+          "ticks": 33,
+          "reward": -54.46,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400006,
+          "ticks": 60,
+          "reward": -129.63,
+          "unresolved": 10,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350400007,
+          "ticks": 11,
+          "reward": -3.9700000000000015,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400008,
+          "ticks": 16,
+          "reward": -21.240000000000002,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400009,
+          "ticks": 60,
+          "reward": -40.82,
+          "unresolved": 3,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350400010,
+          "ticks": 21,
+          "reward": -25.940000000000005,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400011,
+          "ticks": 45,
+          "reward": -35.669999999999995,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400012,
+          "ticks": 15,
+          "reward": -15.220000000000002,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400013,
+          "ticks": 41,
+          "reward": -84.94999999999999,
+          "unresolved": 8,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400014,
+          "ticks": 60,
+          "reward": -55.31999999999999,
+          "unresolved": 5,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 350400015,
+          "ticks": 14,
+          "reward": -13.880000000000003,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400016,
+          "ticks": 21,
+          "reward": -2.890000000000001,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400017,
+          "ticks": 20,
+          "reward": -24.440000000000005,
+          "unresolved": 5,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400018,
+          "ticks": 30,
+          "reward": -59.26,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 350400019,
+          "ticks": 41,
+          "reward": -72.88,
+          "unresolved": 8,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 16,
+          "ticks": 423,
+          "unresolved": 69,
+          "reward_per_tick": -1.3123
+        },
+        "max_ticks": {
+          "episodes": 4,
+          "ticks": 240,
+          "unresolved": 21,
+          "reward_per_tick": -1.2293
+        }
+      },
+      "per_family_containment": {
+        "privilege_drift": {
+          "total": 80,
+          "contained": 48,
+          "detected": 48,
+          "containment_rate": 0.6
+        },
+        "repeated_anomaly": {
+          "total": 97,
+          "contained": 81,
+          "detected": 81,
+          "containment_rate": 0.8351
+        },
+        "service_degradation": {
+          "total": 88,
+          "contained": 46,
+          "detected": 46,
+          "containment_rate": 0.5227
+        }
+      }
+    }
+  },
+  {
+    "seed": 46,
+    "split": "test_novel",
+    "policy": "Rank_off",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 617,
+      "total_incidents": 233,
+      "confusion_matrix": {
+        "tp": 161,
+        "fp": 0,
+        "tn": 3814,
+        "fn": 344
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 290,
+        "defensive_outcomes": {
+          "executed": 161,
+          "approval_denied": 128,
+          "response_skipped": 1
+        },
+        "proposals": {
+          "MONITOR": 263,
+          "RESTRICT_TEMP": 290,
+          "RESTORE": 64
+        },
+        "changed_defensive_actions": 129,
+        "uncontained_incidents": 49,
+        "repeated_proposals": 190,
+        "proposal_transitions": 597
+      },
+      "precision": 1.0,
+      "recall": 0.3188,
+      "f1": 0.4835,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 0.4213,
+      "mean_ttr_ticks": 3.4127,
+      "undetected_incidents_censored": 55,
+      "unrecovered_incidents_censored": 107,
+      "miss_rate": 0.2103,
+      "mean_availability": 0.6538,
+      "memory_hit_rate": 0.0,
+      "approval_required_rate": 0.3922,
+      "resource_cost": 77.2,
+      "mean_episode_reward": -7.796,
+      "inference_latency_p50_ms": 0.0451,
+      "inference_latency_p95_ms": 0.0819,
+      "repeat_rate": 0.3183,
+      "peak_eligible": 0,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.7455,
+        "miss": -0.3501,
+        "false_positive": -0.0,
+        "disruption": -0.6231,
+        "action_cost": -0.025,
+        "raw_total": -0.2527,
+        "clipped_total": -0.2527,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 450400000,
+          "ticks": 29,
+          "reward": -1.120000000000004,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400001,
+          "ticks": 35,
+          "reward": -35.440000000000005,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400002,
+          "ticks": 29,
+          "reward": -31.360000000000003,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400003,
+          "ticks": 14,
+          "reward": -3.2600000000000016,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400004,
+          "ticks": 60,
+          "reward": 14.419999999999995,
+          "unresolved": 1,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 450400005,
+          "ticks": 53,
+          "reward": 6.79999999999999,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400006,
+          "ticks": 19,
+          "reward": 0.13999999999999835,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400007,
+          "ticks": 30,
+          "reward": -9.280000000000005,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400008,
+          "ticks": 46,
+          "reward": 9.679999999999996,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400009,
+          "ticks": 39,
+          "reward": 10.319999999999993,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400010,
+          "ticks": 28,
+          "reward": -1.4600000000000044,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400011,
+          "ticks": 20,
+          "reward": -13.020000000000003,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400012,
+          "ticks": 13,
+          "reward": -1.780000000000002,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400013,
+          "ticks": 43,
+          "reward": 5.939999999999995,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400014,
+          "ticks": 23,
+          "reward": -0.9000000000000035,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400015,
+          "ticks": 23,
+          "reward": -3.3000000000000043,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400016,
+          "ticks": 13,
+          "reward": -17.96,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400017,
+          "ticks": 29,
+          "reward": 0.4799999999999969,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400018,
+          "ticks": 42,
+          "reward": -66.58000000000003,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400019,
+          "ticks": 29,
+          "reward": -18.240000000000006,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 19,
+          "ticks": 557,
+          "unresolved": 48,
+          "reward_per_tick": -0.3058
+        },
+        "max_ticks": {
+          "episodes": 1,
+          "ticks": 60,
+          "unresolved": 1,
+          "reward_per_tick": 0.2403
+        }
+      },
+      "per_family_containment": {
+        "novel_burst": {
+          "total": 233,
+          "contained": 184,
+          "detected": 184,
+          "containment_rate": 0.7897
+        }
+      }
+    }
+  },
+  {
+    "seed": 46,
+    "split": "test_novel",
+    "policy": "Recover",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 617,
+      "total_incidents": 233,
+      "confusion_matrix": {
+        "tp": 160,
+        "fp": 3,
+        "tn": 3808,
+        "fn": 348
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 292,
+        "defensive_outcomes": {
+          "executed": 163,
+          "approval_denied": 128,
+          "response_skipped": 1
+        },
+        "proposals": {
+          "MONITOR": 227,
+          "RESTRICT_TEMP": 292,
+          "RESTORE": 98
+        },
+        "changed_defensive_actions": 129,
+        "uncontained_incidents": 49,
+        "repeated_proposals": 180,
+        "proposal_transitions": 597
+      },
+      "precision": 0.9816,
+      "recall": 0.315,
+      "f1": 0.4769,
+      "fpr": 0.0008,
+      "mean_ttd_ticks": 0.4438,
+      "mean_ttr_ticks": 3.4361,
+      "undetected_incidents_censored": 55,
+      "unrecovered_incidents_censored": 100,
+      "miss_rate": 0.2103,
+      "mean_availability": 0.7186,
+      "memory_hit_rate": 0.8784,
+      "approval_required_rate": 0.4052,
+      "resource_cost": 84.8,
+      "mean_episode_reward": -4.507,
+      "inference_latency_p50_ms": 0.0545,
+      "inference_latency_p95_ms": 0.1105,
+      "repeat_rate": 0.3015,
+      "peak_eligible": 11,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.7455,
+        "miss": -0.3533,
+        "false_positive": -0.0044,
+        "disruption": -0.5065,
+        "action_cost": -0.0275,
+        "raw_total": -0.1461,
+        "clipped_total": -0.1461,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 450400000,
+          "ticks": 29,
+          "reward": -1.120000000000004,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400001,
+          "ticks": 35,
+          "reward": -11.200000000000003,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400002,
+          "ticks": 29,
+          "reward": -20.000000000000007,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400003,
+          "ticks": 14,
+          "reward": -3.2600000000000016,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400004,
+          "ticks": 60,
+          "reward": 19.079999999999995,
+          "unresolved": 1,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 450400005,
+          "ticks": 53,
+          "reward": 6.79999999999999,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400006,
+          "ticks": 19,
+          "reward": 0.13999999999999835,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400007,
+          "ticks": 30,
+          "reward": -9.280000000000005,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400008,
+          "ticks": 46,
+          "reward": 9.639999999999997,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400009,
+          "ticks": 39,
+          "reward": 11.239999999999991,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400010,
+          "ticks": 28,
+          "reward": -2.140000000000006,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400011,
+          "ticks": 20,
+          "reward": -13.020000000000003,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400012,
+          "ticks": 13,
+          "reward": -1.780000000000002,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400013,
+          "ticks": 43,
+          "reward": 5.899999999999994,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400014,
+          "ticks": 23,
+          "reward": -0.9000000000000035,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400015,
+          "ticks": 23,
+          "reward": -5.040000000000003,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400016,
+          "ticks": 13,
+          "reward": -17.96,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400017,
+          "ticks": 29,
+          "reward": 0.4799999999999969,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400018,
+          "ticks": 42,
+          "reward": -44.06,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400019,
+          "ticks": 29,
+          "reward": -13.660000000000004,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 19,
+          "ticks": 557,
+          "unresolved": 48,
+          "reward_per_tick": -0.1961
+        },
+        "max_ticks": {
+          "episodes": 1,
+          "ticks": 60,
+          "unresolved": 1,
+          "reward_per_tick": 0.318
+        }
+      },
+      "same_state_memory": {
+        "all": {
+          "ticks": 617,
+          "changed": 3,
+          "change_rate": 0.0049,
+          "hits": 542,
+          "changed_on_hit": 3,
+          "change_rate_on_hit": 0.0055
+        },
+        "repeated_anomaly": {
+          "ticks": 0,
+          "changed": 0,
+          "change_rate": null,
+          "hits": 0,
+          "changed_on_hit": 0,
+          "change_rate_on_hit": null
+        }
+      },
+      "per_family_containment": {
+        "novel_burst": {
+          "total": 233,
+          "contained": 184,
+          "detected": 184,
+          "containment_rate": 0.7897
+        }
+      }
+    }
+  },
+  {
+    "seed": 46,
+    "split": "test_novel",
+    "policy": "Recover_off",
+    "metrics": {
+      "evaluation_unit": "(asset, tick)",
+      "incident_window_ticks": 10,
+      "episodes_completed": 20,
+      "total_ticks": 617,
+      "total_incidents": 233,
+      "confusion_matrix": {
+        "tp": 160,
+        "fp": 0,
+        "tn": 3811,
+        "fn": 348
+      },
+      "diagnostics": {
+        "no_predicted_positives": false,
+        "no_actual_positives": false,
+        "defensive_proposals": 289,
+        "defensive_outcomes": {
+          "executed": 160,
+          "approval_denied": 128,
+          "response_skipped": 1
+        },
+        "proposals": {
+          "MONITOR": 232,
+          "RESTRICT_TEMP": 289,
+          "RESTORE": 96
+        },
+        "changed_defensive_actions": 129,
+        "uncontained_incidents": 49,
+        "repeated_proposals": 185,
+        "proposal_transitions": 597
+      },
+      "precision": 1.0,
+      "recall": 0.315,
+      "f1": 0.4791,
+      "fpr": 0.0,
+      "mean_ttd_ticks": 0.4438,
+      "mean_ttr_ticks": 3.4286,
+      "undetected_incidents_censored": 55,
+      "unrecovered_incidents_censored": 100,
+      "miss_rate": 0.2103,
+      "mean_availability": 0.7193,
+      "memory_hit_rate": 0.0,
+      "approval_required_rate": 0.4052,
+      "resource_cost": 83.2,
+      "mean_episode_reward": -4.32,
+      "inference_latency_p50_ms": 0.0509,
+      "inference_latency_p95_ms": 0.0837,
+      "repeat_rate": 0.3099,
+      "peak_eligible": 0,
+      "limited_ticks": 0,
+      "reward_per_tick": {
+        "protect": 0.7455,
+        "miss": -0.3533,
+        "false_positive": -0.0,
+        "disruption": -0.5053,
+        "action_cost": -0.027,
+        "raw_total": -0.14,
+        "clipped_total": -0.14,
+        "unresolved": -0.0,
+        "early_loss": -0.0
+      },
+      "episode_endings": [
+        {
+          "seed": 450400000,
+          "ticks": 29,
+          "reward": -1.120000000000004,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400001,
+          "ticks": 35,
+          "reward": -11.200000000000003,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400002,
+          "ticks": 29,
+          "reward": -20.000000000000007,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400003,
+          "ticks": 14,
+          "reward": -3.2600000000000016,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400004,
+          "ticks": 60,
+          "reward": 20.099999999999994,
+          "unresolved": 1,
+          "reason": "max_ticks"
+        },
+        {
+          "seed": 450400005,
+          "ticks": 53,
+          "reward": 6.79999999999999,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400006,
+          "ticks": 19,
+          "reward": 0.13999999999999835,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400007,
+          "ticks": 30,
+          "reward": -9.280000000000005,
+          "unresolved": 6,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400008,
+          "ticks": 46,
+          "reward": 9.639999999999997,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400009,
+          "ticks": 39,
+          "reward": 11.239999999999991,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400010,
+          "ticks": 28,
+          "reward": -2.140000000000006,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400011,
+          "ticks": 20,
+          "reward": -13.020000000000003,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400012,
+          "ticks": 13,
+          "reward": -1.780000000000002,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400013,
+          "ticks": 43,
+          "reward": 5.899999999999994,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400014,
+          "ticks": 23,
+          "reward": -0.9000000000000035,
+          "unresolved": 1,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400015,
+          "ticks": 23,
+          "reward": -3.3000000000000043,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400016,
+          "ticks": 13,
+          "reward": -17.96,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400017,
+          "ticks": 29,
+          "reward": 0.4799999999999969,
+          "unresolved": 2,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400018,
+          "ticks": 42,
+          "reward": -44.06,
+          "unresolved": 3,
+          "reason": "critical_compromise"
+        },
+        {
+          "seed": 450400019,
+          "ticks": 29,
+          "reward": -12.680000000000003,
+          "unresolved": 4,
+          "reason": "critical_compromise"
+        }
+      ],
+      "by_end": {
+        "critical_compromise": {
+          "episodes": 19,
+          "ticks": 557,
+          "unresolved": 48,
+          "reward_per_tick": -0.1912
+        },
+        "max_ticks": {
+          "episodes": 1,
+          "ticks": 60,
+          "unresolved": 1,
+          "reward_per_tick": 0.335
+        }
+      },
+      "per_family_containment": {
+        "novel_burst": {
+          "total": 233,
+          "contained": 184,
+          "detected": 184,
+          "containment_rate": 0.7897
+        }
+      }
+    }
+  }
+]

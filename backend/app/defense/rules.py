@@ -58,7 +58,13 @@ def propose_rules_action(
     )
 
     # 3. Check verified immune memory match first if available
-    if memory_result is not None and memory_result.enabled and memory_result.matches:
+    # L4 queries the first anomaly leader. A focus/privilege tie-break can choose another asset.
+    if (
+        memory_result is not None
+        and memory_result.enabled
+        and memory_result.matches
+        and target is max(assets.values(), key=lambda state: state.anomaly_score)
+    ):
         top_match = memory_result.matches[0]
         if target.anomaly_score >= detection_threshold * 0.85:
             return BlueProposal(
