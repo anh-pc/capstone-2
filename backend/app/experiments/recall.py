@@ -83,6 +83,9 @@ def summarize(rows: list[dict[str, Any]], names: tuple[str, ...]) -> dict[str, A
     return comparisons
 
 
+_DEFAULT_EXPERIMENTS_ROOT = Path(__file__).resolve().parents[2] / "experiments"
+
+
 def main() -> None:
     import argparse
 
@@ -90,12 +93,15 @@ def main() -> None:
     modes = parser.add_mutually_exclusive_group()
     for label in SUITES:
         modes.add_argument("--" + label, dest="suite", action="store_const", const=label)
+    parser.add_argument("--output", type=Path, default=None)
     parser.set_defaults(suite="recall")
     args = parser.parse_args()
     offset, names = SUITES[args.suite]
     topo, layers, cfg = _load_default_configs()
     seeds = list(range(42, 47))
-    folder = Path("experiments") / args.suite / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
+    folder = args.output or (
+        _DEFAULT_EXPERIMENTS_ROOT / args.suite / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
+    )
     folder.mkdir(parents=True, exist_ok=False)
     print(folder, flush=True)
     audit = EpisodeManifest(

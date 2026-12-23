@@ -33,6 +33,7 @@ const labels: Record<string, string> = {
   low: 'Thấp', medium: 'Vừa', high: 'Cao', learning_rate: 'Tốc độ học',
   f1: 'F1', recall: 'Recall', fpr: 'Tỷ lệ báo sai (FPR)',
   repeat_rate: 'Tỷ lệ lặp đề xuất', ent_coef: 'Hệ số entropy',
+  imitate_rank: 'Học trước từ Rank',
   gamma: 'Hệ số chiết khấu (γ)', batch_size: 'Kích thước batch',
   n_steps: 'Bước rollout', timesteps: 'Tổng bước học', use_memory: 'Dùng bộ nhớ',
   defense: 'Phản ứng phòng vệ', defensive_proposals: 'Đề xuất phòng vệ',

@@ -97,12 +97,19 @@ class MemoryBank:
     TTL expiration, revocation, encoder_version isolation, and freezing during test splits.
     """
 
-    def __init__(self, frozen: bool = False, *, capacity: int | None = DEFAULT_CAPACITY) -> None:
+    def __init__(
+        self,
+        frozen: bool = False,
+        *,
+        capacity: int | None = DEFAULT_CAPACITY,
+        selective: bool = False,
+    ) -> None:
         if capacity is not None and (type(capacity) is not int or capacity < 1):
             raise ValueError("Memory capacity must be positive")
         self.capacity = capacity
         self.evictions = 0
         self.frozen = frozen
+        self.selective = bool(selective)
         self.elapsed_ticks = 0
         self.retrieval_limit: int | None = None
         self._items: dict[str, MemoryItem] = {}
@@ -246,8 +253,6 @@ class MemoryBank:
             and isinstance(availability, (int, float)) and not isinstance(availability, bool)
             and 0.75 <= availability <= 1.0
         )
-
-    selective: bool = False
 
     def query(
         self,

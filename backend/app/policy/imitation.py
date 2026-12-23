@@ -1,5 +1,6 @@
 """Optional actor initialization using observable simulated training states only."""
 
+from collections.abc import Callable
 from typing import Any
 
 import numpy as np
@@ -12,13 +13,23 @@ from app.simulation.env import CyberImmuneEnv
 from app.simulation.splits import episode_seed
 
 
-def imitate_rank(model: PPO, env: CyberImmuneEnv) -> None:
+def imitate_rank(
+    model: PPO,
+    env: CyberImmuneEnv,
+    *,
+    should_stop: Callable[[], bool] | None = None,
+) -> None:
     if env.split != "train":
         raise ValueError("Imitation requires the training split")
     teacher = SignalPolicy(ranked=True)
     observations, actions = [], []
-    block = env.manifest.seeds.index(env._default_seed) if env.manifest else env._default_seed % 100
+    if env.manifest and env._default_seed in env.manifest.seeds:
+        block = env.manifest.seeds.index(env._default_seed) % 200
+    else:
+        block = abs(int(env._default_seed)) % 100
     for episode in range(40):
+        if should_stop is not None and should_stop():
+            return
         seed = episode_seed("train", 800 + block, episode)
         engine = SimulationEngine(
             topology_config=env.topology_config,
@@ -60,10 +71,16 @@ def imitate_rank(model: PPO, env: CyberImmuneEnv) -> None:
     policy: Any = model.policy
     optimizer = torch.optim.Adam(policy.parameters(), lr=0.003)
     generator = torch.Generator().manual_seed(env._default_seed)
-    for _ in range(35):
-        for ids in torch.randperm(len(actions), generator=generator).split(128):
-            loss = -policy.get_distribution(x[ids]).log_prob(y[ids]).mean()
-            optimizer.zero_grad()
-            loss.backward()
-            optimizer.step()
-    optimizer.zero_grad()
+    policy.set_training_mode(True)
+    try:
+        for _ in range(35):
+            if should_stop is not None and should_stop():
+                return
+            for ids in torch.randperm(len(actions), generator=generator).split(128):
+                loss = -policy.get_distribution(x[ids]).log_prob(y[ids]).mean()
+                optimizer.zero_grad()
+                loss.backward()
+                optimizer.step()
+    finally:
+        optimizer.zero_grad()
+        policy.set_training_mode(False)

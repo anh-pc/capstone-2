@@ -6,6 +6,7 @@ model:
   critic_hidden: [32, 32]
   activation: Tanh
   learning_rate: 0.0003
+  imitate_rank: false
   ent_coef: 0.0
   gamma: 0.99
   n_steps: 256

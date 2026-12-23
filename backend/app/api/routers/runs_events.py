@@ -135,7 +135,7 @@ def create_run(
         decision_source=DecisionSource.HUMAN.value,
         reason=f"Khởi tạo phiên mô phỏng '{run.name}' với seed={seed}",
         before_state=None,
-        after_state={"seed": seed, "max_ticks": max_ticks, "shared": run.shared},
+        after_state={"seed": seed, "max_ticks": max_ticks, "shared": run.shared, "strategy": body.strategy},
         trace_id=get_trace_id(request),
     )
     db.commit()
@@ -161,9 +161,14 @@ def compare_two_runs(
         (ra.config_snapshot or {}).get("model", {}).get("payload", {}),
         (rb.config_snapshot or {}).get("model", {}).get("payload", {}),
     )
+    strategy_diff = compute_json_diff(
+        {"blue_strategy": (ra.config_snapshot or {}).get("blue_strategy", "active")},
+        {"blue_strategy": (rb.config_snapshot or {}).get("blue_strategy", "active")},
+    )
     return {
         "run_a": RunOut.model_validate(ra).model_dump(mode="json"),
         "run_b": RunOut.model_validate(rb).model_dump(mode="json"),
+        "strategy_diff": strategy_diff,
         "layer_config_diff": layer_diff,
         "model_config_diff": model_diff,
     }

@@ -35,6 +35,7 @@ artifacts/logs/
 artifacts/demo/
 artifacts/benchmarks/
 artifacts/e2e/
+backend/experiments/
 
 # OS & Editors
 .DS_Store

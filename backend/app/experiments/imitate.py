@@ -1,5 +1,6 @@
 """Paired offline PPO and Memory study."""
 
+import argparse
 import json
 from datetime import UTC, datetime
 from pathlib import Path
@@ -10,9 +11,16 @@ from app.experiments.recall import summarize
 from app.experiments.runner import _load_default_configs, _train_ppo
 from app.simulation.splits import EpisodeManifest, episode_seed
 
+_DEFAULT_EXPERIMENTS_ROOT = Path(__file__).resolve().parents[2] / "experiments"
+
 
 def main() -> None:
-    folder = Path("experiments/imitate") / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=None)
+    args = parser.parse_args()
+    folder = args.output or (
+        _DEFAULT_EXPERIMENTS_ROOT / "imitate" / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
+    )
     folder.mkdir(parents=True)
     print(folder, flush=True)
     topo, layers, cfg = _load_default_configs()

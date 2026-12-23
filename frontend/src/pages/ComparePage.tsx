@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest, downloadTextFile } from '../api/client';
+import { strategyLabel } from '../blueStrategies';
 import type { Paginated, RunItem } from '../types/api';
 
 export const ComparePage: React.FC = () => {
@@ -51,7 +52,7 @@ export const ComparePage: React.FC = () => {
             <option value="">Chọn Run A...</option>
             {runs.map((r) => (
               <option key={r.id} value={r.id}>
-                A: {r.name} (seed={r.seed})
+                A: {r.name} ({strategyLabel(r.config_snapshot)}, seed={r.seed})
               </option>
             ))}
           </select>
@@ -59,7 +60,7 @@ export const ComparePage: React.FC = () => {
             <option value="">Chọn Run B...</option>
             {runs.map((r) => (
               <option key={r.id} value={r.id}>
-                B: {r.name} (seed={r.seed})
+                B: {r.name} ({strategyLabel(r.config_snapshot)}, seed={r.seed})
               </option>
             ))}
           </select>
@@ -85,6 +86,7 @@ export const ComparePage: React.FC = () => {
             <pre className="code-block">
               {JSON.stringify(
                 {
+                  strategy_diff: comparison.strategy_diff,
                   layer_config_diff: comparison.layer_config_diff,
                   model_config_diff: comparison.model_config_diff,
                 },

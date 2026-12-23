@@ -167,7 +167,16 @@ def run_training_job_sync(
         t0 = time.perf_counter()
         if effective_cfg.imitate_rank:
             from app.policy.imitation import imitate_rank
-            imitate_rank(model, env)
+
+            imitate_rank(model, env, should_stop=lambda: not cb._flush_progress())
+            with session_factory() as db:
+                job = db.get(TrainingJob, job_id)
+                if job is not None and job.cancel_requested:
+                    env.close()
+                    job.status = TrainingJobStatus.CANCELLED.value
+                    job.updated_at = utcnow()
+                    db.commit()
+                    return {"status": "cancelled"}
 
         model.learn(total_timesteps=total_timesteps, callback=cb, progress_bar=False)
         train_seconds = round(time.perf_counter() - t0, 3)

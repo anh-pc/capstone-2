@@ -51,8 +51,12 @@ def training(job: TrainingJob) -> dict[str, Any]:
         "defense": numbers(metrics["ppo"].get("diagnostics") or {},
                            "defensive_proposals", "changed_defensive_actions"),
         "rules": numbers(metrics.get("baseline_rules") or {}, *fields),
-        "config": {**numbers(job.model_config_snapshot, "learning_rate", "ent_coef", "gamma", "batch_size", "n_steps"),
-                   "timesteps": job.current_timesteps, "use_memory": job.use_memory},
+        "config": {
+            **numbers(job.model_config_snapshot, "learning_rate", "ent_coef", "gamma", "batch_size", "n_steps"),
+            "imitate_rank": bool(job.model_config_snapshot.get("imitate_rank", False)),
+            "timesteps": job.current_timesteps,
+            "use_memory": job.use_memory,
+        },
     }
 
 

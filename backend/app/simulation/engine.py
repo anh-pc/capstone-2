@@ -273,12 +273,28 @@ class SimulationEngine:
     def apply_external_approved_action(self, asset_id: str, action: ActionType) -> ResponseResult | None:
         if asset_id not in self.assets:
             return None
-        return execute_simulated_response(
+        res = execute_simulated_response(
             asset=self.assets[asset_id],
             action=action,
             tick=self.tick,
             config=self.layers_config.l7_response,
         )
+        if res.executed and action in (
+            ActionType.FLAG,
+            ActionType.RESTRICT_TEMP,
+            ActionType.ISOLATE_LOGICAL,
+        ):
+            for inc in self.incidents.values():
+                if inc.active and inc.asset_id == asset_id:
+                    if inc.detected_tick is None:
+                        inc.detected_tick = self.tick
+                    if action in (ActionType.RESTRICT_TEMP, ActionType.ISOLATE_LOGICAL):
+                        inc.contained_tick = self.tick
+                        inc.active = False
+                        self.assets[asset_id].compromise_level = max(
+                            0, self.assets[asset_id].compromise_level - 1
+                        )
+        return res
 
     def step(
         self,

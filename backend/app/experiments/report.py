@@ -73,14 +73,15 @@ def build_markdown_report_from_db(db: Session) -> str:
     if not runs:
         lines.append("Chưa có dữ liệu.")
     else:
-        lines.append("| Run ID | Tên | Trạng thái | Seed | Ticks | Config SHA-256 (L1-L8) | Availability TB |")
-        lines.append("|---|---|---|---|---|---|---|")
+        lines.append("| Run ID | Tên | Chiến lược | Trạng thái | Seed | Ticks | Config SHA-256 (L1-L8) | Availability TB |")
+        lines.append("|---|---|---|---|---|---|---|---|")
         for r in runs:
             snap_sha = (r.config_snapshot or {}).get("system_layers", {}).get("sha256", "N/A")
             short_sha = str(snap_sha)[:12]
+            strat = (r.config_snapshot or {}).get("blue_strategy", "active")
             avail = (r.summary_metrics or {}).get("mean_availability")
             lines.append(
-                f"| `{r.id[:8]}` | {r.name} | {r.status} | {r.seed} | {r.current_tick}/{r.max_ticks} | `{short_sha}` | {_fmt(avail)} |"
+                f"| `{r.id[:8]}` | {r.name} | {strat} | {r.status} | {r.seed} | {r.current_tick}/{r.max_ticks} | `{short_sha}` | {_fmt(avail)} |"
             )
     lines.append("")
 

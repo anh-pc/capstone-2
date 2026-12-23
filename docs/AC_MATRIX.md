@@ -1,5 +1,13 @@
 # Ma trận tiêu chí chấp nhận (AC01–AC44)
 
+## 24/12/2026 · Simulation / Mô phỏng · Kiểm chứng sửa lỗi chiến lược Blue chọn lọc, học trước Rank và khống chế duyệt tay
+
+| AC | Phạm vi bổ sung | Kết quả | File và bằng chứng |
+|---|---|---|---|
+| AC14, AC17–18, AC25 | Khống chế sự cố khi duyệt tay (`apply_external_approved_action`), lưu vector tiền hành động + cờ `contained`, đồng bộ bộ nhớ tự động xuống DB, tách `MemoryBank.selective` theo instance, hỗ trợ `selective` ở `/api/memories/query` và hiển thị `confidence`/`memory_influence` | Đạt | `simulation/engine.py`, `simulation/run_manager.py`, `memory/bank.py`, `api/routers/approvals_memories.py`, `test_human_approved_action_contains_incident_and_enables_selective_memory`, `test_interactive_automated_containment_persists_to_db` |
+| AC08, AC19, AC23 | An toàn seed manifest/chế độ train/hủy job trong `imitate_rank`, đồng bộ `imitate_rank` trên `configs/models/*.yaml`, `ai/research.py` và `ResearchAssistant.tsx` | Đạt | `policy/imitation.py`, `policy/training_worker.py`, `configs/models/{small,base,deep}.yaml`, `ai/research.py`, `ResearchAssistant.tsx`, `test_imitate_rank_handles_unlisted_seed_cancellation_and_eval_mode` |
+| AC27–30, AC38 | Audit chiến lược khi tạo run, `strategy_diff` ở API & UI so sánh run, cột `Chiến lược` trong báo cáo Markdown, bỏ BOM `blueStrategies.ts`, neo đường dẫn xuất `recall`/`imitate`, toàn bộ `scripts/test.ps1 -E2E` đạt (122 pytest, 10 Vitest, 4 Playwright, 7 PS, smoke ABC) | Đạt (local) | `api/routers/runs_events.py`, `experiments/{report,recall,imitate}.py`, `ComparePage.tsx`, `blueStrategies.ts`, `test_compare_runs_strategy_diff_and_research_imitate_rank`, `abc-smoke-20261223T204533Z-2dc4d0`. Chưa chạy CI từ xa, Docker hay API AI thật |
+
 ## 21/12/2026 · Simulation / Mô phỏng · Kiểm chứng đồng nhất mã cũ – mới
 
 | AC | Phạm vi bổ sung | Kết quả | File và bằng chứng |

@@ -250,7 +250,17 @@ class RunManager:
         ).scalars().all()
 
         for req in rows:
-            res = ctx.engine.apply_external_approved_action(req.asset_id, ActionType(req.action))
+            act_type = ActionType(req.action)
+            had_active_incident = any(
+                inc.active and inc.asset_id == req.asset_id
+                for inc in ctx.engine.incidents.values()
+            )
+            pre_vec = None
+            if req.asset_id in ctx.engine.assets:
+                from app.memory.encoder import encode_asset_vector
+
+                pre_vec = encode_asset_vector(ctx.engine.assets[req.asset_id], ctx.engine.tick)
+            res = ctx.engine.apply_external_approved_action(req.asset_id, act_type)
             req.applied = True
             if res is not None and res.executed:
                 db_asset = db.get(Asset, req.asset_id)
@@ -268,26 +278,33 @@ class RunManager:
                 )
                 # Store verified memory if availability remains healthy
                 avail = ctx.engine.current_availability()["availability"]
-                if avail >= 0.5 and req.asset_id in ctx.engine.assets:
-                    from app.memory.encoder import encode_asset_vector
-
-                    vec = encode_asset_vector(ctx.engine.assets[req.asset_id], ctx.engine.tick)
+                if avail >= 0.5 and pre_vec is not None:
+                    contained_now = bool(
+                        had_active_incident
+                        and act_type in (ActionType.RESTRICT_TEMP, ActionType.ISOLATE_LOGICAL)
+                    )
+                    outcome = {
+                        "verified_success": True,
+                        "contained": contained_now,
+                        "availability": avail,
+                        "approval_id": req.id,
+                    }
                     with contextlib.suppress(Exception):
                         persist_verified_memory(
                             db,
-                            vector=vec,
-                            approved_action=ActionType(req.action),
+                            vector=pre_vec,
+                            approved_action=act_type,
                             evidence_ids=list(req.evidence_ids or []),
-                            outcome={"verified_success": True, "availability": avail, "approval_id": req.id},
+                            outcome=outcome,
                             provenance={"run_id": ctx.run_id, "tick": ctx.engine.tick, "actor": req.decided_by},
                             ttl_ticks=ctx.layers_cfg.l4_memory.ttl_ticks,
                         )
                         if not ctx.engine.memory_bank.frozen:
                             ctx.engine.memory_bank.add_verified_experience(
-                                vector=vec,
-                                approved_action=ActionType(req.action),
+                                vector=pre_vec,
+                                approved_action=act_type,
                                 evidence_ids=list(req.evidence_ids or []),
-                                outcome={"verified_success": True, "availability": avail, "approval_id": req.id},
+                                outcome=outcome,
                                 provenance={"run_id": ctx.run_id, "tick": ctx.engine.tick, "actor": req.decided_by},
                                 current_tick=ctx.engine._memory_offset + ctx.engine.tick,
                                 expires_at_tick=(
@@ -343,17 +360,50 @@ class RunManager:
                 raise ValueError("Invalid simulated target")
             masked = ctx.engine.build_observation(mask_memory=True)
             influenced = strategy == "selective" and policy.predict(masked)[0] != index
+            top_mem = (
+                ctx.engine._last_memory_result.matches[0].to_dict()
+                if influenced and ctx.engine._last_memory_result.matches
+                else None
+            )
+            target_st = ctx.engine.assets[asset]
+            if influenced:
+                conf = min(0.98, 0.55 + 0.4 * ctx.engine._last_memory_result.best_similarity)
+            elif action == ActionType.MONITOR:
+                conf = round(1.0 - target_st.anomaly_score, 4)
+            else:
+                conf = round(min(0.95, max(0.5, target_st.anomaly_score)), 4)
             override_proposal = BlueProposal(
-                asset_id=asset, action=action, confidence=0.0,
+                asset_id=asset, action=action, confidence=conf,
                 source=DecisionSource.MEMORY_ASSISTED if influenced else DecisionSource.RULES,
                 reason=f"Simulation / Mô phỏng · {strategy} · {asset} · {action.value}"
                        + (" · Memory thay đổi đề xuất" if influenced else ""),
+                memory_influence=top_mem,
             )
+        before_mem = (
+            {it.id: it.support_count for it in ctx.engine.memory_bank.items}
+            if not ctx.engine.memory_bank.frozen
+            else {}
+        )
         out = ctx.engine.step(
             override_proposal=override_proposal,
             mask_memory_in_obs=(not ctx.layers_cfg.l4_memory.enabled),
             record_verified_memory=True,
         )
+        if not ctx.engine.memory_bank.frozen:
+            for it in ctx.engine.memory_bank.items:
+                if it.status.value == "verified" and (
+                    it.id not in before_mem or it.support_count > before_mem[it.id]
+                ):
+                    with contextlib.suppress(Exception):
+                        persist_verified_memory(
+                            db,
+                            vector=it.vector,
+                            approved_action=it.approved_action,
+                            evidence_ids=list(it.evidence_ids),
+                            outcome=dict(it.outcome),
+                            provenance={**it.provenance, "run_id": run.id},
+                            ttl_ticks=ctx.layers_cfg.l4_memory.ttl_ticks,
+                        )
         layer_runtime_monitor.record_step_output(out, ctx.layers_cfg)
 
         # Sync asset health/status to DB assets table

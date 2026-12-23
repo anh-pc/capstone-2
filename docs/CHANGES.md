@@ -1,5 +1,35 @@
 # Danh sách file đã thêm/sửa (CHANGES)
 
+## 24/12/2026 · Simulation / Mô phỏng · Rà soát và sửa lỗi chiến lược Blue chọn lọc, học trước Rank và khống chế duyệt tay
+
+### Backend – Simulation, Memory, Policy, API, Experiments & AI
+- `backend/app/simulation/engine.py` — Cập nhật `apply_external_approved_action` để ghi nhận `detected_tick`/`contained_tick`, đóng sự cố (`active=False`) và giảm `compromise_level` khi hành động duyệt tay `RESTRICT_TEMP`/`ISOLATE_LOGICAL` được thực thi.
+- `backend/app/simulation/run_manager.py` — Mã hóa vector trạng thái trước khi áp hành động duyệt tay và ghi `"contained"` vào `outcome`; đồng bộ bản ghi bộ nhớ xác minh mới từ `engine.step()` xuống SQLite trên phiên không đóng băng; tính `confidence` và điền `memory_influence` đúng cho chiến lược `rank`/`selective`/`idle`/`recover`.
+- `backend/app/memory/bank.py` — Chuyển `selective: bool = False` từ thuộc tính lớp thành thuộc tính thực thể trong `MemoryBank.__init__`.
+- `backend/app/api/routers/approvals_memories.py` — Bổ sung tham số tùy chọn `selective: bool = False` cho `MemoryQueryRequest` và áp dụng khi truy vấn bộ nhớ.
+- `backend/app/api/routers/runs_events.py` — Ghi nhận `strategy` trong audit log tạo run và bổ sung `strategy_diff` trong `GET /api/runs/compare`.
+- `backend/app/policy/imitation.py` — Thêm callback `should_stop`, tránh `ValueError` với seed ngoài manifest hoặc chỉ số `>= 200`, bật/tắt `policy.set_training_mode` an toàn qua `try/finally`.
+- `backend/app/policy/training_worker.py` — Truyền `should_stop` cho `imitate_rank` và trả trạng thái `cancelled` ngay nếu người dùng hủy job trong giai đoạn học trước.
+- `backend/app/experiments/recall.py` — Neo thư mục xuất mặc định theo `Path(__file__)` về `backend/experiments` và thêm tham số CLI `--output`.
+- `backend/app/experiments/imitate.py` — Neo thư mục xuất mặc định theo `Path(__file__)` về `backend/experiments` và thêm tham số CLI `--output`.
+- `backend/app/experiments/report.py` — Bổ sung cột `Chiến lược` trong bảng phiên chạy của báo cáo Markdown.
+- `backend/app/ai/research.py` — Bổ sung cờ `imitate_rank` vào `config` của tóm tắt huấn luyện cho Trợ lý nghiên cứu AI.
+- `backend/tests/integration/test_strategy_imitation_fixes.py` — Thêm 4 test tích hợp kiểm chứng khống chế duyệt tay + bộ nhớ chọn lọc, đồng bộ bộ nhớ tự động xuống DB, biên seed/hủy/eval mode của `imitate_rank`, và `strategy_diff`/`imitate_rank`.
+
+### Configs, Frontend & Repo Hygiene
+- `configs/models/small.yaml` — Bổ sung `imitate_rank: false` đồng nhất cấu hình mô hình.
+- `configs/models/base.yaml` — Bổ sung `imitate_rank: false` đồng nhất cấu hình mô hình.
+- `configs/models/deep.yaml` — Bổ sung `imitate_rank: false` đồng nhất cấu hình mô hình.
+- `frontend/src/blueStrategies.ts` — Loại bỏ ký tự UTF-8 BOM thừa ở đầu tệp.
+- `frontend/src/components/ResearchAssistant.tsx` — Bổ sung nhãn tiếng Việt `imitate_rank: 'Học trước từ Rank'`.
+- `frontend/src/pages/ComparePage.tsx` — Hiển thị chiến lược Blue trên danh sách chọn run và khối `strategy_diff` khi so sánh hai run.
+- `.gitignore` — Bỏ qua `backend/experiments/` để tránh rác trạng thái git khi chạy thí nghiệm phụ trợ cục bộ.
+
+### Tài liệu
+- `docs/STATUS.md` — Ghi nhận kết quả rà soát, sửa lỗi và chạy toàn bộ `scripts/test.ps1 -E2E`.
+- `docs/AC_MATRIX.md` — Bổ sung bằng chứng kiểm chứng ngày 24/12/2026.
+- `docs/CHANGES.md` — Cập nhật danh sách file thêm/sửa.
+
 ## 21/12/2026 · Simulation / Mô phỏng · Đồng nhất và tối ưu mã cũ – mới
 
 ### Backend – Policy, Experiments, CLI, Simulation, Memory & AI

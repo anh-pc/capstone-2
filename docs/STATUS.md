@@ -1,5 +1,21 @@
 # CyberImmune – Trạng thái triển khai (STATUS)
 
+## 24/12/2026 · Simulation / Mô phỏng · Rà soát và sửa lỗi chiến lược Blue chọn lọc, học trước Rank và khống chế duyệt tay (sau `3e479bf`, `73f99a9`)
+
+Đã rà soát toàn bộ thay đổi ở hai commit `3e479bf` và `73f99a9` (chiến lược `rank`/`selective`/`idle`/`recover`, học trước `imitate_rank` và thí nghiệm `recall`/`imitate`) và sửa các lỗi tích hợp phát hiện được:
+- **Khống chế sự cố khi Admin duyệt tay & vòng khép kín bộ nhớ chọn lọc (`selective`)**: sửa `SimulationEngine.apply_external_approved_action` để cập nhật `detected_tick`/`contained_tick`, đánh dấu `active=False` và giảm `compromise_level` cho sự cố đang hoạt động khi hành động duyệt tay `RESTRICT_TEMP`/`ISOLATE_LOGICAL` thực thi; sửa `RunManager._apply_approved_human_actions` mã hóa vector trạng thái **trước** khi áp hành động và ghi `"contained"` vào `outcome` (cả DB lẫn bank đang chạy); sửa `RunManager._execute_one_tick` đồng bộ bản ghi xác minh mới từ `engine.step()` xuống SQLite trên phiên không đóng băng và điền đúng `confidence`/`memory_influence` cho các chiến lược `rank`/`selective`/`idle`/`recover`.
+- **An toàn trạng thái `MemoryBank` & API truy vấn bộ nhớ**: chuyển `selective` từ thuộc tính lớp thành tham số khởi tạo `self.selective` theo từng thực thể `MemoryBank` để tránh rò rỉ trạng thái giữa các luồng; bổ sung trường tùy chọn `selective: bool = False` trong `POST /api/memories/query`.
+- **Học trước `imitate_rank` & hủy tác vụ nền**: bổ sung `should_stop` để `training_worker` hủy job sạch ngay trong giai đoạn học trước Rank; chặn `ValueError` khi `env._default_seed` không thuộc danh sách seed manifest hoặc có chỉ số `>= 200`; bật `policy.set_training_mode(True)` và `try/finally` khôi phục `False` + `zero_grad()`.
+- **Đồng bộ cấu hình, so sánh run, báo cáo, trợ lý AI & đường dẫn thí nghiệm**: neo thư mục xuất mặc định của `app/experiments/{recall,imitate}.py` về `backend/experiments` kèm tùy chọn `--output` (và thêm `backend/experiments/` vào `.gitignore`); bổ sung `strategy` vào audit log tạo run, `strategy_diff` ở `GET /api/runs/compare` và hiển thị trên `ComparePage.tsx`; thêm cột `Chiến lược` ở `experiments/report.py`; thêm `imitate_rank` vào `configs/models/{small,base,deep}.yaml`, `ai/research.py` và `ResearchAssistant.tsx`; bỏ UTF-8 BOM thừa ở `frontend/src/blueStrategies.ts`.
+
+Kiểm chứng toàn phần bằng `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -E2E` đạt exit 0:
+- PowerShell `test-stop.ps1`: 7/7 đạt.
+- Backend: `ruff check .` đạt, `mypy app` đạt 78 file, `pytest -q` **122 passed** (tăng từ 118 → 122 với 4 test hồi quy mới trong `tests/integration/test_strategy_imitation_fixes.py`; còn 1 cảnh báo Starlette về `httpx` trong `fastapi/testclient.py`).
+- Frontend: `eslint` đạt, `vitest run` **10 passed** (3 file test), `npm run build` (`tsc -b && vite build`) đạt trong 1,31s.
+- Smoke ABC offline: `abc-smoke-20261223T204533Z-2dc4d0` (`split_overlap_passed=true`, 12 lượt Known + 12 lượt Novel; trên Known đổi 10/64 đề xuất và 1/7 ở `repeated_anomaly`; trên Novel đổi 4/41 đề xuất; `C_minus_B_f1=0.0`, `C_minus_B_novel_f1=-0.0043`).
+- Playwright E2E: **4/4 passed** (38,3s), ticket WebSocket được che `[REDACTED]`.
+- Chưa kiểm chứng lại trong lượt này: chạy lại thí nghiệm đa seed dài (`recall.py`, `imitate.py`, ABC research 5 seed), benchmark 1.000 episode độc lập, Docker runtime, CI từ xa và API AI trả phí thật.
+
 ## 21/12/2026 · Simulation / Mô phỏng · Đồng nhất và tối ưu mã cũ – mới (sau P0–P2 & `61011db`)
 
 Đã rà soát và đồng nhất các điểm lệch giữa nhánh cũ (`training_worker`, `cli eval`, `run_manager`, `memory/store`, `engine`, `runner._train_ppo`, giao diện & cấu hình build) với nhánh mới P0–P2 (`ModelInnerConfig.for_job`, `ent_coef`, `repeat_rate`, chi phí cuối lượt `unresolved`/`early_loss`, checkpoint gắn `memory.json`, `splits.episode_seed` và trọng số reward theo profile):

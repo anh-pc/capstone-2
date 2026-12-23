@@ -136,6 +136,7 @@ class MemoryQueryRequest(BaseModel):
     top_k: int = Field(default=3, ge=1, le=3)
     min_similarity: float = Field(default=0.72, ge=0.1, le=0.99)
     enabled: bool = True
+    selective: bool = False
 
 
 @router.get("/memories", response_model=list[MemoryOut])
@@ -208,6 +209,7 @@ def query_memories(
         health=body.health,
     )
     bank = load_memory_bank_from_db(db, frozen=True)
+    bank.selective = body.selective
     res = bank.query(
         vec,
         enabled=body.enabled,
