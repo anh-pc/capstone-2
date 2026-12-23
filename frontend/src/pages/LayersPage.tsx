@@ -490,6 +490,12 @@ export const LayersPage: React.FC = () => {
                   onChange={(e) => setDraftPayload({ ...draftPayload, model: { ...draftPayload.model, learning_rate: Number(e.target.value) } })} />
               </div>
               <div className="field">
+                <label><input type="checkbox" checked={draftPayload.model.imitate_rank ?? false}
+                  onChange={e => setDraftPayload({ ...draftPayload, model: { ...draftPayload.model, imitate_rank: e.target.checked } })} />
+                  {' '}Học trước từ Rank</label>
+                <small>Thêm 40 lượt mô phỏng trên tập train trước khi học PPO. Tăng thời gian huấn luyện.</small>
+              </div>
+              <div className="field">
                 <label>ent_coef (0 ≤ ent ≤ 1)</label>
                 <input type="number" step="0.01" min={0} max={1} className="input" value={draftPayload.model.ent_coef ?? 0}
                   onChange={(e) => setDraftPayload({ ...draftPayload, model: { ...draftPayload.model, ent_coef: Number(e.target.value) } })} />

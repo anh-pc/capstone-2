@@ -164,8 +164,11 @@ def run_training_job_sync(
 
         cb = _DBProgressCallback(job_id=job_id, session_factory=session_factory)
         model = build_ppo_model(effective_cfg, env, verbose=0)
-
         t0 = time.perf_counter()
+        if effective_cfg.imitate_rank:
+            from app.policy.imitation import imitate_rank
+            imitate_rank(model, env)
+
         model.learn(total_timesteps=total_timesteps, callback=cb, progress_bar=False)
         train_seconds = round(time.perf_counter() - t0, 3)
         env.close()

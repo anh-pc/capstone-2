@@ -235,6 +235,20 @@ class MemoryBank:
             return new_item, "not_retained"
         return new_item, "conflicted" if conflicts else "added"
 
+    @staticmethod
+    def useful(item: MemoryItem) -> bool:
+        """Require verified containment with recorded service availability."""
+        availability = item.outcome.get("availability")
+        return (
+            item.status == MemoryStatus.VERIFIED and bool(item.evidence_ids)
+            and item.outcome.get("verified_success") is True
+            and item.outcome.get("contained") is True
+            and isinstance(availability, (int, float)) and not isinstance(availability, bool)
+            and 0.75 <= availability <= 1.0
+        )
+
+    selective: bool = False
+
     def query(
         self,
         vector: np.ndarray | list[float],
@@ -276,6 +290,8 @@ class MemoryBank:
         eligible: list[MemoryItem] = []
         for it in self._items.values():
             if it.status != MemoryStatus.VERIFIED or it.outcome.get("verified_success") is not True or not it.evidence_ids:
+                continue
+            if self.selective and not self.useful(it):
                 continue
             if it.encoder_version != encoder_version:
                 continue

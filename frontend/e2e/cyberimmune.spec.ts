@@ -207,3 +207,17 @@ test('Analyst reviews simulated memory offline without applying changes', async 
   await expect(page.getByRole('heading', { name: 'Trợ lý nghiên cứu AI' })).toBeVisible();
   await expect(area).toHaveCount(0);
 });
+
+test('Analyst selects the selective memory strategy for a simulation', async ({ page }) => {
+  await loginAs(page, 'e2e_analyst');
+  await page.getByRole('link', { name: 'Mô phỏng', exact: true }).click();
+  await page.getByLabel('Tên phiên').fill('E2E Memory chọn lọc');
+  await page.getByLabel('Chiến lược Blue').selectOption('selective');
+  await page.getByRole('button', { name: 'Khởi tạo phiên mô phỏng' }).click();
+  await expect(page.getByTestId('run-strategy')).toContainText('Memory chọn lọc');
+  const response = page.waitForResponse(r => r.url().endsWith('/step') && r.request().method() === 'POST');
+  await page.getByRole('button', { name: '+1 Tick' }).click();
+  const step = await response;
+  expect(step.ok()).toBeTruthy();
+  expect(await step.text()).toContain('selective');
+});

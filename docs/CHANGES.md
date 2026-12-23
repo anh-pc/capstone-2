@@ -490,3 +490,37 @@ Danh sách tệp trong bản nâng cấp theo module.
 - backend/experiments/idle/20261221T141802496333Z/manifest.json
 - backend/experiments/idle/20261221T141802496333Z/paired.json
 - backend/experiments/idle/20261221T141802496333Z/results.json
+
+## 21/12/2026 · Simulation / Mô phỏng · PPO, Memory và Dashboard
+
+### Backend
+- backend/app/policy/model_config.py — tùy chọn imitate_rank.
+- backend/app/policy/imitation.py — học trước trên train.
+- backend/app/policy/training_worker.py — tích hợp vào job.
+- backend/app/experiments/runner.py — khởi tạo PPO mới.
+- backend/app/experiments/recall.py — dùng chung SignalPolicy.
+- backend/app/experiments/imitate.py — đối chứng 6 nhóm.
+- backend/app/defense/signals.py — chiến lược tín hiệu và đồng thuận.
+- backend/app/memory/bank.py — lọc theo kết quả.
+- backend/app/api/routers/runs_events.py — lưu chiến lược theo phiên.
+- backend/app/domain/schemas.py — danh sách chiến lược hợp lệ.
+- backend/app/simulation/run_manager.py — thực thi qua cổng duyệt.
+- backend/tests/unit/test_selective.py — kiểm thử bộ lọc và cấu hình.
+
+### Frontend
+- frontend/src/blueStrategies.ts — nhãn dùng chung.
+- frontend/src/pages/LayersPage.tsx — bật học trước.
+- frontend/src/pages/SimulationPage.tsx — chọn chiến lược.
+- frontend/src/pages/OverviewPage.tsx — chiến lược của phiên.
+- frontend/e2e/cyberimmune.spec.ts — kiểm tra tạo phiên và bước mô phỏng.
+
+### Tài liệu và bằng chứng
+- docs/STATUS.md
+- docs/AC_MATRIX.md
+- docs/CHANGES.md
+- backend/experiments/imitate/20261221T145036203326Z/manifest.json
+- backend/experiments/imitate/20261221T145036203326Z/paired.json
+- backend/experiments/imitate/20261221T145036203326Z/results.json
+- backend/experiments/imitate/20261221T151128808422Z/manifest.json
+- backend/experiments/imitate/20261221T151128808422Z/paired.json
+- backend/experiments/imitate/20261221T151128808422Z/results.json

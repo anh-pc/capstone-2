@@ -96,6 +96,8 @@ def create_run(
     db: Session = Depends(get_db),
 ) -> RunOut:
     snapshot = snapshot_active_configs(db)
+    if body.strategy != "active":
+        snapshot["blue_strategy"] = body.strategy
     active_sys = get_active_config(db, ConfigKind.SYSTEM_LAYERS)
     sys_cfg = (
         SystemLayersConfig.model_validate(active_sys.payload)

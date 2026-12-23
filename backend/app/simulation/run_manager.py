@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.defense.rules import BlueProposal
+from app.defense.signals import SignalPolicy
 from app.domain.enums import (
     ActionType,
     ApprovalStatus,
@@ -125,6 +126,11 @@ class RunManager:
         topo_cfg = NetworkTopologyConfig.model_validate(net_payload)
 
         mem_bank = load_memory_bank_from_db(db, frozen=False)
+        strategy = snap.get("blue_strategy", "active")
+        if strategy in ("rank", "selective", "idle", "recover"):
+            layers_cfg.l5_decision.mode = "rules"
+            layers_cfg.l4_memory.enabled = layers_cfg.l4_memory.enabled and strategy == "selective"
+            mem_bank.selective = strategy == "selective"
         # Load verified PPO model if L5 mode == ppo and model_id is set
         ppo_model = None
         checksum = None
@@ -326,6 +332,23 @@ class RunManager:
                 reason=f"Chính sách PPO ({ctx.layers_cfg.l5_decision.model_id}) đề xuất {act_enum.value} trên {aid}",
             )
 
+        strategy = (run.config_snapshot or {}).get("blue_strategy", "active")
+        if strategy in ("rank", "selective", "idle", "recover"):
+            policy = SignalPolicy(ranked=True, idle=strategy == "idle", recover=strategy == "recover",
+                                  selective=strategy == "selective")
+            obs = ctx.engine.build_observation(mask_memory=not ctx.layers_cfg.l4_memory.enabled)
+            index, _ = policy.predict(obs)
+            asset, action = ctx.engine.decode_gym_action(index)
+            if asset is None:
+                raise ValueError("Invalid simulated target")
+            masked = ctx.engine.build_observation(mask_memory=True)
+            influenced = strategy == "selective" and policy.predict(masked)[0] != index
+            override_proposal = BlueProposal(
+                asset_id=asset, action=action, confidence=0.0,
+                source=DecisionSource.MEMORY_ASSISTED if influenced else DecisionSource.RULES,
+                reason=f"Simulation / Mô phỏng · {strategy} · {asset} · {action.value}"
+                       + (" · Memory thay đổi đề xuất" if influenced else ""),
+            )
         out = ctx.engine.step(
             override_proposal=override_proposal,
             mask_memory_in_obs=(not ctx.layers_cfg.l4_memory.enabled),

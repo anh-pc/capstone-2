@@ -160,3 +160,22 @@ Recovery 600 lượt, Rank_off và Recover_off có availability 55,291% và 63,7
 | Idle_off |27.382|0|61.927|5.245|
 
 Idle thay đổi 3/6515 đề xuất so với che Memory, 3/6134 khi khớp, 0/458 repeated_anomaly. Chưa giảm bỏ sót. Không suy rộng ngoài bộ sinh mô phỏng. scripts/test.ps1 -E2E exit 0, 110 test backend, mypy 75 file, Ruff, frontend, build, smoke, 3 E2E và 7 kiểm thử dừng tiến trình đạt. Còn cảnh báo Starlette/httpx. AI mock, chưa chạy Docker, CI từ xa hoặc AI thật.
+
+## 21/12/2026 · Simulation / Mô phỏng · PPO học trước, Memory chọn lọc và Dashboard
+
+Trong cấu hình Model, bật Học trước từ Rank, áp dụng phiên bản rồi tạo job mới. Mặc định imitate_rank=false. Học bắt chước trên 40 episode train với Memory bị che, 35 epoch Adam, sau đó học PPO. Không dùng nhãn ẩn làm đầu vào. Không tự kích hoạt checkpoint. Trang Mô phỏng cho chọn cấu hình đang hoạt động, Rank, Rank + Memory chọn lọc, Idle hoặc Recover. Tổng quan hiển thị chiến lược. Các luật riêng theo phiên vẫn qua L6 và L7. Chế độ chọn lọc cần L4 bật, top_k ≥ 2, kinh nghiệm đã xác minh có bằng chứng, đã khống chế, availability ≥ 0,75, ít nhất hai bản ghi khớp cosine ≥ 0,90 và mọi bản ghi khớp mạnh đều đề xuất RESTRICT_TEMP. Đây là tiêu chí kinh nghiệm, chưa phải ước lượng tác động nhân quả.
+
+Từ backend chạy .\.venv\Scripts\python.exe -m app.experiments.imitate. Bằng chứng trong backend/experiments/imitate. Lượt 20261221T145036203326Z chỉ kiểm đồng thuận. Lượt 20261221T151128808422Z thêm lọc kết quả, dùng block mới 710–714 và là nguồn bảng dưới. Mỗi lượt 1.200 episode, 200 mỗi nhóm, 5 seed 42–46 × 2 split × 20 kịch bản. Hai manifest đạt. Trung bình đều 10 khối, 5/5 cặp trên mỗi split cho bỏ sót. PPO Base 1.024 bước mỗi seed, thêm 40 episode giáo viên cho Warm. Thời gian huấn luyện trung bình C 2,58s, Warm 4,80s trên máy này. Không so theo ngân sách tính toán bằng nhau.
+
+| Nhóm | Bỏ sót % | FPR % | Availability % |
+|---|---:|---:|---:|
+| C PPO |98.080|4.037|59.130|
+| Warm |41.043|0.089|57.431|
+| Warm_off |40.371|0.032|57.718|
+| Rank có Memory thường |27.618|0.006|57.257|
+| Selective |27.618|0.003|57.257|
+| Selective_off (Rank trên UI) |27.618|0|57.264|
+
+Warm đổi 751/6252 đề xuất, 720/5894 khi khớp, 17/440 repeated_anomaly. Selective đổi 1/6269, 1/5052 khi khớp và 0/441 trên repeated_anomaly. Chưa có bằng chứng Memory giảm bỏ sót. Warm giảm bỏ sót so với C cả 10 khối nhưng thua Rank. Đánh giá dùng bộ nhớ train đóng băng, phiên Dashboard dùng dữ liệu mô phỏng trong DB. Bộ chạy nghiên cứu không xuất checkpoint triển khai. Chưa kiểm tay chu trình áp dụng phiên bản mới đến duyệt PPO.
+
+scripts/test.ps1 -E2E exit 0, PowerShell 7, pytest 118, mypy 78 file, Vitest 10, Playwright 4, Ruff, ESLint, TypeScript, build và smoke abc-smoke-20261221T151356Z-ecd3d5 đạt. Cảnh báo Starlette/httpx. AI mock. Chưa chạy CI từ xa hoặc Docker.

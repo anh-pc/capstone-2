@@ -1,3 +1,4 @@
+import { strategies, strategyLabel } from '../blueStrategies';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest, downloadTextFile } from '../api/client';
@@ -16,6 +17,7 @@ export const SimulationPage: React.FC = () => {
   const [replayMode, setReplayMode] = useState(false);
   const [replaySteps, setReplaySteps] = useState<StepRecord[]>([]);
   const [newName, setNewName] = useState('Phiên SOC Seed 42');
+  const [strategy, setStrategy] = useState('active');
   const [newSeed, setNewSeed] = useState(42);
   const [newMaxTicks, setNewMaxTicks] = useState(30);
   const [error, setError] = useState('');
@@ -52,6 +54,7 @@ export const SimulationPage: React.FC = () => {
         method: 'POST',
         body: JSON.stringify({
           name: newName,
+          strategy,
           seed: Number(newSeed),
           max_ticks: Number(newMaxTicks),
           shared: true,
@@ -148,6 +151,15 @@ export const SimulationPage: React.FC = () => {
           {canControl ? (
             <form onSubmit={handleCreateRun}>
               <div className="field">
+                <label htmlFor="blue-strategy">Chiến lược Blue</label>
+                <select id="blue-strategy" className="input" value={strategy} onChange={e => setStrategy(e.target.value)}>
+                  {Object.entries(strategies).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                </select>
+                {strategy !== 'active' && <small>{strategy === 'selective'
+                  ? 'Cần L4 bật và ít nhất hai kinh nghiệm khớp, cùng đề xuất hạn chế. Nếu thiếu, dùng Rank.'
+                  : 'Dùng luật mô phỏng, không dùng Memory để quyết định. Chỉ áp dụng cho phiên này.'}</small>}
+              </div>
+              <div className="field">
                 <label htmlFor="run-name">Tên phiên</label>
                 <input
                   id="run-name"
@@ -223,6 +235,7 @@ export const SimulationPage: React.FC = () => {
                   Run ID: <code>{selectedRun.id.slice(0, 8)}</code> • Trạng thái:{' '}
                   <strong>{runStatus || selectedRun.status}</strong> • Config v
                   {selectedRun.config_snapshot?.system_layers?.version ?? 1}
+                  <div data-testid="run-strategy">{strategyLabel(selectedRun.config_snapshot)}</div>
                 </div>
               )}
             </div>

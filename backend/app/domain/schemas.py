@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, Literal, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -119,6 +119,7 @@ class ConfigImportYamlRequest(BaseModel):
 
 
 class RunCreateRequest(BaseModel):
+    strategy: Literal["active", "rank", "selective", "idle", "recover"] = "active"
     name: str = Field(default="Phiên mô phỏng SOC", min_length=1, max_length=120)
     seed: int | None = Field(default=None, ge=0, le=2_147_483_647)
     max_ticks: int | None = Field(default=None, ge=5, le=1000)

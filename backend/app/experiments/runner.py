@@ -148,6 +148,9 @@ def _train_ppo(
     sampler = threading.Thread(target=sample_memory, daemon=True)
     sampler.start()
     try:
+        if existing_model is None and eff_cfg.imitate_rank and split == "train":
+            from app.policy.imitation import imitate_rank
+            imitate_rank(model, env)
         model.learn(total_timesteps=timesteps, progress_bar=False, reset_num_timesteps=existing_model is None)
         if manifest is not None:
             manifest.end_training(split, env.engine.seed, env.condition)

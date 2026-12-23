@@ -1,3 +1,4 @@
+import { strategyLabel } from '../blueStrategies';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest, downloadTextFile } from '../api/client';
@@ -116,6 +117,7 @@ export const OverviewPage: React.FC = () => {
                 <thead>
                   <tr>
                     <th>Tên phiên</th>
+                    <th>Chiến lược Blue</th>
                     <th>Trạng thái</th>
                     <th>Seed</th>
                     <th>Tick</th>
@@ -126,6 +128,7 @@ export const OverviewPage: React.FC = () => {
                   {runs.map((r) => (
                     <tr key={r.id}>
                       <td>{r.name}</td>
+                      <td>{strategyLabel(r.config_snapshot)}</td>
                       <td>
                         <span className="badge badge-sim">{r.status}</span>
                       </td>

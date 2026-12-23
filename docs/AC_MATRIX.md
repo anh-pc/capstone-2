@@ -178,3 +178,11 @@ AC32–34 bổ sung đối chứng offline. Ba manifest trong backend/{signal,re
 ## 21/12/2026 · Simulation / Mô phỏng · Phục hồi và ghép cặp
 
 AC32–34 bổ sung 1.400 lượt offline, hai manifest đạt, miss_rate đủ 5/5 cặp mỗi split trong paired.json. Xem STATUS.md và backend/experiments. Kiểm thử test_summary_keeps_zero_and_missing_pairs_separate, test_idle_recovery_only_after_existing_priorities, test_rules_memory_stays_with_original_leader đạt. AC38 scripts/test.ps1 -E2E đạt local, chưa kiểm CI từ xa.
+
+## 21/12/2026 · Simulation / Mô phỏng · PPO và Dashboard
+
+| AC | Đối chứng bổ sung | Trạng thái |
+|---|---|---|
+| AC08,19 | test_strategy_and_imitation_config, app.experiments.imitate | Đạt offline. Chưa kiểm tay toàn bộ vòng đời checkpoint qua UI. |
+| AC17–18,32–34 | test_selective_needs_agreement_and_respects_mask, test_memory_filter_does_not_destroy_evidence, backend/experiments/imitate | Đạt kiểm tra dữ liệu, hai lần 1.200 episode, xem STATUS.md. Không kết luận Memory tốt hơn. |
+| AC25–26,38 | cyberimmune.spec.ts, scripts/test.ps1 -E2E | Đạt local, 4 E2E bao gồm chọn chiến lược và thực hiện một tick. |

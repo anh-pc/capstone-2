@@ -1,0 +1,1744 @@
+{
+  "test_known_variant": {
+    "Warm minus C": {
+      "miss_rate": {
+        "bootstrap_ci95": [
+          -0.6681,
+          -0.6324
+        ],
+        "per_seed": [
+          -0.6667,
+          -0.6452,
+          -0.6703,
+          -0.6167,
+          -0.6667
+        ],
+        "mean": -0.6531,
+        "std": 0.0203,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "fpr": {
+        "bootstrap_ci95": [
+          -0.0867,
+          -0.0017
+        ],
+        "per_seed": [
+          -0.138,
+          0.0008,
+          -0.0194,
+          -0.0099,
+          0.0
+        ],
+        "mean": -0.0333,
+        "std": 0.0529,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "mean_availability": {
+        "bootstrap_ci95": [
+          -0.0979,
+          -0.0256
+        ],
+        "per_seed": [
+          -0.0416,
+          -0.0017,
+          -0.061,
+          -0.0624,
+          -0.129
+        ],
+        "mean": -0.0591,
+        "std": 0.0412,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "f1": {
+        "bootstrap_ci95": null,
+        "per_seed": [
+          0.0043,
+          0.1961,
+          0.0539
+        ],
+        "mean": 0.0848,
+        "std": 0.0813,
+        "valid_seeds": [
+          42,
+          44,
+          45
+        ],
+        "valid_pairs": 3,
+        "total_pairs": 5,
+        "missing_seeds": [
+          43,
+          46
+        ],
+        "missing_reason": "missing metric or episode"
+      },
+      "mean_ttr_ticks": {
+        "bootstrap_ci95": null,
+        "per_seed": [],
+        "mean": null,
+        "std": null,
+        "valid_seeds": [],
+        "valid_pairs": 0,
+        "total_pairs": 5,
+        "missing_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "missing_reason": "missing metric or episode"
+      }
+    },
+    "Warm minus Warm_off": {
+      "miss_rate": {
+        "bootstrap_ci95": [
+          -0.0008,
+          0.0104
+        ],
+        "per_seed": [
+          -0.0038,
+          0.015,
+          0.0071,
+          0.0,
+          0.0037
+        ],
+        "mean": 0.0044,
+        "std": 0.0064,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "fpr": {
+        "bootstrap_ci95": [
+          0.0,
+          0.0005
+        ],
+        "per_seed": [
+          0.0002,
+          0.0008,
+          0.0003,
+          0.0,
+          0.0
+        ],
+        "mean": 0.0003,
+        "std": 0.0003,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "mean_availability": {
+        "bootstrap_ci95": [
+          -0.0001,
+          0.007
+        ],
+        "per_seed": [
+          0.0105,
+          0.0021,
+          -0.0009,
+          -0.0003,
+          0.0042
+        ],
+        "mean": 0.0031,
+        "std": 0.0041,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "f1": {
+        "bootstrap_ci95": [
+          -0.0042,
+          0.002
+        ],
+        "per_seed": [
+          0.004,
+          -0.0064,
+          0.0006,
+          0.0,
+          -0.0028
+        ],
+        "mean": -0.0009,
+        "std": 0.0035,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "mean_ttr_ticks": {
+        "bootstrap_ci95": [
+          0.1889,
+          0.5936
+        ],
+        "per_seed": [
+          0.5175,
+          0.662,
+          0.0978,
+          0.1158,
+          0.5633
+        ],
+        "mean": 0.3913,
+        "std": 0.237,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      }
+    },
+    "Warm_off minus C": {
+      "miss_rate": {
+        "bootstrap_ci95": [
+          -0.6717,
+          -0.6361
+        ],
+        "per_seed": [
+          -0.6629,
+          -0.6602,
+          -0.6774,
+          -0.6167,
+          -0.6704
+        ],
+        "mean": -0.6575,
+        "std": 0.0213,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "fpr": {
+        "bootstrap_ci95": [
+          -0.0869,
+          -0.002
+        ],
+        "per_seed": [
+          -0.1382,
+          0.0,
+          -0.0197,
+          -0.0099,
+          0.0
+        ],
+        "mean": -0.0336,
+        "std": 0.0528,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "mean_availability": {
+        "bootstrap_ci95": [
+          -0.1024,
+          -0.0267
+        ],
+        "per_seed": [
+          -0.0521,
+          -0.0038,
+          -0.0601,
+          -0.0621,
+          -0.1332
+        ],
+        "mean": -0.0623,
+        "std": 0.0414,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "f1": {
+        "bootstrap_ci95": null,
+        "per_seed": [
+          0.0003,
+          0.1955,
+          0.0539
+        ],
+        "mean": 0.0832,
+        "std": 0.0823,
+        "valid_seeds": [
+          42,
+          44,
+          45
+        ],
+        "valid_pairs": 3,
+        "total_pairs": 5,
+        "missing_seeds": [
+          43,
+          46
+        ],
+        "missing_reason": "missing metric or episode"
+      },
+      "mean_ttr_ticks": {
+        "bootstrap_ci95": null,
+        "per_seed": [],
+        "mean": null,
+        "std": null,
+        "valid_seeds": [],
+        "valid_pairs": 0,
+        "total_pairs": 5,
+        "missing_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "missing_reason": "missing metric or episode"
+      }
+    },
+    "Rank minus C": {
+      "miss_rate": {
+        "bootstrap_ci95": [
+          -0.6852,
+          -0.6413
+        ],
+        "per_seed": [
+          -0.6591,
+          -0.6719,
+          -0.6918,
+          -0.6207,
+          -0.6852
+        ],
+        "mean": -0.6657,
+        "std": 0.0252,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "fpr": {
+        "bootstrap_ci95": [
+          -0.087,
+          -0.002
+        ],
+        "per_seed": [
+          -0.1385,
+          0.0,
+          -0.0197,
+          -0.0099,
+          0.0
+        ],
+        "mean": -0.0336,
+        "std": 0.0529,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "mean_availability": {
+        "bootstrap_ci95": [
+          -0.0956,
+          -0.0157
+        ],
+        "per_seed": [
+          -0.0504,
+          0.0154,
+          -0.0703,
+          -0.0624,
+          -0.1217
+        ],
+        "mean": -0.0579,
+        "std": 0.044,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "f1": {
+        "bootstrap_ci95": null,
+        "per_seed": [
+          -0.0055,
+          0.1908,
+          0.0561
+        ],
+        "mean": 0.0805,
+        "std": 0.082,
+        "valid_seeds": [
+          42,
+          44,
+          45
+        ],
+        "valid_pairs": 3,
+        "total_pairs": 5,
+        "missing_seeds": [
+          43,
+          46
+        ],
+        "missing_reason": "missing metric or episode"
+      },
+      "mean_ttr_ticks": {
+        "bootstrap_ci95": null,
+        "per_seed": [],
+        "mean": null,
+        "std": null,
+        "valid_seeds": [],
+        "valid_pairs": 0,
+        "total_pairs": 5,
+        "missing_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "missing_reason": "missing metric or episode"
+      }
+    },
+    "Selective minus C": {
+      "miss_rate": {
+        "bootstrap_ci95": [
+          -0.6852,
+          -0.6413
+        ],
+        "per_seed": [
+          -0.6591,
+          -0.6719,
+          -0.6918,
+          -0.6207,
+          -0.6852
+        ],
+        "mean": -0.6657,
+        "std": 0.0252,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "fpr": {
+        "bootstrap_ci95": [
+          -0.087,
+          -0.002
+        ],
+        "per_seed": [
+          -0.1385,
+          0.0,
+          -0.0197,
+          -0.0099,
+          0.0
+        ],
+        "mean": -0.0336,
+        "std": 0.0529,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "mean_availability": {
+        "bootstrap_ci95": [
+          -0.0956,
+          -0.0157
+        ],
+        "per_seed": [
+          -0.0504,
+          0.0154,
+          -0.0703,
+          -0.0624,
+          -0.1217
+        ],
+        "mean": -0.0579,
+        "std": 0.044,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "f1": {
+        "bootstrap_ci95": null,
+        "per_seed": [
+          -0.0055,
+          0.1908,
+          0.0561
+        ],
+        "mean": 0.0805,
+        "std": 0.082,
+        "valid_seeds": [
+          42,
+          44,
+          45
+        ],
+        "valid_pairs": 3,
+        "total_pairs": 5,
+        "missing_seeds": [
+          43,
+          46
+        ],
+        "missing_reason": "missing metric or episode"
+      },
+      "mean_ttr_ticks": {
+        "bootstrap_ci95": null,
+        "per_seed": [],
+        "mean": null,
+        "std": null,
+        "valid_seeds": [],
+        "valid_pairs": 0,
+        "total_pairs": 5,
+        "missing_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "missing_reason": "missing metric or episode"
+      }
+    },
+    "Selective minus Selective_off": {
+      "miss_rate": {
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "std": 0.0,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "fpr": {
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "std": 0.0,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "mean_availability": {
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "std": 0.0,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "f1": {
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "std": 0.0,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "mean_ttr_ticks": {
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "std": 0.0,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      }
+    },
+    "Selective_off minus C": {
+      "miss_rate": {
+        "bootstrap_ci95": [
+          -0.6852,
+          -0.6413
+        ],
+        "per_seed": [
+          -0.6591,
+          -0.6719,
+          -0.6918,
+          -0.6207,
+          -0.6852
+        ],
+        "mean": -0.6657,
+        "std": 0.0252,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "fpr": {
+        "bootstrap_ci95": [
+          -0.087,
+          -0.002
+        ],
+        "per_seed": [
+          -0.1385,
+          0.0,
+          -0.0197,
+          -0.0099,
+          0.0
+        ],
+        "mean": -0.0336,
+        "std": 0.0529,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "mean_availability": {
+        "bootstrap_ci95": [
+          -0.0956,
+          -0.0157
+        ],
+        "per_seed": [
+          -0.0504,
+          0.0154,
+          -0.0703,
+          -0.0624,
+          -0.1217
+        ],
+        "mean": -0.0579,
+        "std": 0.044,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "f1": {
+        "bootstrap_ci95": null,
+        "per_seed": [
+          -0.0055,
+          0.1908,
+          0.0561
+        ],
+        "mean": 0.0805,
+        "std": 0.082,
+        "valid_seeds": [
+          42,
+          44,
+          45
+        ],
+        "valid_pairs": 3,
+        "total_pairs": 5,
+        "missing_seeds": [
+          43,
+          46
+        ],
+        "missing_reason": "missing metric or episode"
+      },
+      "mean_ttr_ticks": {
+        "bootstrap_ci95": null,
+        "per_seed": [],
+        "mean": null,
+        "std": null,
+        "valid_seeds": [],
+        "valid_pairs": 0,
+        "total_pairs": 5,
+        "missing_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "missing_reason": "missing metric or episode"
+      }
+    }
+  },
+  "test_novel": {
+    "Warm minus C": {
+      "miss_rate": {
+        "bootstrap_ci95": [
+          -0.5206,
+          -0.453
+        ],
+        "per_seed": [
+          -0.4839,
+          -0.5157,
+          -0.4788,
+          -0.4235,
+          -0.5362
+        ],
+        "mean": -0.4876,
+        "std": 0.0383,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "fpr": {
+        "bootstrap_ci95": [
+          -0.1241,
+          0.0028
+        ],
+        "per_seed": [
+          -0.196,
+          0.0067,
+          -0.0393,
+          0.0003,
+          0.0
+        ],
+        "mean": -0.0457,
+        "std": 0.0769,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "mean_availability": {
+        "bootstrap_ci95": [
+          -0.0472,
+          0.1051
+        ],
+        "per_seed": [
+          0.0929,
+          -0.0957,
+          -0.0011,
+          0.1514,
+          -0.0217
+        ],
+        "mean": 0.0252,
+        "std": 0.0872,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "f1": {
+        "bootstrap_ci95": null,
+        "per_seed": [
+          0.1972,
+          0.1867,
+          0.163
+        ],
+        "mean": 0.1823,
+        "std": 0.0143,
+        "valid_seeds": [
+          42,
+          44,
+          45
+        ],
+        "valid_pairs": 3,
+        "total_pairs": 5,
+        "missing_seeds": [
+          43,
+          46
+        ],
+        "missing_reason": "missing metric or episode"
+      },
+      "mean_ttr_ticks": {
+        "bootstrap_ci95": null,
+        "per_seed": [
+          -0.0308,
+          -3.645
+        ],
+        "mean": -1.8379,
+        "std": 1.8071,
+        "valid_seeds": [
+          44,
+          45
+        ],
+        "valid_pairs": 2,
+        "total_pairs": 5,
+        "missing_seeds": [
+          42,
+          43,
+          46
+        ],
+        "missing_reason": "missing metric or episode"
+      }
+    },
+    "Warm minus Warm_off": {
+      "miss_rate": {
+        "bootstrap_ci95": [
+          -0.0035,
+          0.0234
+        ],
+        "per_seed": [
+          -0.0108,
+          0.0325,
+          0.0,
+          0.0041,
+          0.0194
+        ],
+        "mean": 0.009,
+        "std": 0.0152,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "fpr": {
+        "bootstrap_ci95": [
+          0.0,
+          0.0026
+        ],
+        "per_seed": [
+          0.0,
+          0.0044,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mean": 0.0009,
+        "std": 0.0018,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "mean_availability": {
+        "bootstrap_ci95": [
+          -0.0125,
+          -0.0033
+        ],
+        "per_seed": [
+          0.0022,
+          -0.0116,
+          -0.0137,
+          -0.0118,
+          -0.0094
+        ],
+        "mean": -0.0089,
+        "std": 0.0057,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "f1": {
+        "bootstrap_ci95": [
+          -0.0127,
+          -0.0011
+        ],
+        "per_seed": [
+          0.0029,
+          -0.0123,
+          -0.0018,
+          -0.0077,
+          -0.0156
+        ],
+        "mean": -0.0069,
+        "std": 0.0067,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "mean_ttr_ticks": {
+        "bootstrap_ci95": [
+          0.0119,
+          0.4281
+        ],
+        "per_seed": [
+          0.0137,
+          0.5727,
+          0.4086,
+          0.0976,
+          -0.0328
+        ],
+        "mean": 0.212,
+        "std": 0.2371,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      }
+    },
+    "Warm_off minus C": {
+      "miss_rate": {
+        "bootstrap_ci95": [
+          -0.5376,
+          -0.4549
+        ],
+        "per_seed": [
+          -0.4731,
+          -0.5482,
+          -0.4788,
+          -0.4276,
+          -0.5556
+        ],
+        "mean": -0.4967,
+        "std": 0.0485,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "fpr": {
+        "bootstrap_ci95": [
+          -0.125,
+          0.001
+        ],
+        "per_seed": [
+          -0.196,
+          0.0023,
+          -0.0393,
+          0.0003,
+          0.0
+        ],
+        "mean": -0.0465,
+        "std": 0.0763,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "mean_availability": {
+        "bootstrap_ci95": [
+          -0.036,
+          0.1136
+        ],
+        "per_seed": [
+          0.0907,
+          -0.0841,
+          0.0126,
+          0.1632,
+          -0.0123
+        ],
+        "mean": 0.034,
+        "std": 0.0854,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "f1": {
+        "bootstrap_ci95": null,
+        "per_seed": [
+          0.1943,
+          0.1885,
+          0.1707
+        ],
+        "mean": 0.1845,
+        "std": 0.01,
+        "valid_seeds": [
+          42,
+          44,
+          45
+        ],
+        "valid_pairs": 3,
+        "total_pairs": 5,
+        "missing_seeds": [
+          43,
+          46
+        ],
+        "missing_reason": "missing metric or episode"
+      },
+      "mean_ttr_ticks": {
+        "bootstrap_ci95": null,
+        "per_seed": [
+          -0.4394,
+          -3.7426
+        ],
+        "mean": -2.091,
+        "std": 1.6516,
+        "valid_seeds": [
+          44,
+          45
+        ],
+        "valid_pairs": 2,
+        "total_pairs": 5,
+        "missing_seeds": [
+          42,
+          43,
+          46
+        ],
+        "missing_reason": "missing metric or episode"
+      }
+    },
+    "Rank minus C": {
+      "miss_rate": {
+        "bootstrap_ci95": [
+          -0.7682,
+          -0.7188
+        ],
+        "per_seed": [
+          -0.7849,
+          -0.7444,
+          -0.7063,
+          -0.7186,
+          -0.7633
+        ],
+        "mean": -0.7435,
+        "std": 0.0287,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "fpr": {
+        "bootstrap_ci95": [
+          -0.1253,
+          0.0001
+        ],
+        "per_seed": [
+          -0.1957,
+          0.0,
+          -0.0396,
+          0.0003,
+          0.0
+        ],
+        "mean": -0.047,
+        "std": 0.0759,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "mean_availability": {
+        "bootstrap_ci95": [
+          -0.0379,
+          0.082
+        ],
+        "per_seed": [
+          0.0444,
+          -0.0676,
+          0.0242,
+          0.1322,
+          -0.0311
+        ],
+        "mean": 0.0204,
+        "std": 0.0685,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "f1": {
+        "bootstrap_ci95": null,
+        "per_seed": [
+          0.417,
+          0.4119,
+          0.4262
+        ],
+        "mean": 0.4184,
+        "std": 0.0059,
+        "valid_seeds": [
+          42,
+          44,
+          45
+        ],
+        "valid_pairs": 3,
+        "total_pairs": 5,
+        "missing_seeds": [
+          43,
+          46
+        ],
+        "missing_reason": "missing metric or episode"
+      },
+      "mean_ttr_ticks": {
+        "bootstrap_ci95": null,
+        "per_seed": [
+          -0.5804,
+          -3.9572
+        ],
+        "mean": -2.2688,
+        "std": 1.6884,
+        "valid_seeds": [
+          44,
+          45
+        ],
+        "valid_pairs": 2,
+        "total_pairs": 5,
+        "missing_seeds": [
+          42,
+          43,
+          46
+        ],
+        "missing_reason": "missing metric or episode"
+      }
+    },
+    "Selective minus C": {
+      "miss_rate": {
+        "bootstrap_ci95": [
+          -0.7682,
+          -0.7188
+        ],
+        "per_seed": [
+          -0.7849,
+          -0.7444,
+          -0.7063,
+          -0.7186,
+          -0.7633
+        ],
+        "mean": -0.7435,
+        "std": 0.0287,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "fpr": {
+        "bootstrap_ci95": [
+          -0.1253,
+          0.0
+        ],
+        "per_seed": [
+          -0.1957,
+          0.0,
+          -0.0396,
+          0.0,
+          0.0
+        ],
+        "mean": -0.0471,
+        "std": 0.0759,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "mean_availability": {
+        "bootstrap_ci95": [
+          -0.0379,
+          0.082
+        ],
+        "per_seed": [
+          0.0444,
+          -0.0676,
+          0.0242,
+          0.1322,
+          -0.0311
+        ],
+        "mean": 0.0204,
+        "std": 0.0685,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "f1": {
+        "bootstrap_ci95": null,
+        "per_seed": [
+          0.417,
+          0.4119,
+          0.4268
+        ],
+        "mean": 0.4186,
+        "std": 0.0062,
+        "valid_seeds": [
+          42,
+          44,
+          45
+        ],
+        "valid_pairs": 3,
+        "total_pairs": 5,
+        "missing_seeds": [
+          43,
+          46
+        ],
+        "missing_reason": "missing metric or episode"
+      },
+      "mean_ttr_ticks": {
+        "bootstrap_ci95": null,
+        "per_seed": [
+          -0.5804,
+          -3.9572
+        ],
+        "mean": -2.2688,
+        "std": 1.6884,
+        "valid_seeds": [
+          44,
+          45
+        ],
+        "valid_pairs": 2,
+        "total_pairs": 5,
+        "missing_seeds": [
+          42,
+          43,
+          46
+        ],
+        "missing_reason": "missing metric or episode"
+      }
+    },
+    "Selective minus Selective_off": {
+      "miss_rate": {
+        "bootstrap_ci95": [
+          0.0,
+          0.0
+        ],
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "std": 0.0,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "fpr": {
+        "bootstrap_ci95": [
+          0.0,
+          0.0002
+        ],
+        "per_seed": [
+          0.0003,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mean": 0.0001,
+        "std": 0.0001,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "mean_availability": {
+        "bootstrap_ci95": [
+          -0.0004,
+          0.0
+        ],
+        "per_seed": [
+          -0.0007,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mean": -0.0001,
+        "std": 0.0003,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "f1": {
+        "bootstrap_ci95": [
+          -0.0004,
+          0.0
+        ],
+        "per_seed": [
+          -0.0007,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mean": -0.0001,
+        "std": 0.0003,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "mean_ttr_ticks": {
+        "bootstrap_ci95": [
+          0.0,
+          0.0313
+        ],
+        "per_seed": [
+          0.0521,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mean": 0.0104,
+        "std": 0.0208,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      }
+    },
+    "Selective_off minus C": {
+      "miss_rate": {
+        "bootstrap_ci95": [
+          -0.7682,
+          -0.7188
+        ],
+        "per_seed": [
+          -0.7849,
+          -0.7444,
+          -0.7063,
+          -0.7186,
+          -0.7633
+        ],
+        "mean": -0.7435,
+        "std": 0.0287,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "fpr": {
+        "bootstrap_ci95": [
+          -0.1255,
+          0.0
+        ],
+        "per_seed": [
+          -0.196,
+          0.0,
+          -0.0396,
+          0.0,
+          0.0
+        ],
+        "mean": -0.0471,
+        "std": 0.076,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "mean_availability": {
+        "bootstrap_ci95": [
+          -0.0378,
+          0.0821
+        ],
+        "per_seed": [
+          0.0451,
+          -0.0676,
+          0.0242,
+          0.1322,
+          -0.0311
+        ],
+        "mean": 0.0206,
+        "std": 0.0686,
+        "valid_seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "valid_pairs": 5,
+        "total_pairs": 5,
+        "missing_seeds": [],
+        "missing_reason": null
+      },
+      "f1": {
+        "bootstrap_ci95": null,
+        "per_seed": [
+          0.4177,
+          0.4119,
+          0.4268
+        ],
+        "mean": 0.4188,
+        "std": 0.0061,
+        "valid_seeds": [
+          42,
+          44,
+          45
+        ],
+        "valid_pairs": 3,
+        "total_pairs": 5,
+        "missing_seeds": [
+          43,
+          46
+        ],
+        "missing_reason": "missing metric or episode"
+      },
+      "mean_ttr_ticks": {
+        "bootstrap_ci95": null,
+        "per_seed": [
+          -0.5804,
+          -3.9572
+        ],
+        "mean": -2.2688,
+        "std": 1.6884,
+        "valid_seeds": [
+          44,
+          45
+        ],
+        "valid_pairs": 2,
+        "total_pairs": 5,
+        "missing_seeds": [
+          42,
+          43,
+          46
+        ],
+        "missing_reason": "missing metric or episode"
+      }
+    }
+  }
+}
