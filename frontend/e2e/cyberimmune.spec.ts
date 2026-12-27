@@ -221,3 +221,59 @@ test('Analyst selects the selective memory strategy for a simulation', async ({ 
   expect(step.ok()).toBeTruthy();
   expect(await step.text()).toContain('selective');
 });
+
+test('Keyboard accessibility and multi-viewport responsive layout (desktop, tablet, mobile)', async ({
+  page,
+}) => {
+  // 1. Keyboard-only login & skip-link verification
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/login');
+  await page.getByLabel('Tên đăng nhập').focus();
+  await page.keyboard.type('e2e_admin');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type(PASSWORD);
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('mode-label')).toContainText('Simulation');
+
+  // Press Tab on authenticated shell to reveal and trigger the skip link to #main-content
+  await page.keyboard.press('Tab');
+  const skipLink = page.getByRole('link', { name: 'Chuyển tới nội dung chính' });
+  await expect(skipLink).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#main-content')).toBeFocused();
+
+  // Open Rollback ConfirmDialog via keyboard Enter and dismiss via Escape
+  await page.getByRole('link', { name: 'Cấu hình layer', exact: true }).click();
+  const rbBtn = page.getByRole('button', { name: /Rollback về v1/ }).first();
+  await expect(rbBtn).toBeVisible();
+  await rbBtn.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  // 2. Verify zero horizontal overflow & visible core landmarks across 4 viewports
+  const viewports = [
+    { width: 1920, height: 1080 },
+    { width: 1366, height: 768 },
+    { width: 768, height: 1024 },
+    { width: 390, height: 844 },
+  ];
+  const routes = ['/', '/simulation', '/layers', '/training', '/experiments'];
+
+  for (const vp of viewports) {
+    await page.setViewportSize(vp);
+    for (const route of routes) {
+      await page.goto(route);
+      await expect(page.getByTestId('mode-label')).toBeVisible();
+      const overflow = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }));
+      expect(
+        overflow.scrollWidth,
+        `Horizontal overflow on ${route} at ${vp.width}x${vp.height}`,
+      ).toBeLessThanOrEqual(overflow.innerWidth + 1);
+    }
+  }
+});

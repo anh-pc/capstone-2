@@ -28,12 +28,15 @@ export const Layout: React.FC = () => {
 
   return (
     <div className="app-shell">
+      <a href="#main-content" className="skip-link">
+        Chuyển tới nội dung chính
+      </a>
       <aside className="sidebar" aria-label="Điều hướng chính">
         <div className="brand">
           <h1>CyberImmune</h1>
           <div className="brand-sub">Phòng thủ thích nghi RL + Bộ nhớ</div>
         </div>
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+        <nav className="sidebar-nav">
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
@@ -70,7 +73,7 @@ export const Layout: React.FC = () => {
             )}
           </div>
         </header>
-        <main className="content">
+        <main id="main-content" className="content" tabIndex={-1}>
           <Outlet />
         </main>
       </div>

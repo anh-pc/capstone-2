@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gc
 import hashlib
 import json
+import platform
 import threading
 import time
 import uuid
+from collections import Counter
 from collections.abc import Sequence
 from copy import deepcopy
 from dataclasses import asdict, replace
@@ -16,6 +19,7 @@ from typing import Any
 
 import numpy as np
 import psutil
+import torch
 import yaml
 
 from app.defense.reward import RewardWeights
@@ -80,9 +84,41 @@ def paired_stats(left: list[dict[str, Any]], right: list[dict[str, Any]], key: s
         values = np.asarray(diffs, dtype=float)
         samples = rng.choice(values, size=(10000, len(values)), replace=True).mean(axis=1)
         interval = np.quantile(samples, [0.025, 0.975]).round(4).tolist()
-    return {"bootstrap_ci95": interval, "per_seed": diffs, "mean": mean, "std": std, "valid_seeds": valid,
-            "valid_pairs": len(valid), "total_pairs": len(valid) + len(missing),
-            "missing_seeds": missing, "missing_reason": "missing metric or episode" if missing else None}
+    return {
+        "bootstrap_ci95": interval,
+        "per_seed": diffs,
+        "mean": mean,
+        "std": std,
+        "valid_seeds": valid,
+        "valid_pairs": len(valid),
+        "total_pairs": len(valid) + len(missing),
+        "missing_seeds": missing,
+        "missing_reason": "missing metric or episode" if missing else None,
+    }
+
+
+def _collect_host_resource_meta() -> dict[str, Any]:
+    vm = psutil.virtual_memory()
+    return {
+        "platform": platform.platform(),
+        "processor": platform.processor(),
+        "python_version": platform.python_version(),
+        "cpu_count_logical": psutil.cpu_count(logical=True),
+        "cpu_count_physical": psutil.cpu_count(logical=False),
+        "total_system_ram_mb": round(vm.total / (1024 * 1024), 1),
+        "torch_num_threads": int(torch.get_num_threads()),
+    }
+
+
+def _f1_missing_reason(metrics: dict[str, Any]) -> str | None:
+    if metrics.get("f1") is not None:
+        return None
+    diag = metrics.get("diagnostics") or {}
+    if diag.get("no_predicted_positives"):
+        return "no_predicted_positives"
+    if diag.get("no_actual_positives"):
+        return "no_actual_positives"
+    return "undefined_precision_or_recall"
 
 
 def _train_ppo(
@@ -101,8 +137,10 @@ def _train_ppo(
     cooldown_penalty: float | None = None,
     existing_model: Any | None = None,
     memory_bank: MemoryBank | None = None,
+    resource_out: dict[str, Any] | None = None,
 ) -> tuple[Any, MemoryBank, float, float]:
     """Train PPO on CPU and measure wall-clock time and peak RSS MB."""
+    gc.collect()
     proc = psutil.Process()
     mem_before = proc.memory_info().rss / (1024 * 1024)
 
@@ -139,17 +177,23 @@ def _train_ppo(
         model.set_env(env)
     stop = threading.Event()
     peak = mem_before
+    rss_sum = mem_before
+    samples_count = 1
 
     def sample_memory() -> None:
-        nonlocal peak
+        nonlocal peak, rss_sum, samples_count
         while not stop.wait(0.02):
-            peak = max(peak, proc.memory_info().rss / (1024 * 1024))
+            cur = proc.memory_info().rss / (1024 * 1024)
+            peak = max(peak, cur)
+            rss_sum += cur
+            samples_count += 1
 
     sampler = threading.Thread(target=sample_memory, daemon=True)
     sampler.start()
     try:
         if existing_model is None and eff_cfg.imitate_rank and split == "train":
             from app.policy.imitation import imitate_rank
+
             imitate_rank(model, env)
         model.learn(total_timesteps=timesteps, progress_bar=False, reset_num_timesteps=existing_model is None)
         if manifest is not None:
@@ -160,7 +204,21 @@ def _train_ppo(
         env.close()
     elapsed = round(time.perf_counter() - t0, 3)
     mem_after = proc.memory_info().rss / (1024 * 1024)
-    return model, bank, elapsed, round(max(peak, mem_after), 2)
+    final_peak = round(max(peak, mem_after), 2)
+    if resource_out is not None:
+        resource_out.update(
+            {
+                "rss_before_mb": round(mem_before, 2),
+                "rss_after_mb": round(mem_after, 2),
+                "peak_ram_mb": final_peak,
+                "rss_mean_mb": round(rss_sum / max(1, samples_count), 2),
+                "rss_delta_peak_mb": round(max(0.0, final_peak - mem_before), 2),
+                "rss_samples_count": samples_count,
+                "train_seconds": elapsed,
+                "timesteps_per_second": round(timesteps / max(elapsed, 1e-6), 2),
+            }
+        )
+    return model, bank, elapsed, final_peak
 
 
 def run_abc_suite(
@@ -196,6 +254,11 @@ def run_abc_suite(
 
     per_seed_rows: list[dict[str, Any]] = []
     comparisons: list[dict[str, Any]] = []
+    memory_breakdowns_per_seed: list[dict[str, Any]] = []
+    per_family_agg: dict[str, dict[str, dict[str, dict[str, int]]]] = {
+        "test_known_variant": {},
+        "test_novel": {},
+    }
     cond_buckets: dict[str, list[dict[str, Any]]] = {
         "A_rules": [],
         "B_ppo_no_memory": [],
@@ -210,26 +273,31 @@ def run_abc_suite(
         novel_seeds = [episode_seed("test_novel", block, i) for i in range(eval_episodes)]
 
         # Train B (memory masked) and C (memory enabled) with identical architecture, budget, reward, seed
+        res_b: dict[str, Any] = {}
         model_b, _bank_b, time_b, ram_b = _train_ppo(
             reward_weights=weights,
             topo=topo, layers=layers, model_cfg=base_model_cfg,
             seed=seed, timesteps=train_timesteps, use_memory=False, manifest=audit,
+            resource_out=res_b,
         )
+        res_c: dict[str, Any] = {}
         model_c, bank_c, time_c, ram_c = _train_ppo(
             reward_weights=weights,
             topo=topo, layers=layers, model_cfg=base_model_cfg,
             seed=seed, timesteps=train_timesteps, use_memory=True, manifest=audit,
+            resource_out=res_c,
         )
         bank_c.frozen = True  # Strictly freeze before test splits
 
+        empty_res: dict[str, Any] = {"rss_before_mb": 0.0, "rss_delta_peak_mb": 0.0, "rss_samples_count": 0}
         eval_specs = [
-            ("A_rules", "rules", None, MemoryBank(frozen=True), True, 0.0, 0.0),
-            ("B_ppo_no_memory", "ppo", model_b, MemoryBank(frozen=True), True, time_b, ram_b),
-            ("C_ppo_with_memory", "ppo", model_c, bank_c, False, time_c, ram_c),
-            ("C_off_masked_inference", "ppo", model_c, bank_c, True, time_c, ram_c),
+            ("A_rules", "rules", None, MemoryBank(frozen=True), True, 0.0, 0.0, empty_res),
+            ("B_ppo_no_memory", "ppo", model_b, MemoryBank(frozen=True), True, time_b, ram_b, res_b),
+            ("C_ppo_with_memory", "ppo", model_c, bank_c, False, time_c, ram_c, res_c),
+            ("C_off_masked_inference", "ppo", model_c, bank_c, True, time_c, ram_c, res_c),
         ]
 
-        for cond_name, mode, mdl, mbank, mask_mem, tr_sec, peak_ram in eval_specs:
+        for cond_name, mode, mdl, mbank, mask_mem, tr_sec, peak_ram, res_info in eval_specs:
             m_known = evaluate_policy_on_episodes(
                 topology_config=topo,
                 layers_config=layers,
@@ -258,34 +326,66 @@ def run_abc_suite(
                 reward_weights=weights,
                 max_ticks_override=max_ticks,
             )
+            for split_name, measured in (("test_known_variant", m_known), ("test_novel", m_novel)):
+                cond_fam = per_family_agg[split_name].setdefault(cond_name, {})
+                for fam, counts in (measured.get("per_family_containment") or {}).items():
+                    bucket = cond_fam.setdefault(fam, {"total": 0, "contained": 0, "detected": 0})
+                    bucket["total"] += int(counts.get("total", 0))
+                    bucket["contained"] += int(counts.get("contained", 0))
+                    bucket["detected"] += int(counts.get("detected", 0))
+
             if cond_name == "C_ppo_with_memory":
-                for split, measured in (("test_known_variant", m_known), ("test_novel", m_novel)):
+                for split_name, measured in (("test_known_variant", m_known), ("test_novel", m_novel)):
                     for group, values in measured["same_state_memory"].items():
-                        comparisons.append({"seed": seed, "split": split, "group": group, **values})
+                        comparisons.append({"seed": seed, "split": split_name, "group": group, **values})
+                    if "memory_effect_breakdown" in measured:
+                        memory_breakdowns_per_seed.append(
+                            {"seed": seed, "split": split_name, **measured["memory_effect_breakdown"]}
+                        )
             total_eval_episodes_completed += int(m_known["episodes_completed"])
 
+            cm_known = m_known["confusion_matrix"]
             row = {
                 "seed": seed,
                 "condition": cond_name,
                 "episodes_known": m_known["episodes_completed"],
                 "episodes_novel": m_novel["episodes_completed"],
                 "f1": m_known["f1"],
+                "f1_missing_reason": _f1_missing_reason(m_known),
                 "precision": m_known["precision"],
                 "recall": m_known["recall"],
                 "fpr": m_known["fpr"],
+                "tp": cm_known["tp"],
+                "fp": cm_known["fp"],
+                "tn": cm_known["tn"],
+                "fn": cm_known["fn"],
                 "mean_availability": m_known["mean_availability"],
                 "miss_rate": m_known["miss_rate"],
                 "memory_hit_rate": m_known["memory_hit_rate"],
                 "approval_required_rate": m_known["approval_required_rate"],
                 "resource_cost": m_known["resource_cost"],
+                "repeat_rate": m_known["repeat_rate"],
                 "mean_ttd_ticks": m_known["mean_ttd_ticks"],
                 "mean_ttr_ticks": m_known["mean_ttr_ticks"],
                 "inference_p50_ms": m_known["inference_latency_p50_ms"],
                 "inference_p95_ms": m_known["inference_latency_p95_ms"],
                 "novel_f1": m_novel["f1"],
+                "novel_f1_missing_reason": _f1_missing_reason(m_novel),
+                "novel_precision": m_novel["precision"],
+                "novel_recall": m_novel["recall"],
+                "novel_fpr": m_novel["fpr"],
                 "novel_availability": m_novel["mean_availability"],
+                "novel_miss_rate": m_novel["miss_rate"],
+                "novel_memory_hit_rate": m_novel["memory_hit_rate"],
+                "novel_approval_required_rate": m_novel["approval_required_rate"],
+                "novel_resource_cost": m_novel["resource_cost"],
+                "novel_inference_p50_ms": m_novel["inference_latency_p50_ms"],
+                "novel_inference_p95_ms": m_novel["inference_latency_p95_ms"],
                 "train_seconds": tr_sec,
+                "rss_before_mb": res_info.get("rss_before_mb", 0.0),
                 "peak_ram_mb": peak_ram,
+                "rss_delta_peak_mb": res_info.get("rss_delta_peak_mb", 0.0),
+                "rss_samples_count": res_info.get("rss_samples_count", 0),
             }
             per_seed_rows.append(row)
             cond_buckets[cond_name].append(row)
@@ -301,7 +401,11 @@ def run_abc_suite(
     conditions_summary: dict[str, Any] = {}
     metric_fields = [
         "f1", "precision", "recall", "fpr", "mean_availability", "miss_rate",
-        "memory_hit_rate", "approval_required_rate", "resource_cost", "novel_f1",
+        "memory_hit_rate", "approval_required_rate", "resource_cost", "repeat_rate",
+        "inference_p50_ms", "inference_p95_ms", "train_seconds", "peak_ram_mb", "rss_delta_peak_mb",
+        "novel_f1", "novel_precision", "novel_recall", "novel_fpr", "novel_availability",
+        "novel_miss_rate", "novel_memory_hit_rate", "novel_resource_cost",
+        "novel_inference_p50_ms", "novel_inference_p95_ms",
     ]
     for cond_name, rows in cond_buckets.items():
         agg: dict[str, Any] = {
@@ -315,6 +419,14 @@ def run_abc_suite(
             agg[f"{mf}_valid"] = sum(r.get(mf) is not None for r in rows)
             agg[f"{mf}_mean"] = m
             agg[f"{mf}_std"] = s
+        agg["f1_missing_seeds"] = [r["seed"] for r in rows if r.get("f1") is None]
+        agg["f1_missing_reasons"] = {
+            str(r["seed"]): r.get("f1_missing_reason") for r in rows if r.get("f1") is None
+        }
+        agg["novel_f1_missing_seeds"] = [r["seed"] for r in rows if r.get("novel_f1") is None]
+        agg["novel_f1_missing_reasons"] = {
+            str(r["seed"]): r.get("novel_f1_missing_reason") for r in rows if r.get("novel_f1") is None
+        }
         conditions_summary[cond_name] = agg
 
     def _paired_diff(cond_x: str, cond_y: str, key: str) -> dict[str, Any]:
@@ -328,7 +440,77 @@ def run_abc_suite(
         "C_minus_C_off_f1_note_distribution_shift": _paired_diff(
             "C_ppo_with_memory", "C_off_masked_inference", "f1"
         ),
+        "C_minus_B_fpr": _paired_diff("C_ppo_with_memory", "B_ppo_no_memory", "fpr"),
+        "C_minus_B_miss_rate": _paired_diff("C_ppo_with_memory", "B_ppo_no_memory", "miss_rate"),
+        "C_minus_B_resource_cost": _paired_diff("C_ppo_with_memory", "B_ppo_no_memory", "resource_cost"),
+        "C_minus_B_inference_p95_ms": _paired_diff("C_ppo_with_memory", "B_ppo_no_memory", "inference_p95_ms"),
+        "C_minus_B_novel_fpr": _paired_diff("C_ppo_with_memory", "B_ppo_no_memory", "novel_fpr"),
+        "C_minus_B_novel_miss_rate": _paired_diff("C_ppo_with_memory", "B_ppo_no_memory", "novel_miss_rate"),
+        "C_minus_B_novel_availability": _paired_diff("C_ppo_with_memory", "B_ppo_no_memory", "novel_availability"),
+        "C_minus_B_novel_resource_cost": _paired_diff("C_ppo_with_memory", "B_ppo_no_memory", "novel_resource_cost"),
+        "C_minus_A_miss_rate": _paired_diff("C_ppo_with_memory", "A_rules", "miss_rate"),
+        "C_minus_A_availability": _paired_diff("C_ppo_with_memory", "A_rules", "mean_availability"),
+        "C_minus_A_fpr": _paired_diff("C_ppo_with_memory", "A_rules", "fpr"),
+        "C_minus_A_resource_cost": _paired_diff("C_ppo_with_memory", "A_rules", "resource_cost"),
+        "C_minus_C_off_miss_rate": _paired_diff("C_ppo_with_memory", "C_off_masked_inference", "miss_rate"),
+        "C_minus_C_off_fpr": _paired_diff("C_ppo_with_memory", "C_off_masked_inference", "fpr"),
+        "C_minus_C_off_availability": _paired_diff(
+            "C_ppo_with_memory", "C_off_masked_inference", "mean_availability"
+        ),
+        "C_minus_C_off_novel_f1": _paired_diff("C_ppo_with_memory", "C_off_masked_inference", "novel_f1"),
+        "C_minus_C_off_novel_miss_rate": _paired_diff(
+            "C_ppo_with_memory", "C_off_masked_inference", "novel_miss_rate"
+        ),
+        "C_minus_C_off_novel_fpr": _paired_diff("C_ppo_with_memory", "C_off_masked_inference", "novel_fpr"),
     }
+
+    memory_value_by_split: dict[str, Any] = {}
+    for split_name in ("test_known_variant", "test_novel"):
+        split_items = [b for b in memory_breakdowns_per_seed if b["split"] == split_name]
+        fam_totals: dict[str, dict[str, int]] = {}
+        eff_totals: Counter[str] = Counter()
+        shift_totals: Counter[str] = Counter()
+        for item in split_items:
+            for fam, fstats in item["by_family"].items():
+                fb = fam_totals.setdefault(fam, {"ticks": 0, "changed": 0, "hits": 0, "changed_on_hit": 0})
+                for k in ("ticks", "changed", "hits", "changed_on_hit"):
+                    fb[k] += int(fstats[k])
+            for k, v in item["transition_effects"].items():
+                if k == "action_shifts":
+                    shift_totals.update(v)
+                else:
+                    eff_totals[k] += int(v)
+        memory_value_by_split[split_name] = {
+            "by_family": {
+                fam: {
+                    **vals,
+                    "change_rate": round(vals["changed"] / vals["ticks"], 4) if vals["ticks"] else None,
+                    "change_rate_on_hit": (
+                        round(vals["changed_on_hit"] / vals["hits"], 4) if vals["hits"] else None
+                    ),
+                }
+                for fam, vals in sorted(fam_totals.items())
+            },
+            "transition_effects": {
+                **{k: int(v) for k, v in sorted(eff_totals.items())},
+                "action_shifts": dict(shift_totals.most_common(10)),
+            },
+        }
+
+    per_family_containment_summary: dict[str, Any] = {}
+    for split_name, cond_map in per_family_agg.items():
+        per_family_containment_summary[split_name] = {
+            cname: {
+                fam: {
+                    **vals,
+                    "containment_rate": (
+                        round(vals["contained"] / vals["total"], 4) if vals["total"] else None
+                    ),
+                }
+                for fam, vals in sorted(fams.items())
+            }
+            for cname, fams in cond_map.items()
+        }
 
     # Write per_seed.csv
     csv_path = exp_dir / "per_seed.csv"
@@ -383,12 +565,19 @@ def run_abc_suite(
                     for cond in cond_buckets
                 },
             }
-            for name, group in manifest["splits"].items() if name.startswith("test_")
+            for name, group in manifest["splits"].items()
+            if name.startswith("test_")
         },
         "split_overlap_passed": manifest["overlap_check"]["passed"],
         "conditions": conditions_summary,
         "paired_differences": paired_diffs,
         "same_state_memory": comparisons,
+        "memory_value_analysis": {
+            "aggregated": memory_value_by_split,
+            "per_seed": memory_breakdowns_per_seed,
+            "per_family_containment": per_family_containment_summary,
+        },
+        "host_resources": _collect_host_resource_meta(),
         "notes": [
             "C-off dùng cùng checkpoint C nhưng che bộ nhớ khi suy luận; báo cáo riêng vì đây là thay đổi phân phối đầu vào (distribution shift).",
             "Không đặt tiêu chí nghiệm thu là C phải thắng; trình bày trung thực kết quả đo được.",
@@ -409,38 +598,76 @@ def run_abc_suite(
         f"- **Seed tình huống phân biệt mỗi tập:** {len(seeds) * eval_episodes}",
         "- F1 dùng các seed có đủ dữ liệu của từng điều kiện. So sánh C với B bằng các cặp hợp lệ bên dưới.",
         "",
-        "| Điều kiện | F1 (Known) | Availability | Miss Rate | Memory Hit | F1 (Novel) |",
-        "|---|---|---|---|---|---|",
+        "| Điều kiện | F1 (Known) | FPR | Miss Rate | Availability | Cost | p50/p95 ms | Memory Hit | F1 (Novel) |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for cname, ci in conditions_summary.items():
         md_lines.append(
-            (f"| {cname} | {ci['f1_mean']} ± {ci['f1_std']} ({ci['f1_valid']}/{len(seeds)}) "
-             f"| {ci['mean_availability_mean']} | {ci['miss_rate_mean']} | {ci['memory_hit_rate_mean']} "
-             f"| {ci['novel_f1_mean']} ({ci['novel_f1_valid']}/{len(seeds)}) |").replace("None", "N/A")
+            (
+                f"| {cname} | {ci['f1_mean']} ± {ci['f1_std']} ({ci['f1_valid']}/{len(seeds)}) "
+                f"| {ci['fpr_mean']} | {ci['miss_rate_mean']} | {ci['mean_availability_mean']} "
+                f"| {ci['resource_cost_mean']} | {ci['inference_p50_ms_mean']} / {ci['inference_p95_ms_mean']} "
+                f"| {ci['memory_hit_rate_mean']} | {ci['novel_f1_mean']} ({ci['novel_f1_valid']}/{len(seeds)}) |"
+            ).replace("None", "N/A")
         )
     md_lines.append("")
-    md_lines.extend([
-        "## Simulation / Mô phỏng — Khi nào bộ nhớ làm đổi đề xuất của C?",
-        "",
-        "Trên cùng trạng thái của C, che toàn bộ khối bộ nhớ (kể cả cờ bật) và dự đoán lại. "
-        "Đếm thay đổi tài sản hoặc hành động trước duyệt. Chỉ đề xuất gốc được xử lý. "
-        "C-off chạy cả episode riêng. Đổi đề xuất chưa chứng minh kết quả tốt hơn.",
-        "",
-        "| Seed | Tập | Nhóm sự kiện | Đổi / tick | Đổi khi khớp / tick có khớp |",
-        "|---|---|---|---|---|",
-    ])
+    md_lines.extend(
+        [
+            "### Seed thiếu F1 và lý do",
+            "| Điều kiện | Seed thiếu (Known) | Lý do (Known) | Seed thiếu (Novel) | Lý do (Novel) |",
+            "|---|---|---|---|---|",
+        ]
+    )
+    for cname, ci in conditions_summary.items():
+        k_miss = ", ".join(map(str, ci["f1_missing_seeds"])) or "—"
+        k_why = "; ".join(f"{k}:{v}" for k, v in ci["f1_missing_reasons"].items()) or "—"
+        n_miss = ", ".join(map(str, ci["novel_f1_missing_seeds"])) or "—"
+        n_why = "; ".join(f"{k}:{v}" for k, v in ci["novel_f1_missing_reasons"].items()) or "—"
+        md_lines.append(f"| {cname} | {k_miss} | {k_why} | {n_miss} | {n_why} |")
+    md_lines.append("")
+    md_lines.extend(
+        [
+            "## Simulation / Mô phỏng — Khi nào bộ nhớ làm đổi đề xuất của C?",
+            "",
+            "Trên cùng trạng thái của C, che toàn bộ khối bộ nhớ (kể cả cờ bật) và dự đoán lại. "
+            "Đếm thay đổi tài sản hoặc hành động trước duyệt. Chỉ đề xuất gốc được xử lý. "
+            "C-off chạy cả episode riêng. Đổi đề xuất chưa chứng minh kết quả tốt hơn.",
+            "",
+            "| Seed | Tập | Nhóm sự kiện | Đổi / tick | Đổi khi khớp / tick có khớp |",
+            "|---|---|---|---|---|",
+        ]
+    )
     for item in comparisons:
         overall = f"{item['changed']}/{item['ticks']}" if item["ticks"] else "N/A"
         on_hit = f"{item['changed_on_hit']}/{item['hits']}" if item["hits"] else "N/A"
         md_lines.append(f"| {item['seed']} | {item['split']} | {item['group']} | {overall} | {on_hit} |")
     md_lines.append("")
+    md_lines.extend(
+        [
+            "### Tác động chi tiết của bộ nhớ theo phân loại thay đổi (C so với cùng trạng thái bị che)",
+            "| Tập | Tổng đổi | Đổi khi hit / không hit | Trúng mục tiêu (+) | Bỏ lỡ mục tiêu (-) | Gây báo sai (+) | Ngăn báo sai (-) | Tăng gián đoạn (L7) | Giảm gián đoạn |",
+            "|---|---|---|---|---|---|---|---|---|",
+        ]
+    )
+    for split_name in ("test_known_variant", "test_novel"):
+        te = memory_value_by_split[split_name]["transition_effects"]
+        md_lines.append(
+            f"| {split_name} | {te.get('total_changed', 0)}/{te.get('total_ticks', 0)} "
+            f"| {te.get('changed_on_hit', 0)} / {te.get('changed_without_hit', 0)} "
+            f"| {te.get('helpful_target_hit', 0)} | {te.get('missed_target_caused', 0)} "
+            f"| {te.get('false_alarm_introduced', 0)} | {te.get('false_alarm_prevented', 0)} "
+            f"| {te.get('disruption_escalated', 0)} ({te.get('disruption_escalated_on_service_asset', 0)}) "
+            f"| {te.get('disruption_reduced', 0)} |"
+        )
+    md_lines.append("")
     md_lines.append("## Chênh lệch theo cặp (Paired Differences)")
-    md_lines.append("| Phép đo | Trung bình | Cặp hợp lệ | Seed bị thiếu |")
-    md_lines.append("|---|---|---|---|")
+    md_lines.append("| Phép đo | Trung bình | Std | Cặp hợp lệ | Seed bị thiếu |")
+    md_lines.append("|---|---|---|---|---|")
     for label, stats in paired_diffs.items():
         value = stats["mean"] if stats["mean"] is not None else "N/A"
+        std_val = stats["std"] if stats["std"] is not None else "N/A"
         missing = ", ".join(map(str, stats["missing_seeds"])) or "—"
-        md_lines.append(f"| {label} | {value} | {stats['valid_pairs']}/{stats['total_pairs']} | {missing} |")
+        md_lines.append(f"| {label} | {value} | {std_val} | {stats['valid_pairs']}/{stats['total_pairs']} | {missing} |")
     md_lines.append("")
     md_lines.append(f"```json\n{json.dumps(paired_diffs, indent=2, ensure_ascii=False)}\n```")
     (exp_dir / "report.md").write_text("\n".join(md_lines), encoding="utf-8")
@@ -452,16 +679,23 @@ def run_arch_suite(
     *,
     profile_name: str = "smoke",
     output_root: Path | None = None,
+    seeds_override: list[int] | None = None,
     train_timesteps_override: int | None = None,
     eval_episodes_override: int | None = None,
 ) -> dict[str, Any]:
     """
-    Compare Small [32,32], Base [64,64], Deep [128,64,32] with identical data, seed, memory setting, and budget (AC36).
+    Compare Small [32,32], Base [64,64], Deep [128,64,32] with identical data, seeds, memory setting, and budget (AC36).
     """
     topo, layers, base_model_cfg = _load_default_configs()
     prof = _load_profile(profile_name)
     weights = RewardWeights(**prof.get("reward_weights", {}))
-    seed = int(prof["seeds"][0])
+    if seeds_override is not None:
+        seeds = [int(s) for s in seeds_override]
+    elif profile_name == "research":
+        seeds = [int(s) for s in prof["seeds"]]
+    else:
+        seeds = [int(prof["seeds"][0])]
+    seed = seeds[0]
     train_timesteps = train_timesteps_override if train_timesteps_override is not None else int(prof["train_timesteps"])
     eval_episodes = eval_episodes_override if eval_episodes_override is not None else min(20, int(prof["eval_episodes"]))
     max_ticks = int(prof.get("max_ticks", 40))
@@ -473,54 +707,122 @@ def run_arch_suite(
     fig_dir = exp_dir / "figures"
     fig_dir.mkdir(parents=True, exist_ok=True)
 
-    eval_seeds = [seed + 300_000 + i for i in range(eval_episodes)]
     rows: list[dict[str, Any]] = []
+    per_seed_results: list[dict[str, Any]] = []
 
     for preset_name, arch in MODEL_PRESETS.items():
-        cfg_dict = base_model_cfg.model_dump()
-        cfg_dict["actor_hidden"] = arch["actor_hidden"]
-        cfg_dict["critic_hidden"] = arch["critic_hidden"]
-        cfg_dict["seed"] = seed
-        m_cfg = ModelInnerConfig.model_validate(cfg_dict)
+        preset_runs: list[dict[str, Any]] = []
+        trainable_params = 0
+        for block, s in enumerate(seeds):
+            eval_seeds = [episode_seed("test_known_variant", block, i) for i in range(eval_episodes)]
+            cfg_dict = base_model_cfg.model_dump()
+            cfg_dict["actor_hidden"] = arch["actor_hidden"]
+            cfg_dict["critic_hidden"] = arch["critic_hidden"]
+            cfg_dict["seed"] = s
+            m_cfg = ModelInnerConfig.model_validate(cfg_dict)
 
-        model, bank, train_sec, peak_ram = _train_ppo(
-            reward_weights=weights,
-            topo=topo, layers=layers, model_cfg=m_cfg,
-            seed=seed, timesteps=train_timesteps, use_memory=True,
-        )
-        inspection = inspect_ppo_model(model, m_cfg)
-        bank.frozen = True
-        metrics = evaluate_policy_on_episodes(
-            topology_config=topo,
-            layers_config=layers,
-            split="test_known_variant",
-            episode_seeds=eval_seeds,
-            mode="ppo",
-            ppo_model=model,
-            memory_bank=bank,
-            mask_memory=False,
-            reward_weights=weights,
-            max_ticks_override=max_ticks,
-        )
+            res_meta: dict[str, Any] = {}
+            model, bank, train_sec, peak_ram = _train_ppo(
+                reward_weights=weights,
+                topo=topo, layers=layers, model_cfg=m_cfg,
+                seed=s, timesteps=train_timesteps, use_memory=True,
+                resource_out=res_meta,
+            )
+            inspection = inspect_ppo_model(model, m_cfg)
+            trainable_params = int(inspection["parameter_counts"]["model_parameters_trainable"])
+            bank.frozen = True
+            metrics = evaluate_policy_on_episodes(
+                topology_config=topo,
+                layers_config=layers,
+                split="test_known_variant",
+                episode_seeds=eval_seeds,
+                mode="ppo",
+                ppo_model=model,
+                memory_bank=bank,
+                mask_memory=False,
+                reward_weights=weights,
+                max_ticks_override=max_ticks,
+            )
+            seed_row = {
+                "preset": preset_name,
+                "seed": s,
+                "trainable_params": trainable_params,
+                "train_seconds": train_sec,
+                "timesteps_per_second": res_meta.get("timesteps_per_second"),
+                "rss_before_mb": res_meta.get("rss_before_mb"),
+                "rss_after_mb": res_meta.get("rss_after_mb"),
+                "peak_ram_mb": peak_ram,
+                "rss_mean_mb": res_meta.get("rss_mean_mb"),
+                "rss_delta_peak_mb": res_meta.get("rss_delta_peak_mb"),
+                "rss_samples_count": res_meta.get("rss_samples_count", 0),
+                "inference_p50_ms": metrics["inference_latency_p50_ms"],
+                "inference_p95_ms": metrics["inference_latency_p95_ms"],
+                "f1": metrics["f1"],
+                "f1_missing_reason": _f1_missing_reason(metrics),
+                "fpr": metrics["fpr"],
+                "miss_rate": metrics["miss_rate"],
+                "resource_cost": metrics["resource_cost"],
+                "mean_availability": metrics["mean_availability"],
+                "episodes_completed": metrics["episodes_completed"],
+            }
+            preset_runs.append(seed_row)
+            per_seed_results.append(seed_row)
+
+        f1_mean, f1_std = _agg_stats([r["f1"] for r in preset_runs])
+        avail_mean, avail_std = _agg_stats([r["mean_availability"] for r in preset_runs])
+        tr_mean, tr_std = _agg_stats([r["train_seconds"] for r in preset_runs])
+        p50_mean, _ = _agg_stats([r["inference_p50_ms"] for r in preset_runs])
+        p95_mean, _ = _agg_stats([r["inference_p95_ms"] for r in preset_runs])
+        fpr_mean, _ = _agg_stats([r["fpr"] for r in preset_runs])
+        miss_mean, _ = _agg_stats([r["miss_rate"] for r in preset_runs])
+        cost_mean, _ = _agg_stats([r["resource_cost"] for r in preset_runs])
+        rss_before_mean, _ = _agg_stats([r["rss_before_mb"] for r in preset_runs])
+        peak_mean, _ = _agg_stats([r["peak_ram_mb"] for r in preset_runs])
+        delta_mean, _ = _agg_stats([r["rss_delta_peak_mb"] for r in preset_runs])
+        tps_mean, _ = _agg_stats([r["timesteps_per_second"] for r in preset_runs])
+
         rows.append(
             {
                 "preset": preset_name,
                 "actor_hidden": arch["actor_hidden"],
                 "critic_hidden": arch["critic_hidden"],
-                "trainable_params": inspection["parameter_counts"]["model_parameters_trainable"],
-                "train_seconds": train_sec,
-                "peak_ram_mb": peak_ram,
-                "inference_p50_ms": metrics["inference_latency_p50_ms"],
-                "inference_p95_ms": metrics["inference_latency_p95_ms"],
-                "f1": metrics["f1"],
-                "mean_availability": metrics["mean_availability"],
-                "episodes_completed": metrics["episodes_completed"],
+                "trainable_params": trainable_params,
+                "seeds_count": len(seeds),
+                "train_seconds": tr_mean,
+                "train_seconds_std": tr_std,
+                "timesteps_per_second_mean": tps_mean,
+                "rss_before_mb_mean": rss_before_mean,
+                "peak_ram_mb": round(max(float(r["peak_ram_mb"]) for r in preset_runs), 2),
+                "peak_ram_mb_mean": peak_mean,
+                "rss_delta_peak_mb_mean": delta_mean,
+                "rss_delta_peak_mb_max": round(
+                    max(float(r["rss_delta_peak_mb"] or 0.0) for r in preset_runs), 2
+                ),
+                "rss_samples_total": sum(int(r["rss_samples_count"] or 0) for r in preset_runs),
+                "inference_p50_ms": p50_mean,
+                "inference_p95_ms": p95_mean,
+                "f1": f1_mean,
+                "f1_std": f1_std,
+                "f1_valid": sum(r["f1"] is not None for r in preset_runs),
+                "f1_missing_seeds": [r["seed"] for r in preset_runs if r["f1"] is None],
+                "fpr_mean": fpr_mean,
+                "miss_rate_mean": miss_mean,
+                "resource_cost_mean": cost_mean,
+                "mean_availability": avail_mean,
+                "mean_availability_std": avail_std,
+                "episodes_completed": sum(int(r["episodes_completed"]) for r in preset_runs),
             }
         )
 
+    if per_seed_results:
+        with (exp_dir / "per_seed.csv").open("w", newline="", encoding="utf-8") as fh:
+            writer = csv.DictWriter(fh, fieldnames=list(per_seed_results[0].keys()))
+            writer.writeheader()
+            writer.writerows(per_seed_results)
+
     svg_text = render_comparison_bar_svg(
         title=f"So sánh kiến trúc Small / Base / Deep ({profile_name})",
-        subtitle=f"Cùng dữ liệu, seed={seed}, timesteps={train_timesteps}, bộ nhớ cố định=Bật",
+        subtitle=f"Cùng dữ liệu, seeds={seeds}, timesteps={train_timesteps}, bộ nhớ cố định=Bật",
         groups=[
             {"label": r["preset"], "f1": r["f1"], "avail": r["mean_availability"]}
             for r in rows
@@ -533,21 +835,50 @@ def run_arch_suite(
     svg_path = fig_dir / "arch_comparison.svg"
     svg_path.write_text(svg_text, encoding="utf-8")
 
+    host_resources = _collect_host_resource_meta()
     summary = {
         "exp_id": exp_id,
         "suite": "arch",
         "profile": profile_name,
+        "mode_label": "Simulation",
+        "git_commit": get_git_commit(),
+        "timestamp_utc": datetime.now(UTC).isoformat(),
         "reward_weights": asdict(weights),
         "seed": seed,
+        "seeds": seeds,
         "train_timesteps": train_timesteps,
         "eval_episodes": eval_episodes,
         "rss_sample_interval_ms": 20,
         "memory_setting_fixed": True,
+        "host_resources": host_resources,
         "results": rows,
+        "per_seed_results": per_seed_results,
         "artifact_dir": str(exp_dir),
         "figures": [str(svg_path)],
     }
     (exp_dir / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    arch_md = [
+        f"# Báo cáo So sánh Kiến trúc & Tài nguyên ({exp_id})",
+        "",
+        f"- **Profile:** `{profile_name}` | **Seeds:** `{seeds}` | **Train timesteps:** `{train_timesteps}` | **Eval ep/seed:** `{eval_episodes}`",
+        f"- **Máy đo:** `{host_resources['platform']}` | CPU logical/physical: `{host_resources['cpu_count_logical']}/{host_resources['cpu_count_physical']}` | RAM: `{host_resources['total_system_ram_mb']} MB` | Torch threads: `{host_resources['torch_num_threads']}`",
+        "- **Lấy mẫu RSS:** mỗi 20 ms trong suốt quá trình `model.learn()` (gọi `gc.collect()` trước từng preset để tách `rss_delta_peak_mb`).",
+        "",
+        "| Preset | Tham số | Train s (mean ± std) | Steps/s | RSS đầu (MB) | RSS đỉnh max (MB) | ΔRSS đỉnh mean/max (MB) | Mẫu RSS | p50 / p95 (ms) | F1 (hợp lệ) | Availability | Miss Rate |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for r in rows:
+        arch_md.append(
+            (
+                f"| {r['preset']} | {r['trainable_params']} | {r['train_seconds']} ± {r['train_seconds_std']} "
+                f"| {r['timesteps_per_second_mean']} | {r['rss_before_mb_mean']} | {r['peak_ram_mb']} "
+                f"| {r['rss_delta_peak_mb_mean']} / {r['rss_delta_peak_mb_max']} | {r['rss_samples_total']} "
+                f"| {r['inference_p50_ms']} / {r['inference_p95_ms']} "
+                f"| {r['f1']} ({r['f1_valid']}/{r['seeds_count']}) | {r['mean_availability']} | {r['miss_rate_mean']} |"
+            ).replace("None", "N/A")
+        )
+    (exp_dir / "report.md").write_text("\n".join(arch_md), encoding="utf-8")
     return summary
 
 
@@ -764,8 +1095,8 @@ def persist_experiment_summary(
         seeds = list(summary.get("seeds", []))
         ep_completed = int(summary.get("episodes_completed_total_known", 0))
     elif suite == "arch":
-        seeds = [int(summary.get("seed", 42))]
-        ep_completed = int(summary.get("eval_episodes", 0)) * len(summary.get("results", []))
+        seeds = list(summary.get("seeds", [int(summary.get("seed", 42))]))
+        ep_completed = sum(int(r.get("episodes_completed", 0)) for r in summary.get("results", []))
     else:
         seeds = [int(summary.get("seed", 42))]
         ep_completed = int(summary.get("eval_episodes", 0)) * (

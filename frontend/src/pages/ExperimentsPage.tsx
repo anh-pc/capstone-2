@@ -92,7 +92,7 @@ export const ExperimentsPage: React.FC = () => {
         </div>
       )}
 
-      <div className="grid-2" style={{ gridTemplateColumns: 'minmax(215px, 1fr) minmax(0, 2.5fr)' }}>
+      <div className="grid-sidebar-main">
         <div className="card">
           <h3>Lịch sử thí nghiệm ({items.length})</h3>
           {!items.length ? (

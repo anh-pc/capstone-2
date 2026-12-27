@@ -1,4 +1,33 @@
-# Ma trận tiêu chí chấp nhận (AC01–AC44)
+﻿# Ma trận tiêu chí chấp nhận (AC01–AC44)
+
+## 27/12/2026 (đợt 2) · Simulation / Mô phỏng · Thí nghiệm đa seed dài, cổng duyệt PPO thật, tài nguyên kiến trúc và E2E đa màn hình
+
+| AC | Phạm vi bổ sung | Kết quả | File và bằng chứng |
+|---|---|---|---|
+| AC20 | Chẩn đoán cổng duyệt bằng 15 checkpoint PPO thật (`cold_no_memory`, `cold_with_memory`, `warm_imitate_rank` × 5 seed) giữ nguyên tuyệt đối `DEFAULT_PROMOTION_CRITERIA` | Đạt (chẩn đoán & bảo vệ cổng) | `app/experiments/gate_diagnostic.py`, `test_gate_diagnostic_saves_real_checkpoints_and_preserves_criteria`, `gate-research-20261227T105312Z-8921ad` (`0/15` qua cổng do `min_availability=0.65` và cấu trúc L7; `warm_imitate_rank` đạt `5/5` ở `min_f1>=0.15` với F1 TB `0.1917`) |
+| AC29–30 | Skip-link bàn phím (`#main-content`), responsive `@media` (`960px`/`640px`), kiểm chứng Playwright E2E trên 4 kích thước (`1920×1080`, `1366×768`, `768×1024`, `390×844`) và điều hướng bàn phím | Đạt (tự động hóa Chromium) | `Layout.tsx`, `styles.css`, `{Training,Experiments,Simulation,Topology}Page.tsx`, `cyberimmune.spec.ts` (5/5 Playwright passed, 0 tràn ngang trên 5 tuyến chính) |
+| AC32–37 | ABC Research 5 seed (8.000 ep, đầy đủ FPR/Miss/Cost/Latency/missing-seed/memory_effect_breakdown), Arch Research 5 seed (lấy mẫu RSS 20 ms + `gc.collect()` + `rss_delta_peak_mb`), Forgetting Research | Đạt | `metrics.py`, `runner.py`, `test_research_diagnostics_and_gate.py`, `abc-research-20261227T103838Z-54fef2`, `arch-research-20261227T104813Z-027427`, `forgetting-research-20261227T105236Z-3e7d7e`, `docs/PPO_MEMORY_RESULTS.md` |
+| AC41, AC44 | Xác minh môi trường trình diễn & giới hạn | Chưa kiểm chứng (Docker / Live AI) | Máy đích không cài `docker` CLI/Desktop nên không chạy được `docker compose up` (dùng native `start.ps1` cho demo); Live AI không ưu tiên theo yêu cầu |
+
+## 27/12/2026 · Simulation / Mô phỏng · Kiểm chứng toàn workspace
+
+| AC | Phạm vi bổ sung | Kết quả | File và bằng chứng |
+|---|---|---|---|
+| AC29–30, AC38 | Chuỗi cục bộ `scripts/test.ps1 -E2E`, responsive desktop/tablet/mobile, bàn phím, smoke ABC | Đạt local: 127 pytest, 13 Vitest, 5 Playwright, 7 PowerShell; smoke ABC 12 episode mỗi split, `split_overlap_passed=true` | `frontend/e2e/cyberimmune.spec.ts`, `scripts/test.ps1`; smoke `abc-smoke-20261227T104233Z-d8dd4b`. CI từ xa chưa chạy trên working tree hiện tại |
+
+## 27/12/2026 · Simulation / Mô phỏng · Bằng chứng gate PPO research
+
+| AC | Phạm vi bổ sung | Kết quả | File và bằng chứng |
+|---|---|---|---|
+| AC19–20, AC32, AC35 | Chẩn đoán 15 checkpoint PPO thật trên cùng 20 seed validation; ba chế độ × năm seed; checkpoint được lưu/nạp checksum và thử promotion với gate không đổi | Đạt chẩn đoán, chưa có model đủ điều kiện: 0/15 qua gate. `warm_imitate_rank` đạt F1 5/5 nhưng availability 0/5; mọi checkpoint bị chặn | `backend/app/experiments/gate_diagnostic.py`, `artifacts/experiments/gate-research-20261227T104423Z-ecf2d0/`, [báo cáo](GATE_DIAGNOSTIC_RESULTS.md). Không hạ ngưỡng; không kích hoạt model |
+
+## 27/12/2026 · Simulation / Mô phỏng · Hoàn thiện quy trình duyệt checkpoint, bàn phím hộp xác nhận và bằng chứng CI từ xa
+
+| AC | Phạm vi bổ sung | Kết quả | File và bằng chứng |
+|---|---|---|---|
+| AC19–20 | Luồng HTTP `POST /api/v1/models/{id}/{promote,rollback}` (RBAC 403, lý do 422, từ chối 409, 404, chuyển trạng thái `active`/`archived`, audit) và UI xác nhận kèm lý do trên `TrainingPage` | Đạt (tự động hóa API/UI) | `TrainingPage.tsx`, `test_model_promotion_api.py`, `TrainingPage.test.tsx`. Ghi chú của lượt kiểm tra trước: lúc đó chưa có checkpoint vượt `min_f1 = 0.15`. Research gate sau đó đạt F1 ở 5/15 checkpoint warm-start nhưng 0/15 qua đủ gate do availability; chưa kích hoạt model |
+| AC29–30 | Hỗ trợ phím `Escape`, focus khởi tạo và `aria-describedby` trên `ConfirmDialog`, thông báo tiếng Việt đầy đủ ở `TrainingPage` | Đạt một phần | `ConfirmDialog.tsx`, `TrainingPage.tsx`, `App.test.tsx`, `TrainingPage.test.tsx`, 4/4 Playwright E2E. Chưa kiểm tay mọi kích thước màn hình |
+| AC38 | CI từ xa GitHub Actions (`windows-latest`) cùng toàn bộ chuỗi cục bộ `scripts/test.ps1 -E2E` (123 pytest, 13 Vitest, 4 Playwright, 7 PS, smoke ABC `abc-smoke-20261227T100603Z-56fa6f`) | Đạt | `.github/workflows/ci.yml`, GitHub Actions `completed/success` trên `c0eb6a3` ([run 51434838978](https://github.com/anh-pc/capstone-2/actions/runs/51434838978)) và các commit `73f99a9`, `f88a133`, `61011db`, `788b1c5` |
 
 ## 24/12/2026 · Simulation / Mô phỏng · Kiểm chứng sửa lỗi chiến lược Blue chọn lọc, học trước Rank và khống chế duyệt tay
 

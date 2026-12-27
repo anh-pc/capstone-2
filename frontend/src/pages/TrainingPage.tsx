@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest } from '../api/client';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { TrainingEvidence } from '../components/TrainingEvidence';
 import { useAuth } from '../hooks/useAuth';
 
@@ -17,6 +18,8 @@ export const TrainingPage: React.FC = () => {
   const [useMemory, setUseMemory] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [pending, setPending] = useState<{ id: string; action: 'promote' | 'rollback' } | null>(null);
+  const [reason, setReason] = useState('');
 
   const current = modelsData?.items?.find((m: { id: string }) => m.id === focus) ?? modelsData?.items?.[0];
 
@@ -71,18 +74,34 @@ export const TrainingPage: React.FC = () => {
     }
   };
 
-  const promoteOrRollback = async (modelId: string, action: 'promote' | 'rollback') => {
+  const promoteOrRollback = async (
+    modelId: string,
+    action: 'promote' | 'rollback',
+    auditReason: string,
+  ) => {
     setError('');
     setNotice('');
     try {
       await apiRequest(`/api/v1/models/${modelId}/${action}`, {
         method: 'POST',
-        body: JSON.stringify({ reason: `${action} checkpoint từ giao diện quản trị` }),
+        body: JSON.stringify({ reason: auditReason.trim() }),
       });
-      setNotice(`Đã ${action} checkpoint ${modelId}.`);
+      setNotice(
+        action === 'promote'
+          ? `Đã duyệt kích hoạt checkpoint ${modelId}.`
+          : `Đã rollback về checkpoint ${modelId}.`,
+      );
       await load();
     } catch (err: any) {
-      setError(err?.message || `Thao tác ${action} bị từ chối`);
+      setError(
+        err?.message ||
+          (action === 'promote'
+            ? 'Thao tác duyệt kích hoạt bị từ chối'
+            : 'Thao tác rollback bị từ chối'),
+      );
+    } finally {
+      setPending(null);
+      setReason('');
     }
   };
 
@@ -92,7 +111,7 @@ export const TrainingPage: React.FC = () => {
       {error && <div className="alert-error">{error}</div>}
       {notice && <div className="alert-info">{notice}</div>}
 
-      <div className="grid-2" style={{ gridTemplateColumns: '1fr 2fr' }}>
+      <div className="grid-1-2">
         <div className="card">
           <h3>Khởi chạy Training Job (1 job/lần)</h3>
           <div style={{ marginBottom: 10 }}>
@@ -175,7 +194,7 @@ export const TrainingPage: React.FC = () => {
         {current && <>
           <label>Xem bằng chứng
             <select className="input" value={current.id} onChange={e => setFocus(e.target.value)}>
-              {modelsData.items.map((m: { id: string }) => <option key={m.id}>{m.id}</option>)}
+              {modelsData.items.map((m: { id: string }) => <option key={m.id} value={m.id}>{m.id}</option>)}
             </select>
           </label>
           <TrainingEvidence data={current.validation_metrics ?? {}} />
@@ -212,12 +231,26 @@ export const TrainingPage: React.FC = () => {
                     <td><code>{m.checksum.slice(0, 12)}</code></td>
                     <td>
                       {isAdmin && m.status === 'validated' && (
-                        <button type="button" className="btn btn-sm btn-success" onClick={() => void promoteOrRollback(m.id, 'promote')}>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-success"
+                          onClick={() => {
+                            setReason('');
+                            setPending({ id: m.id, action: 'promote' });
+                          }}
+                        >
                           Duyệt kích hoạt
                         </button>
                       )}
                       {isAdmin && m.status === 'archived' && (
-                        <button type="button" className="btn btn-sm" onClick={() => void promoteOrRollback(m.id, 'rollback')}>
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          onClick={() => {
+                            setReason('');
+                            setPending({ id: m.id, action: 'rollback' });
+                          }}
+                        >
                           Rollback
                         </button>
                       )}
@@ -229,6 +262,53 @@ export const TrainingPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={pending !== null}
+        title={
+          pending?.action === 'promote'
+            ? 'Xác nhận duyệt kích hoạt checkpoint'
+            : 'Xác nhận rollback checkpoint'
+        }
+        message={
+          pending
+            ? `${
+                pending.action === 'promote'
+                  ? `Duyệt kích hoạt checkpoint ${pending.id} thành chính sách ACTIVE.`
+                  : `Khôi phục (rollback) checkpoint ${pending.id} thành chính sách ACTIVE.`
+              } Checkpoint chỉ được dùng trong mô phỏng khi System Layers L5 đặt mode = ppo và model_id tương ứng (Simulation / Mô phỏng).`
+            : ''
+        }
+        confirmLabel={pending?.action === 'promote' ? 'Duyệt kích hoạt' : 'Rollback'}
+        danger={pending?.action === 'rollback'}
+        confirmDisabled={reason.trim().length < 2}
+        initialFocus="none"
+        onCancel={() => {
+          setPending(null);
+          setReason('');
+        }}
+        onConfirm={() => {
+          if (pending) {
+            void promoteOrRollback(pending.id, pending.action, reason);
+          }
+        }}
+      >
+        <div className="field" style={{ marginTop: 10 }}>
+          <label>
+            Lý do (bắt buộc, ghi vào audit)
+            <textarea
+              className="input"
+              aria-label="Lý do phê duyệt"
+              autoFocus
+              rows={3}
+              maxLength={500}
+              placeholder="Nhập lý do tối thiểu 2 ký tự..."
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
+          </label>
+        </div>
+      </ConfirmDialog>
     </div>
   );
 };

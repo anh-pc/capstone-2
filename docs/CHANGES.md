@@ -1,5 +1,62 @@
 # Danh sách file đã thêm/sửa (CHANGES)
 
+## 27/12/2026 (đợt 2) · Simulation / Mô phỏng · Thí nghiệm đa seed, giá trị bộ nhớ, cổng duyệt PPO thật, tài nguyên kiến trúc & UI đa màn hình
+
+### Backend – Thí nghiệm, Đo lường & Kiểm thử
+- `backend/app/experiments/metrics.py` — Bổ sung `memory_effect_breakdown` (`by_family` và `transition_effects`: `helpful_target_hit`, `missed_target_caused`, `false_alarm_introduced`, `false_alarm_prevented`, `disruption_escalated`, `disruption_escalated_on_service_asset`, `disruption_reduced`, `changed_without_hit`, `action_shifts`) trong `evaluate_policy_on_episodes(..., compare_memory=True)`.
+- `backend/app/experiments/runner.py` — Bổ sung `_collect_host_resource_meta`, `_f1_missing_reason`, `gc.collect()` + thống kê RSS chi tiết (`rss_before_mb`, `rss_mean_mb`, `rss_delta_peak_mb`, `rss_samples_count`, `timesteps_per_second`) trong `_train_ppo`; mở rộng `run_abc_suite` đầy đủ chỉ số Known/Novel, lý do thiếu F1 từng seed, 23 phép ghép cặp, `memory_value_analysis` và `per_family_containment`; mở rộng `run_arch_suite` hỗ trợ đa seed (mặc định 5 seed ở `research`), xuất `per_seed.csv` và `report.md`.
+- `backend/app/experiments/gate_diagnostic.py` — Mô-đun mới chẩn đoán cổng duyệt bằng checkpoint PPO thật (`cold_no_memory`, `cold_with_memory`, `warm_imitate_rank`) giữ nguyên `DEFAULT_PROMOTION_CRITERIA`, kèm phân tích nguyên nhân khả dụng L7 (`portal`, `core_api`, `soc_telemetry`) và xác minh chặn/duyệt thực tế trên SQLite cô lập.
+- `backend/tests/integration/test_research_diagnostics_and_gate.py` — Thêm 4 test tích hợp kiểm chứng `memory_effect_breakdown`, ABC mở rộng, Arch đa seed + đo RSS trong khi train, và `gate_diagnostic`.
+
+### Frontend – Bàn phím, Responsive đa màn hình & E2E
+- `frontend/src/components/Layout.tsx` — Thêm skip-link bàn phím (`Chuyển tới nội dung chính`) và `id="main-content" tabIndex={-1}` cho vùng nội dung chính.
+- `frontend/src/styles.css` — Thêm kiểu `.skip-link`, lớp lưới đáp ứng `.grid-1-2`/`.grid-2-1`/`.grid-sidebar-main` và media queries `@media (max-width: 960px)` / `(max-width: 640px)`.
+- `frontend/src/pages/TrainingPage.tsx`, `ExperimentsPage.tsx`, `SimulationPage.tsx`, `TopologyPage.tsx` — Chuyển lưới 2 cột inline cứng sang lớp CSS responsive để không tràn ngang ở tablet/mobile.
+- `frontend/e2e/cyberimmune.spec.ts` — Bổ sung ca Playwright E2E thứ 5 kiểm chứng đăng nhập bàn phím, skip-link, `ConfirmDialog` (`Enter`/`Escape`) và không tràn ngang ở 4 kích thước (`1920×1080`, `1366×768`, `768×1024`, `390×844`) trên 5 tuyến chính.
+
+### Tài liệu & Báo cáo nghiên cứu
+- `docs/PPO_MEMORY_RESULTS.md` — Bổ sung toàn bộ kết quả 5 seed ngày 27/12/2026 (ABC 8.000 ep, phân tích giá trị bộ nhớ, 15 checkpoint cổng duyệt PPO thật, tài nguyên Small/Base/Deep và Forgetting).
+- `docs/STATUS.md` — Ghi nhận 5 hạng mục nâng cấp, 4 artifact research và kết quả `scripts/test.ps1 -E2E` (127 pytest, 13 Vitest, 5 Playwright).
+- `docs/AC_MATRIX.md` — Cập nhật bằng chứng AC20, AC29–30, AC32–37 và trạng thái môi trường AC41/AC44.
+- `docs/CHANGES.md` — Cập nhật danh sách file thêm/sửa.
+
+## 27/12/2026 · Simulation / Mô phỏng · Kiểm chứng toàn workspace
+- `frontend/e2e/cyberimmune.spec.ts` — E2E keyboard và responsive desktop/tablet/mobile đạt cùng luồng đăng nhập, simulation, replay và RBAC.
+- `docs/STATUS.md`, `docs/AC_MATRIX.md`, `docs/CHANGES.md` — Ghi nhận 127 pytest, 13 Vitest, 5 Playwright, lint/typecheck/build và smoke ABC mới.
+
+### Backend – Thực nghiệm và đo lường
+- `backend/app/experiments/metrics.py` — Phân tích tác động khi cùng trạng thái PPO bật/che memory theo họ sự kiện, mục tiêu, báo động sai và gián đoạn dịch vụ.
+- `backend/app/experiments/runner.py` — Báo lý do F1 thiếu, số cặp/seed thiếu, containment theo họ và đo RSS trong thời gian train; mở rộng so sánh kiến trúc nhiều seed.
+- `backend/app/experiments/gate_diagnostic.py` — Huấn luyện/lưu/nạp checkpoint thật và kiểm chứng promotion trên gate AC20 nguyên trạng.
+- `backend/tests/integration/test_research_diagnostics_and_gate.py` — Kiểm bất biến memory breakdown, ABC, RAM đa seed và checkpoint gate.
+- `backend/tests/integration/test_model_promotion_api.py` — Kiểm RBAC, validate lý do, chặn promotion/rollback và audit.
+
+### Frontend – Responsive và thao tác
+- `frontend/src/components/Layout.tsx` — Nhãn Simulation/Mô phỏng nhất quán.
+- `frontend/src/pages/ExperimentsPage.tsx` — Chọn giá trị model bằng ID tường minh.
+- `frontend/src/pages/SimulationPage.tsx` — Bổ sung trạng thái mô phỏng trong giao diện.
+- `frontend/src/pages/TopologyPage.tsx` — Bổ sung nhãn mô phỏng trên topology.
+- `frontend/src/styles.css` — Responsive desktop/tablet/mobile và cải thiện hiển thị hộp thoại.
+- `frontend/e2e/cyberimmune.spec.ts` — E2E keyboard và ba viewport.
+## 27/12/2026 · Simulation / Mô phỏng · Kết quả chẩn đoán gate research
+- `docs/GATE_DIAGNOSTIC_RESULTS.md` — Lưu giao thức, số liệu 15 checkpoint PPO trên 5 seed × 20 validation seed, lý do gate chặn, giới hạn và lệnh tái lập.
+- `docs/STATUS.md`, `docs/AC_MATRIX.md`, `docs/CHANGES.md` — Ghi nhận bằng chứng 0/15 qua gate và hướng kiểm chứng tiếp theo; giữ nguyên các tiêu chí AC20.
+## 27/12/2026 · Simulation / Mô phỏng · Hoàn thiện quy trình duyệt checkpoint, bàn phím hộp xác nhận và bằng chứng CI từ xa
+
+### Frontend – UI & Kiểm thử
+- `frontend/src/components/ConfirmDialog.tsx` — Bổ sung đóng bằng phím `Escape`, quản lý `initialFocus`, `aria-describedby="confirm-message"`, `children` và `confirmDisabled` (tương thích ngược với các màn hình hiện có).
+- `frontend/src/pages/TrainingPage.tsx` — Gắn hộp xác nhận yêu cầu nhập lý do audit cho thao tác duyệt kích hoạt / rollback checkpoint, ghi chú rõ điều kiện dùng PPO tại System Layers L5 (`Simulation / Mô phỏng`), Việt hóa thông báo và thêm `value={m.id}` ở danh sách chọn bằng chứng.
+- `frontend/src/test/App.test.tsx` — Bổ sung kiểm thử `ConfirmDialog` cho `Escape`, `confirmDisabled`, `children` và `aria-describedby`.
+- `frontend/src/test/TrainingPage.test.tsx` — Thêm 2 test mới kiểm chứng luồng xác nhận + lý do khi duyệt checkpoint và hủy bằng phím `Escape`.
+
+### Backend – Kiểm thử HTTP API
+- `backend/tests/integration/test_model_promotion_api.py` — Thêm test tích hợp HTTP cho `/api/v1/models/{id}/promote` và `/rollback` (RBAC 403, 422, 409, 404, chuyển trạng thái `active`/`archived` và audit log).
+
+### Tài liệu
+- `docs/STATUS.md` — Ghi nhận nâng cấp, kết quả `scripts/test.ps1 -E2E`, bằng chứng GitHub Actions CI và giới hạn trung thực.
+- `docs/AC_MATRIX.md` — Cập nhật bảng bằng chứng AC19–20, AC29–30 và AC38 ngày 27/12/2026.
+- `docs/CHANGES.md` — Cập nhật danh sách file thêm/sửa.
+
 ## 24/12/2026 · Simulation / Mô phỏng · Rà soát và sửa lỗi chiến lược Blue chọn lọc, học trước Rank và khống chế duyệt tay
 
 ### Backend – Simulation, Memory, Policy, API, Experiments & AI

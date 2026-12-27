@@ -240,6 +240,17 @@ def evaluate_policy_on_episodes(
     if compare_memory and (mode != "ppo" or ppo_model is None or not eff_layers.l4_memory.enabled):
         raise ValueError("Same-state comparison requires PPO with memory enabled")
     comparisons = {"all": ProposalComparison(), "repeated_anomaly": ProposalComparison()}
+    family_comparisons: dict[str, ProposalComparison] = {}
+    defensive_actions = {ActionType.FLAG, ActionType.RESTRICT_TEMP, ActionType.ISOLATE_LOGICAL}
+    disruptive_actions = {ActionType.RESTRICT_TEMP, ActionType.ISOLATE_LOGICAL}
+    service_assets: set[str] = set()
+    for svc in topology_config.l7_services:
+        service_assets.add(svc.entry_asset_id)
+        for dep in svc.dependencies:
+            service_assets.add(dep.source)
+            service_assets.add(dep.target)
+    transition_counts: Counter[str] = Counter()
+    action_shifts: Counter[str] = Counter()
 
     bank = memory_bank if memory_bank is not None else MemoryBank(frozen=True)
     prev_frozen = bank.frozen
@@ -299,6 +310,8 @@ def evaluate_policy_on_episodes(
 
                 # Compare before approval, outside the latency timer. Never step the masked proposal.
                 changed = False
+                alt_asset: str | None = None
+                alt_action: ActionType | None = None
                 if compare_memory:
                     masked = obs.copy()
                     masked[-MEMORY_BLOCK_DIM:] = 0
@@ -330,6 +343,50 @@ def evaluate_policy_on_episodes(
                     # Only the evaluator sees the family, after both predictions.
                     if any(gt.family == "repeated_anomaly" for gt in out.ground_truths):
                         comparisons["repeated_anomaly"].record(changed=changed, hit=hit)
+
+                    active_set = set(tm["active_malicious_assets"])
+                    active_fams = sorted({gt.family for gt in out.ground_truths if gt.malicious})
+                    if not active_fams:
+                        family_comparisons.setdefault("benign_only", ProposalComparison()).record(
+                            changed=changed, hit=hit
+                        )
+                    else:
+                        for fam_name in active_fams:
+                            family_comparisons.setdefault(fam_name, ProposalComparison()).record(
+                                changed=changed, hit=hit
+                            )
+
+                    transition_counts["total_ticks"] += 1
+                    if changed and alt_action is not None and alt_asset is not None:
+                        transition_counts["total_changed"] += 1
+                        if hit:
+                            transition_counts["changed_on_hit"] += 1
+                        else:
+                            transition_counts["changed_without_hit"] += 1
+                        action_shifts[f"{alt_action.value}->{proposal.action.value}"] += 1
+
+                        unmasked_hit_mal = proposal.action in defensive_actions and proposal.asset_id in active_set
+                        masked_hit_mal = alt_action in defensive_actions and alt_asset in active_set
+                        if unmasked_hit_mal and not masked_hit_mal:
+                            transition_counts["helpful_target_hit"] += 1
+                        elif masked_hit_mal and not unmasked_hit_mal:
+                            transition_counts["missed_target_caused"] += 1
+
+                        unmasked_fp = proposal.action in defensive_actions and proposal.asset_id not in active_set
+                        masked_fp = alt_action in defensive_actions and alt_asset not in active_set
+                        if unmasked_fp and not masked_fp:
+                            transition_counts["false_alarm_introduced"] += 1
+                        elif masked_fp and not unmasked_fp:
+                            transition_counts["false_alarm_prevented"] += 1
+
+                        unmasked_disrupt = proposal.action in disruptive_actions
+                        masked_disrupt = alt_action in disruptive_actions
+                        if unmasked_disrupt and not masked_disrupt:
+                            transition_counts["disruption_escalated"] += 1
+                            if proposal.asset_id in service_assets:
+                                transition_counts["disruption_escalated_on_service_asset"] += 1
+                        elif masked_disrupt and not unmasked_disrupt:
+                            transition_counts["disruption_reduced"] += 1
                 acc.ticks.append(
                     TickObservationEval(
                         executions=[(aid, ActionType(act)) for aid, act in tm["executions"]],
@@ -399,6 +456,26 @@ def evaluate_policy_on_episodes(
     result["by_end"] = by_end
     if compare_memory:
         result["same_state_memory"] = {k: v.summary() for k, v in comparisons.items()}
+        effect_keys = (
+            "total_ticks",
+            "total_changed",
+            "changed_on_hit",
+            "changed_without_hit",
+            "helpful_target_hit",
+            "missed_target_caused",
+            "false_alarm_introduced",
+            "false_alarm_prevented",
+            "disruption_escalated",
+            "disruption_escalated_on_service_asset",
+            "disruption_reduced",
+        )
+        result["memory_effect_breakdown"] = {
+            "by_family": {k: v.summary() for k, v in sorted(family_comparisons.items())},
+            "transition_effects": {
+                **{k: int(transition_counts[k]) for k in effect_keys},
+                "action_shifts": dict(action_shifts.most_common(10)),
+            },
+        }
     result["per_family_containment"] = {
         fam: {
             "total": counts["total"],

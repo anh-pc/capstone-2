@@ -145,7 +145,7 @@ export const SimulationPage: React.FC = () => {
 
       {error && <div className="alert-error">{error}</div>}
 
-      <div className="grid-2" style={{ gridTemplateColumns: '1fr 2fr' }}>
+      <div className="grid-1-2">
         <div className="card">
           <h3>Tạo phiên mới</h3>
           {canControl ? (

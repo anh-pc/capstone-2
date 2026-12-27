@@ -246,7 +246,7 @@ export const TopologyPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid-2" style={{ gridTemplateColumns: '2fr 1fr' }}>
+      <div className="grid-2-1">
         <div className="card" style={{ height: 430, padding: 0, overflow: 'hidden' }}>
           {loading && !data ? (
             <div style={{ padding: 16 }}>Đang tải đồ thị topology...</div>
