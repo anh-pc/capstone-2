@@ -22,6 +22,7 @@ from app.domain.enums import (
 )
 from app.layers.runtime import layer_runtime_monitor
 from app.layers.schemas import SystemLayersConfig
+from app.memory.bank import MEMORY_BLOCK_DIM
 from app.memory.store import load_memory_bank_from_db, persist_verified_memory
 from app.persistence.audit import record_audit
 from app.persistence.db import get_session_factory
@@ -358,8 +359,11 @@ class RunManager:
             asset, action = ctx.engine.decode_gym_action(index)
             if asset is None:
                 raise ValueError("Invalid simulated target")
-            masked = ctx.engine.build_observation(mask_memory=True)
-            influenced = strategy == "selective" and policy.predict(masked)[0] != index
+            influenced = False
+            if strategy == "selective":
+                masked = obs.copy()
+                masked[-MEMORY_BLOCK_DIM:] = 0.0
+                influenced = policy.predict(masked)[0] != index
             top_mem = (
                 ctx.engine._last_memory_result.matches[0].to_dict()
                 if influenced and ctx.engine._last_memory_result.matches
@@ -406,9 +410,15 @@ class RunManager:
                         )
         layer_runtime_monitor.record_step_output(out, ctx.layers_cfg)
 
-        # Sync asset health/status to DB assets table
+        # Sync asset health/status to DB assets table in a single batched query
+        needed_asset_ids = set(out.assets_snapshot.keys())
+        needed_asset_ids.add(out.proposal.asset_id)
+        db_assets_map = {
+            a.id: a
+            for a in db.execute(select(Asset).where(Asset.id.in_(needed_asset_ids))).scalars().all()
+        }
         for aid, snap_a in out.assets_snapshot.items():
-            db_asset = db.get(Asset, aid)
+            db_asset = db_assets_map.get(aid)
             if db_asset is not None:
                 db_asset.health = float(snap_a["health"])
                 db_asset.status = str(snap_a["status"])
@@ -423,7 +433,7 @@ class RunManager:
         approval_id: str | None = None
         if out.control.decision == ControlDecision.PENDING_APPROVAL:
             ctx.approval_count += 1
-            db_target = db.get(Asset, out.proposal.asset_id)
+            db_target = db_assets_map.get(out.proposal.asset_id)
             asset_ver = db_target.version if db_target is not None else ctx.engine.assets[out.proposal.asset_id].version
             ttl_sec = ctx.layers_cfg.l6_control.approval_ttl_seconds
             idem_key = f"{run.id}:{out.episode}:{out.tick}:{out.proposal.asset_id}:{out.proposal.action.value}"

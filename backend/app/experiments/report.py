@@ -4,10 +4,11 @@ import subprocess
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from app.persistence.models import ExperimentRun, ModelCheckpoint, Run
+from app.domain.enums import Role
+from app.persistence.models import ExperimentRun, ModelCheckpoint, Run, User
 from app.settings import PROJECT_ROOT, scrub_secrets
 
 
@@ -35,12 +36,19 @@ def _fmt(val: Any) -> str:
     return str(val)
 
 
-def build_markdown_report_from_db(db: Session) -> str:
+def build_markdown_report_from_db(db: Session, *, user: User | None = None) -> str:
     """
     Build a real Markdown report from persisted runs & experiments (AC31).
     Never fabricates data: displays 'Chưa có dữ liệu' when DB has no runs/experiments.
+    When `user` is supplied, respects RBAC private-run visibility (AC04).
     """
-    runs = db.execute(select(Run).order_by(Run.created_at.desc()).limit(10)).scalars().all()
+    runs_stmt = select(Run)
+    if user is not None:
+        if user.role == Role.VIEWER.value:
+            runs_stmt = runs_stmt.where(Run.shared.is_(True))
+        elif user.role == Role.ANALYST.value:
+            runs_stmt = runs_stmt.where(or_(Run.owner_username == user.username, Run.shared.is_(True)))
+    runs = db.execute(runs_stmt.order_by(Run.created_at.desc()).limit(10)).scalars().all()
     exps = db.execute(select(ExperimentRun).order_by(ExperimentRun.created_at.desc()).limit(10)).scalars().all()
     models = db.execute(select(ModelCheckpoint).order_by(ModelCheckpoint.created_at.desc()).limit(5)).scalars().all()
 
@@ -80,8 +88,9 @@ def build_markdown_report_from_db(db: Session) -> str:
             short_sha = str(snap_sha)[:12]
             strat = (r.config_snapshot or {}).get("blue_strategy", "active")
             avail = (r.summary_metrics or {}).get("mean_availability")
+            safe_name = r.name.replace("|", "\\|").replace("\r", " ").replace("\n", " ")
             lines.append(
-                f"| `{r.id[:8]}` | {r.name} | {strat} | {r.status} | {r.seed} | {r.current_tick}/{r.max_ticks} | `{short_sha}` | {_fmt(avail)} |"
+                f"| `{r.id[:8]}` | {safe_name} | {strat} | {r.status} | {r.seed} | {r.current_tick}/{r.max_ticks} | `{short_sha}` | {_fmt(avail)} |"
             )
     lines.append("")
 

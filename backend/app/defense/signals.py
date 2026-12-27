@@ -2,6 +2,9 @@ import numpy as np
 
 from app.domain.enums import ACTION_ORDER, ActionType
 
+_ACTION_INDEX: dict[ActionType, int] = {act: idx for idx, act in enumerate(ACTION_ORDER)}
+_RESTRICT_COL: int = 1 + _ACTION_INDEX[ActionType.RESTRICT_TEMP]
+
 
 class SignalPolicy:
     """Observable telemetry only. Calibrated for the synthetic environment."""
@@ -40,7 +43,7 @@ class SignalPolicy:
             # Require agreement from distinct retrieved records for earlier action.
             records = memory[:18].reshape(3, 6)
             hits = (memory[18:21] == 1) & (records[:, 0] >= 0.90)
-            restrict = records[:, 1 + ACTION_ORDER.index(ActionType.RESTRICT_TEMP)] == 1
+            restrict = records[:, _RESTRICT_COL] == 1
             if not self.selective or (hits.sum() >= 2 and restrict[hits].all()):
                 threshold[focus] = 0.30
         urgent = free & (strength >= threshold)
@@ -68,4 +71,4 @@ class SignalPolicy:
         else:
             target = int(np.argmax(np.where(live, risk, -1)))
             action = ActionType.MONITOR
-        return target * len(ACTION_ORDER) + ACTION_ORDER.index(action), None
+        return target * len(ACTION_ORDER) + _ACTION_INDEX[action], None

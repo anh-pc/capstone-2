@@ -1,4 +1,29 @@
-﻿# Danh sách file đã thêm/sửa (CHANGES)
+# Danh sách file đã thêm/sửa (CHANGES)
+
+## 27/12/2026 (đợt 5) · Simulation / Mô phỏng · Tối ưu hiệu năng toàn cục, vá RBAC xuất dữ liệu và vệ sinh BOM
+
+### Backend – Bảo mật API, Tối ưu đường nóng & Sửa lỗi
+- `backend/app/api/routers/runs_events.py` — Thêm `escape_like` (thoát `\`, `%`, `_` cho SQL `LIKE`), `visible_run_ids_stmt` và tái sử dụng `snapshot["system_layers"]` trong `create_run` (bỏ truy vấn DB thừa).
+- `backend/app/api/routers/experiments_audit_exports.py` — Áp dụng lọc quyền phiên riêng (`AC04`) cho `/exports/json`, `/exports/csv`, `/exports/report.md`; thoát wildcard tìm kiếm `/audit`; kiểm soát biên thư mục và đuôi `.svg` ở `/experiments/{exp_id}/figure`.
+- `backend/app/experiments/report.py` — Hỗ trợ tham số `user` để ẩn phiên riêng theo RBAC và thoát ký tự `|` / xuống dòng trong tên run khi dựng bảng Markdown.
+- `backend/app/experiments/metrics.py` — Bổ sung `collect_l7_diagnostics=True` thu thập `l7_availability_causes` (gồm `key_assets`) ngay trong một lượt `evaluate_policy_on_episodes`.
+- `backend/app/experiments/gate_diagnostic.py` — Sửa lỗi `aid in topo.assets` làm rỗng `key_assets` và chuyển sang đánh giá 1 lượt bằng `collect_l7_diagnostics=True` kèm đối chiếu hành động tất định sau nạp checkpoint.
+- `backend/app/simulation/topology.py` — Biên dịch trước đồ thị dịch vụ L7 và đường đi L3 nền trong `TopologyGraph.__init__`, bỏ dựng `nx.DiGraph()` và bỏ kiểm tra đồ thị L3 khi không có tài sản cô lập.
+- `backend/app/memory/bank.py` — Thêm bộ đệm ma trận truy vấn có khóa trạng thái trên `MemoryBank.query` và bảng tra `_ACTION_INDEX`.
+- `backend/app/simulation/engine.py` — Thêm `_asset_index`, `_ACTION_INDEX`, `_clamp01` và tùy chọn `precomputed_availability` cho `build_observation`.
+- `backend/app/defense/signals.py` — Tính trước `_ACTION_INDEX` và `_RESTRICT_COL`.
+- `backend/app/simulation/run_manager.py` — Chỉ dựng quan sát che bộ nhớ khi `strategy == "selective"` và gộp truy vấn bảng `Asset` theo lô mỗi tick.
+- `backend/tests/integration/test_codebase_optimizations_and_rbac.py` — Thêm 5 test tích hợp kiểm chứng RBAC xuất dữ liệu, thoát SQL `LIKE`, chặn path traversal SVG, `key_assets` 1 lượt, độ chính xác cache `TopologyGraph`/`MemoryBank` và quy tắc UTF-8 BOM toàn repo.
+
+### Frontend – Tách chunk, Chống chồng polling & Tiếp cận
+- `frontend/src/App.tsx` & `frontend/vite.config.ts` — Tải lười 11 trang phụ bằng `React.lazy` + `Suspense`, cấu hình `manualChunks` tách `vendor-react` và `vendor-xyflow`.
+- `frontend/src/pages/TrainingPage.tsx` — Thêm `inFlightRef`, `mountedRef` và kiểm tra `document.hidden` cho vòng polling 3 giây.
+- `frontend/src/pages/PresentationPage.tsx` — Bổ sung xử lý lỗi `.catch(...)` và `aria-label` cho thanh chọn phiên và thanh trượt thời gian.
+- `frontend/src/hooks/useRunStream.ts` — Thêm cờ `backfillInFlight` tránh chồng yêu cầu khi fallback polling.
+
+### Vệ sinh UTF-8 BOM & Tài liệu
+- Loại bỏ UTF-8 BOM thừa trên `backend/tests/integration/test_research_diagnostics_and_gate.py`, `frontend/src/blueStrategies.ts`, `docs/{AC_MATRIX,CHANGES,GATE_DIAGNOSTIC_RESULTS,PPO_MEMORY_RESULTS,REWARD_SWEEP_RESULTS,STATUS}.md` (giữ nguyên BOM trên toàn bộ `scripts/*.ps1`).
+- `docs/STATUS.md`, `docs/AC_MATRIX.md`, `docs/CHANGES.md` — Cập nhật kết quả đợt 5 và sửa liên kết GitHub Actions run `52104353207` trên `AC_MATRIX.md`.
 
 ## 27/12/2026 (đợt 4) · Simulation / Mô phỏng · CI từ xa
 - docs/STATUS.md và docs/AC_MATRIX.md — Xác nhận GitHub Actions run 52104353207 hoàn tất success cho commit 8cf5db9.

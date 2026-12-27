@@ -177,6 +177,28 @@ class TopologyGraph:
             for dep in svc.dependencies:
                 self.l7_graph.add_edge(dep.source, dep.target, service_id=svc.id)
 
+        # Precompute immutable L7 service graphs & baseline L3 reachability once
+        self._total_service_weight: float = sum(s.weight for s in config.l7_services) or 1.0
+        compiled: list[tuple[L7ServiceConfig, tuple[str, ...], tuple[tuple[str, str], ...], tuple[str, ...]]] = []
+        for svc in config.l7_services:
+            svc_g = self._service_dependency_graph(svc)
+            participating_set = nx.descendants(svc_g, svc.entry_asset_id) | {svc.entry_asset_id}
+            participating_sorted = tuple(sorted(participating_set))
+            edges = tuple(
+                (src, dst)
+                for src, dst in svc_g.edges()
+                if src in participating_set and dst in participating_set
+            )
+            base_missing = tuple(
+                f"no_l3_path:{src}->{dst}"
+                for src, dst in edges
+                if src not in self.l3_graph
+                or dst not in self.l3_graph
+                or not nx.has_path(self.l3_graph, src, dst)
+            )
+            compiled.append((svc, participating_sorted, edges, base_missing))
+        self._compiled_services = tuple(compiled)
+
     def _active_l3_subgraph(self, isolated_assets: set[str]) -> nx.DiGraph:
         allowed_nodes = [n for n in self.l3_graph.nodes if n not in isolated_assets]
         return self.l3_graph.subgraph(allowed_nodes)
@@ -205,33 +227,36 @@ class TopologyGraph:
           (50%), otherwise 1.0 (100%).
         - Overall availability = sum(svc.weight * svc_capacity) / sum(svc.weight).
         """
-        active_l3 = self._active_l3_subgraph(isolated_assets)
+        active_l3: nx.DiGraph | None = None
         per_service: dict[str, dict[str, Any]] = {}
         weighted_sum = 0.0
-        total_weight = sum(s.weight for s in self.config.l7_services) or 1.0
+        total_weight = self._total_service_weight
+        has_isolated = bool(isolated_assets)
 
-        for svc in self.config.l7_services:
-            svc_g = self._service_dependency_graph(svc)
-            participating_nodes = nx.descendants(svc_g, svc.entry_asset_id) | {svc.entry_asset_id}
+        for svc, participating_sorted, edges, base_missing in self._compiled_services:
             failed_reasons: list[str] = []
 
-            for node_id in sorted(participating_nodes):
-                if node_id in isolated_assets:
+            for node_id in participating_sorted:
+                if has_isolated and node_id in isolated_assets:
                     failed_reasons.append(f"{node_id}:isolated")
                 elif health_map.get(node_id, 1.0) < 0.5:
                     failed_reasons.append(f"{node_id}:unhealthy")
 
             if not failed_reasons:
-                for src, dst in svc_g.edges():
-                    if src not in participating_nodes or dst not in participating_nodes:
-                        continue
-                    if src not in active_l3 or dst not in active_l3 or not nx.has_path(active_l3, src, dst):
-                        failed_reasons.append(f"no_l3_path:{src}->{dst}")
+                if not has_isolated:
+                    if base_missing:
+                        failed_reasons.extend(base_missing)
+                else:
+                    if active_l3 is None:
+                        active_l3 = self._active_l3_subgraph(isolated_assets)
+                    for src, dst in edges:
+                        if src not in active_l3 or dst not in active_l3 or not nx.has_path(active_l3, src, dst):
+                            failed_reasons.append(f"no_l3_path:{src}->{dst}")
 
             if failed_reasons:
                 capacity = 0.0
                 status = "down"
-            elif any(n in restricted_assets for n in participating_nodes):
+            elif restricted_assets and any(n in restricted_assets for n in participating_sorted):
                 capacity = 0.5
                 status = "degraded"
             else:
@@ -246,7 +271,7 @@ class TopologyGraph:
                 "weight": svc.weight,
                 "capacity": capacity,
                 "status": status,
-                "participating_assets": sorted(participating_nodes),
+                "participating_assets": list(participating_sorted),
                 "reasons": failed_reasons,
             }
 

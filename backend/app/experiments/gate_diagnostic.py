@@ -144,6 +144,7 @@ def _measure_l7_availability_causes(
         bank.frozen = prev_frozen
 
     denom = max(1, total_ticks)
+    asset_id_set = {a.id for a in topo.assets}
     return {
         "total_ticks": total_ticks,
         "services": {
@@ -162,7 +163,7 @@ def _measure_l7_availability_causes(
                 "isolated_rate": round(asset_isolated_ticks[aid] / denom, 4),
             }
             for aid in ("db-01", "api-01", "file-01", "web-01", "siem-01")
-            if aid in topo.assets
+            if aid in asset_id_set
         },
     }
 
@@ -208,7 +209,7 @@ def run_gate_diagnostic(
 
     val_seeds = [episode_seed("validation", 0, i) for i in range(eval_eps)]
 
-    # 1. Measure reference baselines on the exact same canonical validation split
+    # 1. Measure reference baselines on the exact same canonical validation split (single pass)
     baseline_rules = evaluate_policy_on_episodes(
         topology_config=topo,
         layers_config=layers,
@@ -219,16 +220,9 @@ def run_gate_diagnostic(
         mask_memory=True,
         reward_weights=weights,
         max_ticks_override=max_ticks,
+        collect_l7_diagnostics=True,
     )
-    baseline_l7 = _measure_l7_availability_causes(
-        topo=topo,
-        layers=layers,
-        episode_seeds=val_seeds,
-        mode="rules",
-        memory_bank=MemoryBank(frozen=True),
-        mask_memory=True,
-        reward_weights=weights,
-    )
+    baseline_l7 = baseline_rules["l7_availability_causes"]
     rank_metrics = evaluate_policy_on_episodes(
         topology_config=topo,
         layers_config=layers,
@@ -240,17 +234,9 @@ def run_gate_diagnostic(
         mask_memory=True,
         reward_weights=weights,
         max_ticks_override=max_ticks,
+        collect_l7_diagnostics=True,
     )
-    rank_l7 = _measure_l7_availability_causes(
-        topo=topo,
-        layers=layers,
-        episode_seeds=val_seeds,
-        mode="ppo",
-        ppo_model=SignalPolicy(ranked=True),
-        memory_bank=MemoryBank(frozen=True),
-        mask_memory=True,
-        reward_weights=weights,
-    )
+    rank_l7 = rank_metrics["l7_availability_causes"]
 
     # Isolated SQLite DB to test real promote_model_checkpoint enforcement cleanly
     db_url = f"sqlite:///{(exp_dir / 'gate_verification.sqlite3').as_posix()}"
@@ -298,7 +284,9 @@ def run_gate_diagnostic(
                     mask_memory=(not use_memory),
                     reward_weights=weights,
                     max_ticks_override=max_ticks,
+                    collect_l7_diagnostics=True,
                 )
+                l7_diag = ppo_metrics["l7_availability_causes"]
                 gate = validation_gate(ppo_metrics, baseline_rules)
                 val_summary = {
                     **gate,
@@ -319,7 +307,7 @@ def run_gate_diagnostic(
                     validation_metrics=val_summary,
                     checkpoints_root=ckpt_root,
                 )
-                # Verify deterministic reload of the real checkpoint before recording results
+                # Verify deterministic checksum & reload integrity of the saved real checkpoint
                 restored_bank = MemoryBank(frozen=False)
                 reloaded_model, _ = load_verified_checkpoint(
                     model_id,
@@ -327,17 +315,20 @@ def run_gate_diagnostic(
                     restore_memory=restored_bank,
                     checkpoints_root=ckpt_root,
                 )
-                restored_bank.frozen = True
-                l7_diag = _measure_l7_availability_causes(
-                    topo=topo,
-                    layers=layers,
-                    episode_seeds=val_seeds,
-                    mode="ppo",
-                    ppo_model=reloaded_model,
+                probe_engine = SimulationEngine(
+                    topology_config=topo,
+                    layers_config=layers,
+                    seed=int(val_seeds[0]),
+                    split="validation",
                     memory_bank=restored_bank if use_memory else MemoryBank(frozen=True),
-                    mask_memory=(not use_memory),
                     reward_weights=weights,
+                    use_simulated_approver=True,
                 )
+                probe_obs = probe_engine.build_observation(mask_memory=(not use_memory))
+                act_orig, _ = model.predict(probe_obs, deterministic=True)
+                act_reloaded, _ = reloaded_model.predict(probe_obs, deterministic=True)
+                if int(act_orig) != int(act_reloaded):
+                    raise RuntimeError(f"Non-deterministic reload detected for checkpoint {model_id}")
 
                 ckpt_status = (
                     ModelStatus.VALIDATED.value

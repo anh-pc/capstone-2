@@ -1,4 +1,4 @@
-﻿export const strategies: Record<string, string> = {
+export const strategies: Record<string, string> = {
   active: 'Theo cấu hình L5 đang hoạt động',
   rank: 'Rank · Ưu tiên bất thường',
   selective: 'Rank + Memory chọn lọc',

@@ -33,6 +33,16 @@ from app.simulation.topology import NetworkTopologyConfig, TopologyGraph
 from app.telemetry.collector import NormalizedRecord, TelemetryCollector
 from app.telemetry.detector import AnomalyDetector, DetectionScore
 
+_ACTION_INDEX: dict[ActionType, int] = {act: idx for idx, act in enumerate(ACTION_ORDER)}
+
+
+def _clamp01(val: float) -> float:
+    if val <= 0.0:
+        return 0.0
+    if val >= 1.0:
+        return 1.0
+    return float(val)
+
 
 @dataclass
 class PendingSimApproval:
@@ -87,6 +97,7 @@ class SimulationEngine:
     ) -> None:
         self.topology_config = topology_config
         self.topology = TopologyGraph(topology_config)
+        self._asset_index: dict[str, int] = {aid: idx for idx, aid in enumerate(self.topology.asset_ids)}
         self.layers_config = layers_config
         self.seed = seed
         self.split = split
@@ -222,7 +233,12 @@ class SimulationEngine:
         restricted = {aid for aid, st in self.assets.items() if st.is_restricted(self.tick)}
         return self.topology.evaluate_service_availability(health_map, isolated, restricted)
 
-    def build_observation(self, mask_memory: bool = False) -> np.ndarray:
+    def build_observation(
+        self,
+        mask_memory: bool = False,
+        *,
+        precomputed_availability: float | None = None,
+    ) -> np.ndarray:
         """
         Fixed 96-dim float32 observation vector within [0.0, 1.0]:
         - 8 asset slots * 9 features = 72
@@ -231,24 +247,29 @@ class SimulationEngine:
         Strictly excludes hidden ground-truth fields (compromise_level, malicious, incident_id).
         """
         obs = np.zeros(MAX_ASSET_SLOTS * 9 + 2 + MEMORY_BLOCK_DIM, dtype=np.float32)
+        cur_tick = self.tick
         for idx, aid in enumerate(self.topology.asset_ids[:MAX_ASSET_SLOTS]):
             st = self.assets[aid]
             base = idx * 9
-            obs[base + 0] = np.clip(st.anomaly_score, 0.0, 1.0)
-            obs[base + 1] = np.clip(st.event_rate, 0.0, 1.0)
-            obs[base + 2] = np.clip(st.priv_anomaly, 0.0, 1.0)
-            obs[base + 3] = np.clip(st.error_rate, 0.0, 1.0)
-            obs[base + 4] = np.clip(st.health, 0.0, 1.0)
-            obs[base + 5] = 1.0 if st.is_restricted(self.tick) else 0.0
-            obs[base + 6] = 1.0 if st.is_isolated(self.tick) else 0.0
+            obs[base + 0] = _clamp01(st.anomaly_score)
+            obs[base + 1] = _clamp01(st.event_rate)
+            obs[base + 2] = _clamp01(st.priv_anomaly)
+            obs[base + 3] = _clamp01(st.error_rate)
+            obs[base + 4] = _clamp01(st.health)
+            obs[base + 5] = 1.0 if st.is_restricted(cur_tick) else 0.0
+            obs[base + 6] = 1.0 if st.is_isolated(cur_tick) else 0.0
             obs[base + 7] = CRITICALITY_NORM[st.criticality]
             obs[base + 8] = 1.0  # slot_mask
 
         g_offset = MAX_ASSET_SLOTS * 9
         max_ticks = max(1, self.layers_config.l1_simulation.max_ticks)
-        avail = self.current_availability()["availability"]
-        obs[g_offset + 0] = np.clip(self.tick / max_ticks, 0.0, 1.0)
-        obs[g_offset + 1] = np.clip(avail, 0.0, 1.0)
+        avail = (
+            precomputed_availability
+            if precomputed_availability is not None
+            else self.current_availability()["availability"]
+        )
+        obs[g_offset + 0] = _clamp01(cur_tick / max_ticks)
+        obs[g_offset + 1] = _clamp01(avail)
 
         m_offset = g_offset + 2
         if not mask_memory and self.layers_config.l4_memory.enabled:
@@ -266,8 +287,8 @@ class SimulationEngine:
         return self.topology.asset_ids[asset_idx], action
 
     def encode_gym_action(self, asset_id: str, action: ActionType) -> int:
-        asset_idx = self.topology.asset_ids.index(asset_id)
-        act_idx = ACTION_ORDER.index(action)
+        asset_idx = self._asset_index[asset_id]
+        act_idx = _ACTION_INDEX[action]
         return asset_idx * len(ACTION_ORDER) + act_idx
 
     def apply_external_approved_action(self, asset_id: str, action: ActionType) -> ResponseResult | None:
@@ -506,8 +527,12 @@ class SimulationEngine:
         # Prepare next tick observation if episode continues
         if not terminated and not truncated:
             self._ingest_tick_events(tick=self.tick)
-
-        obs = self.build_observation(mask_memory=mask_memory_in_obs)
+            obs = self.build_observation(mask_memory=mask_memory_in_obs)
+        else:
+            obs = self.build_observation(
+                mask_memory=mask_memory_in_obs,
+                precomputed_availability=float(avail_info["availability"]),
+            )
 
         # Per-tick ground-truth metrics record (for evaluation harness only)
         incident_metrics_tick = {

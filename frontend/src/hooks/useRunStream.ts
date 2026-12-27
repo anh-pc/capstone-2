@@ -43,9 +43,12 @@ export function useRunStream(runId: string | null, enabled: boolean) {
     let ws: WebSocket | null = null;
     let reconnectTimer: number | null = null;
     let pollTimer: number | null = null;
+    let backfillInFlight = false;
     let failures = 0;
 
     const backfill = async () => {
+      if (backfillInFlight || cancelled) return;
+      backfillInFlight = true;
       try {
         const missed = await apiRequest<StepRecord[]>(
           `/api/v1/runs/${runId}/events?after_seq=${lastSeqRef.current}`,
@@ -53,6 +56,8 @@ export function useRunStream(runId: string | null, enabled: boolean) {
         if (!cancelled) appendStepsDedup(missed);
       } catch {
         // handled by caller
+      } finally {
+        backfillInFlight = false;
       }
     };
 

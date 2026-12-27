@@ -11,6 +11,11 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.errors import AppError
+from app.api.routers.runs_events import (
+    _get_visible_run_or_404,
+    escape_like,
+    visible_run_ids_stmt,
+)
 from app.api.security import get_current_user, require_roles
 from app.domain.enums import Role
 from app.domain.schemas import AuditLogOut, PaginatedResponse
@@ -23,7 +28,7 @@ from app.experiments.runner import (
 )
 from app.persistence.db import get_db
 from app.persistence.models import AuditLog, ExperimentRun, Run, StepRecord, User
-from app.settings import scrub_object, scrub_secrets
+from app.settings import get_settings, scrub_object, scrub_secrets
 
 router = APIRouter(tags=["experiments-audit-exports"])
 
@@ -119,9 +124,13 @@ def get_experiment_figure(
     figs = (row.summary or {}).get("figures") or []
     if not figs:
         raise AppError("FIGURE_NOT_FOUND", "Thí nghiệm này không có biểu đồ SVG", status_code=404)
-    p = Path(figs[0])
-    if not p.exists():
-        raise AppError("FIGURE_NOT_FOUND", "File SVG không tồn tại trên đĩa", status_code=404)
+    p = Path(str(figs[0])).resolve()
+    allowed_roots = [get_settings().experiments_dir.resolve()]
+    if row.artifact_dir:
+        allowed_roots.append(Path(row.artifact_dir).resolve())
+    in_allowed_root = any(p.is_relative_to(root) for root in allowed_roots)
+    if p.suffix.lower() != ".svg" or not in_allowed_root or not p.is_file():
+        raise AppError("FIGURE_NOT_FOUND", "File SVG không hợp lệ hoặc không tồn tại", status_code=404)
     return Response(content=p.read_text(encoding="utf-8"), media_type="image/svg+xml")
 
 
@@ -144,7 +153,7 @@ def list_audit_logs(
     if resource_type:
         stmt = stmt.where(AuditLog.resource_type == resource_type)
     if search:
-        stmt = stmt.where(AuditLog.reason.ilike(f"%{search}%"))
+        stmt = stmt.where(AuditLog.reason.ilike(f"%{escape_like(search)}%", escape="\\"))
 
     total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
     rows = (
@@ -167,16 +176,26 @@ def list_audit_logs(
 @router.get("/exports/json")
 def export_json(
     run_id: str | None = None,
-    _user: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    runs_q = select(Run).order_by(Run.created_at.desc()).limit(20)
     if run_id:
-        runs_q = select(Run).where(Run.id == run_id)
-    runs = db.execute(runs_q).scalars().all()
-    events_q = select(StepRecord).order_by(StepRecord.created_at.desc()).limit(200)
-    if run_id:
-        events_q = select(StepRecord).where(StepRecord.run_id == run_id).order_by(StepRecord.seq.asc())
+        run_obj = _get_visible_run_or_404(db, user, run_id)
+        runs = [run_obj]
+        events_q = select(StepRecord).where(StepRecord.run_id == run_obj.id).order_by(StepRecord.seq.asc())
+    else:
+        visible_ids = visible_run_ids_stmt(user)
+        runs = list(
+            db.execute(select(Run).where(Run.id.in_(visible_ids)).order_by(Run.created_at.desc()).limit(20))
+            .scalars()
+            .all()
+        )
+        events_q = (
+            select(StepRecord)
+            .where(StepRecord.run_id.in_(visible_ids))
+            .order_by(StepRecord.created_at.desc())
+            .limit(200)
+        )
     events = db.execute(events_q).scalars().all()
 
     payload = {
@@ -215,12 +234,20 @@ def export_json(
 @router.get("/exports/csv")
 def export_csv(
     run_id: str | None = None,
-    _user: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> Response:
-    stmt = select(StepRecord).order_by(StepRecord.created_at.desc()).limit(500)
     if run_id:
-        stmt = select(StepRecord).where(StepRecord.run_id == run_id).order_by(StepRecord.seq.asc())
+        run_obj = _get_visible_run_or_404(db, user, run_id)
+        stmt = select(StepRecord).where(StepRecord.run_id == run_obj.id).order_by(StepRecord.seq.asc())
+    else:
+        visible_ids = visible_run_ids_stmt(user)
+        stmt = (
+            select(StepRecord)
+            .where(StepRecord.run_id.in_(visible_ids))
+            .order_by(StepRecord.created_at.desc())
+            .limit(500)
+        )
     rows = db.execute(stmt).scalars().all()
 
     buf = io.StringIO()
@@ -255,10 +282,10 @@ def export_csv(
 
 @router.get("/exports/report.md")
 def export_markdown_report(
-    _user: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> Response:
-    md = build_markdown_report_from_db(db)
+    md = build_markdown_report_from_db(db, user=user)
     return Response(
         content=md,
         media_type="text/markdown; charset=utf-8",

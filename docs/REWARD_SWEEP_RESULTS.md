@@ -1,4 +1,4 @@
-﻿# Sweep reward cho đánh đổi F1–availability
+# Sweep reward cho đánh đổi F1–availability
 
 **Nhãn:** Simulation / Mô phỏng. **Mục tiêu:** kiểm tra xem tăng riêng `w_disrupt` có cải thiện availability mà vẫn giữ F1 hay không. Promotion gate giữ nguyên: `min_f1=0.15`, `min_availability=0.65`, `max_f1_drop_vs_baseline=0.35`.
 

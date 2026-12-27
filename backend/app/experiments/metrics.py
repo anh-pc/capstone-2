@@ -226,6 +226,7 @@ def evaluate_policy_on_episodes(
     condition: str = "",
     reward_weights: RewardWeights | None = None,
     max_ticks_override: int | None = None,
+    collect_l7_diagnostics: bool = False,
 ) -> dict[str, Any]:
     """
     Evaluate a frozen policy + frozen memory bank over a fixed list of episode seeds (AC32, AC33, AC34).
@@ -262,6 +263,17 @@ def evaluate_policy_on_episodes(
     endings: list[dict[str, Any]] = []
     acc = EvaluationAccumulator()
     per_family_counts: dict[str, dict[str, int]] = {}
+    l7_total_ticks = 0
+    l7_service_cap_sum: dict[str, float] = {svc.id: 0.0 for svc in topology_config.l7_services}
+    l7_service_down: Counter[str] = Counter()
+    l7_service_degraded: Counter[str] = Counter()
+    l7_asset_unhealthy: Counter[str] = Counter()
+    l7_asset_restricted: Counter[str] = Counter()
+    l7_asset_isolated: Counter[str] = Counter()
+    l7_key_assets = tuple(
+        aid for aid in ("db-01", "api-01", "file-01", "web-01", "siem-01")
+        if aid in {a.id for a in topology_config.assets}
+    )
 
     try:
         for ep_idx, ep_seed in enumerate(episode_seeds, start=1):
@@ -334,6 +346,23 @@ def evaluate_policy_on_episodes(
 
                 rewards.update(vars(out.reward))
                 tm = out.incident_metrics_tick
+                if collect_l7_diagnostics:
+                    l7_total_ticks += 1
+                    for sid, sinfo in (out.availability_info.get("services") or {}).items():
+                        l7_service_cap_sum[sid] = l7_service_cap_sum.get(sid, 0.0) + float(sinfo["capacity"])
+                        if sinfo["status"] == "down":
+                            l7_service_down[sid] += 1
+                        elif sinfo["status"] == "degraded":
+                            l7_service_degraded[sid] += 1
+                    for aid in l7_key_assets:
+                        snap_a = out.assets_snapshot.get(aid)
+                        if snap_a is not None:
+                            if float(snap_a["health"]) < 0.5:
+                                l7_asset_unhealthy[aid] += 1
+                            if snap_a["is_restricted"]:
+                                l7_asset_restricted[aid] += 1
+                            if snap_a["is_isolated"]:
+                                l7_asset_isolated[aid] += 1
                 peak_eligible = max(peak_eligible, tm["eligible_memories"])
                 if bank.retrieval_limit is not None and tm["eligible_memories"] > bank.retrieval_limit:
                     limited_ticks += 1
@@ -485,4 +514,26 @@ def evaluate_policy_on_episodes(
         }
         for fam, counts in sorted(per_family_counts.items())
     }
+    if collect_l7_diagnostics:
+        denom = max(1, l7_total_ticks)
+        result["l7_availability_causes"] = {
+            "total_ticks": l7_total_ticks,
+            "services": {
+                svc.id: {
+                    "weight": svc.weight,
+                    "mean_capacity": round(l7_service_cap_sum.get(svc.id, 0.0) / denom, 4),
+                    "down_rate": round(l7_service_down[svc.id] / denom, 4),
+                    "degraded_rate": round(l7_service_degraded[svc.id] / denom, 4),
+                }
+                for svc in topology_config.l7_services
+            },
+            "key_assets": {
+                aid: {
+                    "unhealthy_rate": round(l7_asset_unhealthy[aid] / denom, 4),
+                    "restricted_rate": round(l7_asset_restricted[aid] / denom, 4),
+                    "isolated_rate": round(l7_asset_isolated[aid] / denom, 4),
+                }
+                for aid in l7_key_assets
+            },
+        }
     return result

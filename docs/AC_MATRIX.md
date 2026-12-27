@@ -1,11 +1,19 @@
-﻿# Ma trận tiêu chí chấp nhận (AC01–AC44)
+# Ma trận tiêu chí chấp nhận (AC01–AC44)
+
+## 27/12/2026 (đợt 5) · Simulation / Mô phỏng · Tối ưu hiệu năng, vá RBAC xuất dữ liệu và vệ sinh BOM
+
+| AC | Phạm vi bổ sung | Kết quả | File và bằng chứng |
+|---|---|---|---|
+| AC04, AC27, AC31 | Vá rò rỉ phiên riêng ở `/exports/{json,csv,report.md}`, thoát SQL `LIKE` wildcard ở `/runs`, `/events`, `/audit`, chặn path traversal ở `/experiments/{id}/figure` | Đạt | `runs_events.py`, `experiments_audit_exports.py`, `report.py`, `test_exports_enforce_private_run_rbac`, `test_search_escapes_sql_like_wildcards_and_figure_blocks_traversal` |
+| AC11–12, AC17–18, AC20 | Tối ưu `TopologyGraph`, `MemoryBank` cache, `SimulationEngine`, `RunManager` (giữ tính tất định); sửa `key_assets` và gộp đánh giá 1 lượt ở `gate_diagnostic` | Đạt | `topology.py`, `bank.py`, `engine.py`, `signals.py`, `run_manager.py`, `metrics.py`, `gate_diagnostic.py`, `test_gate_diagnostic_populates_key_assets_single_pass`, `test_topology_precomputed_and_memory_bank_cache_accuracy` |
+| AC01, AC28–29, AC38 | Tách chunk frontend (`React.lazy` + `manualChunks`), chống chồng polling (`TrainingPage`, `useRunStream`), `PresentationPage` error/aria, kiểm tra tự động BOM repo; `scripts/test.ps1 -E2E` đạt (133 pytest, 13 Vitest, 5 Playwright, 7 PS, smoke ABC) | Đạt (local) | `App.tsx`, `vite.config.ts`, `TrainingPage.tsx`, `PresentationPage.tsx`, `useRunStream.ts`, `test_utf8_bom_hygiene_matches_repo_rules`, `abc-smoke-20261227T142535Z-6e272f`. CI từ xa đã đạt đến `21de6e9` (run `52105643070`), working tree mới chưa push |
 
 ## 27/12/2026 (đợt 3) · Simulation / Mô phỏng · Sweep reward và kiểm thử
 
 | AC | Phạm vi bổ sung | Kết quả | File và bằng chứng |
 |---|---|---|---|
 | AC20, AC32 | Sweep `w_disrupt` 1.8/3.6/7.2 trên warm-start, 5 seed × 20 validation episode, giữ nguyên promotion gate | Đạt phép chẩn đoán; 0/15 qua đủ gate. Mức 3.6 có availability TB cao nhất 0.5342, dưới 0.65 | `gate_diagnostic.py`, test `test_gate_diagnostic_supports_reward_sweep_and_warm_only`, [báo cáo](REWARD_SWEEP_RESULTS.md), ba artifact `gate-research-20261227T112*` |
-| AC38 | Full local E2E sau thay đổi sweep; remote CI trước sweep | Local đạt: 128 pytest, 13 Vitest, 5 Playwright, 7 PowerShell. GitHub Actions run 52104353207 success cho commit sweep `8cf5db9` | `scripts/test.ps1 -E2E`, `abc-smoke-20261227T113317Z-170a1a`, [GitHub Actions](https://github.com/anh-pc/capstone-2/actions/runs/52099525232) |
+| AC38 | Full local E2E sau thay đổi sweep; remote CI trước sweep | Local đạt: 128 pytest, 13 Vitest, 5 Playwright, 7 PowerShell. GitHub Actions run 52104353207 success cho commit sweep `8cf5db9` (và run 52105643070 cho `21de6e9`) | `scripts/test.ps1 -E2E`, `abc-smoke-20261227T113317Z-170a1a`, [GitHub Actions](https://github.com/anh-pc/capstone-2/actions/runs/52104353207) |
 
 ## 27/12/2026 (đợt 2) · Simulation / Mô phỏng · Thí nghiệm đa seed dài, cổng duyệt PPO thật, tài nguyên kiến trúc và E2E đa màn hình
 

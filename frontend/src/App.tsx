@@ -1,21 +1,40 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { AuthProvider, useAuth } from './hooks/useAuth';
-import { AIPage } from './pages/AIPage';
-import { ApprovalsPage } from './pages/ApprovalsPage';
-import { AuditPage } from './pages/AuditPage';
-import { ComparePage } from './pages/ComparePage';
-import { ExperimentsPage } from './pages/ExperimentsPage';
-import { LayersPage } from './pages/LayersPage';
 import { LoginPage } from './pages/LoginPage';
-import { MemoryPage } from './pages/MemoryPage';
 import { OverviewPage } from './pages/OverviewPage';
-import { PresentationPage } from './pages/PresentationPage';
-import { SimulationPage } from './pages/SimulationPage';
-import { TopologyPage } from './pages/TopologyPage';
-import { TracePage } from './pages/TracePage';
-import { TrainingPage } from './pages/TrainingPage';
+
+const AIPage = lazy(() => import('./pages/AIPage').then((m) => ({ default: m.AIPage })));
+const ApprovalsPage = lazy(() =>
+  import('./pages/ApprovalsPage').then((m) => ({ default: m.ApprovalsPage })),
+);
+const AuditPage = lazy(() => import('./pages/AuditPage').then((m) => ({ default: m.AuditPage })));
+const ComparePage = lazy(() =>
+  import('./pages/ComparePage').then((m) => ({ default: m.ComparePage })),
+);
+const ExperimentsPage = lazy(() =>
+  import('./pages/ExperimentsPage').then((m) => ({ default: m.ExperimentsPage })),
+);
+const LayersPage = lazy(() =>
+  import('./pages/LayersPage').then((m) => ({ default: m.LayersPage })),
+);
+const MemoryPage = lazy(() =>
+  import('./pages/MemoryPage').then((m) => ({ default: m.MemoryPage })),
+);
+const PresentationPage = lazy(() =>
+  import('./pages/PresentationPage').then((m) => ({ default: m.PresentationPage })),
+);
+const SimulationPage = lazy(() =>
+  import('./pages/SimulationPage').then((m) => ({ default: m.SimulationPage })),
+);
+const TopologyPage = lazy(() =>
+  import('./pages/TopologyPage').then((m) => ({ default: m.TopologyPage })),
+);
+const TracePage = lazy(() => import('./pages/TracePage').then((m) => ({ default: m.TracePage })));
+const TrainingPage = lazy(() =>
+  import('./pages/TrainingPage').then((m) => ({ default: m.TrainingPage })),
+);
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, loading } = useAuth();
@@ -23,6 +42,12 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
   if (!user) return <Navigate to="/login" replace />;
   return <>{children}</>;
 };
+
+const PageLoader: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <Suspense fallback={<div style={{ padding: 18, color: '#94a3b8' }}>Đang tải trang...</div>}>
+    {children}
+  </Suspense>
+);
 
 export const App: React.FC = () => {
   return (
@@ -39,18 +64,18 @@ export const App: React.FC = () => {
             }
           >
             <Route index element={<OverviewPage />} />
-            <Route path="topology" element={<TopologyPage />} />
-            <Route path="simulation" element={<SimulationPage />} />
-            <Route path="trace/:stepId" element={<TracePage />} />
-            <Route path="layers" element={<LayersPage />} />
-            <Route path="training" element={<TrainingPage />} />
-            <Route path="memory" element={<MemoryPage />} />
-            <Route path="approvals" element={<ApprovalsPage />} />
-            <Route path="ai" element={<AIPage />} />
-            <Route path="experiments" element={<ExperimentsPage />} />
-            <Route path="compare" element={<ComparePage />} />
-            <Route path="presentation" element={<PresentationPage />} />
-            <Route path="audit" element={<AuditPage />} />
+            <Route path="topology" element={<PageLoader><TopologyPage /></PageLoader>} />
+            <Route path="simulation" element={<PageLoader><SimulationPage /></PageLoader>} />
+            <Route path="trace/:stepId" element={<PageLoader><TracePage /></PageLoader>} />
+            <Route path="layers" element={<PageLoader><LayersPage /></PageLoader>} />
+            <Route path="training" element={<PageLoader><TrainingPage /></PageLoader>} />
+            <Route path="memory" element={<PageLoader><MemoryPage /></PageLoader>} />
+            <Route path="approvals" element={<PageLoader><ApprovalsPage /></PageLoader>} />
+            <Route path="ai" element={<PageLoader><AIPage /></PageLoader>} />
+            <Route path="experiments" element={<PageLoader><ExperimentsPage /></PageLoader>} />
+            <Route path="compare" element={<PageLoader><ComparePage /></PageLoader>} />
+            <Route path="presentation" element={<PageLoader><PresentationPage /></PageLoader>} />
+            <Route path="audit" element={<PageLoader><AuditPage /></PageLoader>} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

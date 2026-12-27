@@ -14,6 +14,7 @@ TOP_K_MAX = 3
 MEMORY_BLOCK_DIM = TOP_K_MAX * (1 + len(ACTION_ORDER)) + TOP_K_MAX + 1  # 22
 DEDUP_COSINE_THRESHOLD = 0.999
 CONFLICT_COSINE_THRESHOLD = 0.95
+_ACTION_INDEX: dict[ActionType, int] = {act: idx for idx, act in enumerate(ACTION_ORDER)}
 
 
 @dataclass
@@ -113,6 +114,7 @@ class MemoryBank:
         self.elapsed_ticks = 0
         self.retrieval_limit: int | None = None
         self._items: dict[str, MemoryItem] = {}
+        self._query_cache: tuple[tuple[Any, ...], list[MemoryItem], np.ndarray, np.ndarray] | None = None
 
     @property
     def items(self) -> list[MemoryItem]:
@@ -292,24 +294,51 @@ class MemoryBank:
             )
 
         now = max(self.elapsed_ticks, current_tick if current_tick is not None else 0)
-        eligible: list[MemoryItem] = []
-        for it in self._items.values():
-            if it.status != MemoryStatus.VERIFIED or it.outcome.get("verified_success") is not True or not it.evidence_ids:
-                continue
-            if self.selective and not self.useful(it):
-                continue
-            if it.encoder_version != encoder_version:
-                continue
-            if it.expires_at_tick is not None and now > it.expires_at_tick:
-                continue
-            if it.vector.shape != q_vec.shape:
-                continue
-            eligible.append(it)
+        cache_key = (
+            self.selective,
+            encoder_version,
+            q_vec.shape,
+            tuple(
+                (
+                    it.id,
+                    it.status,
+                    it.support_count,
+                    it.expires_at_tick,
+                    it.outcome.get("verified_success") is True,
+                    bool(it.evidence_ids),
+                    self.useful(it) if self.selective else True,
+                )
+                for it in self._items.values()
+            ),
+        )
+        if self._query_cache is not None and self._query_cache[0] == cache_key:
+            _, base_items, base_matrix, base_expires = self._query_cache
+        else:
+            base_items = [
+                it
+                for it in self._items.values()
+                if it.status == MemoryStatus.VERIFIED
+                and it.outcome.get("verified_success") is True
+                and bool(it.evidence_ids)
+                and (not self.selective or self.useful(it))
+                and it.encoder_version == encoder_version
+                and it.vector.shape == q_vec.shape
+            ]
+            base_matrix = (
+                np.stack([it.vector for it in base_items], axis=0)
+                if base_items
+                else np.empty((0, q_vec.shape[0]), dtype=np.float32)
+            )
+            base_expires = np.array(
+                [-1 if it.expires_at_tick is None else int(it.expires_at_tick) for it in base_items],
+                dtype=np.int64,
+            )
+            self._query_cache = (cache_key, base_items, base_matrix, base_expires)
 
         block = zero_block.copy()
         block[-1] = 1.0  # memory_enabled = 1.0
 
-        if not eligible:
+        if not base_items:
             return MemoryQueryResult(
                 enabled=True,
                 matches=[],
@@ -317,6 +346,23 @@ class MemoryBank:
                 best_similarity=0.0,
                 feature_block=block,
             )
+
+        valid_mask = (base_expires < 0) | (now <= base_expires)
+        if bool(valid_mask.all()):
+            eligible = base_items
+            matrix = base_matrix
+        else:
+            keep_indices = np.flatnonzero(valid_mask)
+            if keep_indices.size == 0:
+                return MemoryQueryResult(
+                    enabled=True,
+                    matches=[],
+                    message="Không đủ tương đồng",
+                    best_similarity=0.0,
+                    feature_block=block,
+                )
+            eligible = [base_items[int(i)] for i in keep_indices]
+            matrix = base_matrix[keep_indices]
 
         eligible_count = len(eligible)
         # Budget after eligibility filters. Ties favour newer insertions, never random IDs.
@@ -326,9 +372,10 @@ class MemoryBank:
             if len(eligible) > self.retrieval_limit:
                 ranked = sorted(range(len(eligible)), key=lambda i: (eligible[i].support_count, i), reverse=True)
                 selected = set(ranked[:self.retrieval_limit])
-                eligible = [it for i, it in enumerate(eligible) if i in selected]
+                keep_order = [i for i in range(len(eligible)) if i in selected]
+                eligible = [eligible[i] for i in keep_order]
+                matrix = matrix[keep_order]
 
-        matrix = np.stack([it.vector for it in eligible], axis=0)  # (N, D)
         sims = np.clip(matrix @ q_vec, -1.0, 1.0)  # Cosine similarity because both are L2-normalized
         # Preserve cosine ordering and break ties by verified support.
         order = np.lexsort(([-it.support_count for it in eligible], -sims))
@@ -373,7 +420,7 @@ class MemoryBank:
         for slot_i, m in enumerate(matches[:TOP_K_MAX]):
             offset = slot_i * 6
             block[offset] = np.clip(m.similarity, 0.0, 1.0)
-            action_idx = ACTION_ORDER.index(m.approved_action)
+            action_idx = _ACTION_INDEX[m.approved_action]
             block[offset + 1 + action_idx] = 1.0
             block[TOP_K_MAX * 6 + slot_i] = 1.0
 

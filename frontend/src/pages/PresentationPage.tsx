@@ -19,12 +19,22 @@ export const PresentationPage: React.FC = () => {
   const [steps, setSteps] = useState<StepRecord[]>([]);
   const [cursor, setCursor] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    apiRequest<Paginated<RunItem>>('/api/v1/runs?page=1&page_size=20').then((res) => {
-      setRuns(res.items);
-      if (res.items.length > 0) setSelectedRunId(res.items[0].id);
-    });
+    let active = true;
+    apiRequest<Paginated<RunItem>>('/api/v1/runs?page=1&page_size=20')
+      .then((res) => {
+        if (!active) return;
+        setRuns(res.items);
+        if (res.items.length > 0) setSelectedRunId(res.items[0].id);
+      })
+      .catch((err: any) => {
+        if (active) setError(err?.message || 'Không tải được danh sách phiên mô phỏng');
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -43,10 +53,15 @@ export const PresentationPage: React.FC = () => {
 
   const loadReplay = async () => {
     if (!selectedRunId) return;
-    const data = await apiRequest<{ steps: StepRecord[] }>(`/api/v1/runs/${selectedRunId}/replay`);
-    setSteps(data.steps);
-    setCursor(0);
-    setPlaying(true);
+    setError('');
+    try {
+      const data = await apiRequest<{ steps: StepRecord[] }>(`/api/v1/runs/${selectedRunId}/replay`);
+      setSteps(data.steps);
+      setCursor(0);
+      setPlaying(true);
+    } catch (err: any) {
+      setError(err?.message || 'Không tải được dữ liệu phát lại');
+    }
   };
 
   const currentStep = steps[cursor] || null;
@@ -59,7 +74,12 @@ export const PresentationPage: React.FC = () => {
           <span className="badge badge-warn">Phát lại</span>
         </div>
         <div className="row">
-          <select className="input" value={selectedRunId} onChange={(e) => setSelectedRunId(e.target.value)}>
+          <select
+            aria-label="Chọn phiên phát lại"
+            className="input"
+            value={selectedRunId}
+            onChange={(e) => setSelectedRunId(e.target.value)}
+          >
             {runs.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.name} (seed={r.seed}, {r.current_tick} ticks)
@@ -74,6 +94,7 @@ export const PresentationPage: React.FC = () => {
           </button>
         </div>
       </div>
+      {error && <div className="alert-error">{error}</div>}
 
       <div className="grid-2">
         <div className="card">
@@ -92,6 +113,7 @@ export const PresentationPage: React.FC = () => {
             <div>
               <input
                 type="range"
+                aria-label="Vị trí dòng thời gian phát lại"
                 min={0}
                 max={Math.max(0, steps.length - 1)}
                 value={cursor}

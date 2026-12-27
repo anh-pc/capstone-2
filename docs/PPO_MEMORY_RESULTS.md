@@ -1,4 +1,4 @@
-﻿# Blue thay đổi quyết định khi nào?
+# Blue thay đổi quyết định khi nào?
 
 ## Cập nhật 27/12/2026 · Simulation / Mô phỏng · Nghiên cứu 5 seed đầy đủ (ABC, Giá trị Bộ nhớ, Cổng duyệt PPO thật & Tài nguyên Kiến trúc)
 

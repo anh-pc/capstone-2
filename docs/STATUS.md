@@ -1,4 +1,20 @@
-﻿# CyberImmune – Trạng thái triển khai (STATUS)
+# CyberImmune – Trạng thái triển khai (STATUS)
+
+## 27/12/2026 (đợt 5) · Simulation / Mô phỏng · Tối ưu hiệu năng toàn cục, vá rò rỉ RBAC xuất dữ liệu và chuẩn hóa mã nguồn (sau `21de6e9`)
+
+Đã kéo mã nguồn mới nhất từ `origin/main` (`21de6e9`, GitHub Actions run `52105643070` success), rà soát toàn bộ backend/frontend/tài liệu và thực hiện tối ưu kèm vá lỗi:
+- **Vá lỗ hổng RBAC xuất dữ liệu & bảo mật đường dẫn**: siết quyền xem phiên riêng (`shared=false`) trên `GET /api/v1/exports/json`, `/exports/csv` và `/exports/report.md` (trả `404` khi người khác truy cập `run_id` riêng, lọc phiên riêng khỏi danh sách xuất); thoát ký tự đại diện SQL `LIKE` (`%`, `_`, `\`) trên tìm kiếm `/runs`, `/events`, `/audit`; kiểm soát biên thư mục và đuôi `.svg` ở `/experiments/{exp_id}/figure`; thoát ký tự `|` / xuống dòng trong tên phiên ở báo cáo Markdown.
+- **Sửa lỗi `key_assets` rỗng & loại bỏ chạy lặp 2× ở `gate_diagnostic`**: sửa `aid in topo.assets` thành `asset_id_set = {a.id for a in topo.assets}` và thu thập `l7_availability_causes` trong cùng 1 lượt đánh giá (`collect_l7_diagnostics=True`), giảm ~50% thời gian chạy đánh giá cổng duyệt.
+- **Tối ưu đường nóng backend (giữ tính tất định 100%)**: biên dịch trước đồ thị dịch vụ L7 và đường đi L3 nền trong `TopologyGraph.__init__`; thêm bộ đệm ma trận vector có khóa trạng thái trên `MemoryBank.query`; tối ưu `SimulationEngine.build_observation`/`encode_gym_action` và `SignalPolicy`; gộp truy vấn DB `Asset` theo lô và bỏ dựng quan sát thừa trong `RunManager._execute_one_tick` và `runs_events.create_run`.
+- **Tối ưu frontend & vệ sinh mã nguồn**: tách mã theo tuyến (`React.lazy` + `Suspense`) cùng `manualChunks` (`vendor-react`, `vendor-xyflow`), giảm gói JS khởi tạo ban đầu từ **477,72 kB (`150,19 kB` gzip)** xuống **17,18 kB (`5,91 kB` gzip)** + `vendor-react` (`54,43 kB` gzip); chống chồng yêu cầu polling trên `TrainingPage` và `useRunStream`; bổ sung xử lý lỗi & `aria-label` trên `PresentationPage`; loại bỏ UTF-8 BOM thừa trên 8 file không phải `.ps1` (giữ nguyên BOM trên toàn bộ `scripts/*.ps1`).
+
+Kiểm chứng toàn phần bằng `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -E2E` đạt exit 0 (1m38s):
+- PowerShell `test-stop.ps1`: 7/7 đạt.
+- Backend: `ruff check .` đạt, `mypy app` đạt 79 file, `pytest -q` **133 passed** trong **35,03s** (tăng từ 128 → 133 test với 5 test hồi quy mới trong `test_codebase_optimizations_and_rbac.py`, đồng thời rút ngắn thời gian chạy ~20%; còn 1 cảnh báo Starlette về `httpx`).
+- Frontend: `eslint .` đạt, `tsc --noEmit` đạt, `vitest run` **4 file, 13 passed**, `npm run build` đạt trong 1,02s với các chunk đã tách gọn.
+- Smoke ABC offline: `abc-smoke-20261227T142535Z-6e272f` (`split_overlap_passed=true`, giữ nguyên tuyệt đối số liệu tất định).
+- Playwright E2E: **5/5 passed** (38,5s), ticket WebSocket được che `[REDACTED]`.
+- Chưa kiểm chứng lại trong lượt này: CI từ xa trên working tree mới, Docker runtime (máy chưa cài Docker) và Live AI trả phí.
 
 ## 27/12/2026 (đợt 3) · Simulation / Mô phỏng · Sweep trade-off và CI từ xa
 

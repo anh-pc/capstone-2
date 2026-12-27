@@ -1,4 +1,4 @@
-﻿# Chẩn đoán cổng duyệt PPO thật — 27/12/2026
+# Chẩn đoán cổng duyệt PPO thật — 27/12/2026
 
 **Nhãn:** Simulation / Mô phỏng. Không có dữ liệu lab thật. **Run:** `gate-research-20261227T104423Z-ecf2d0` (`git_commit=c0eb6a3`). Artifact đầy đủ được lưu tại `artifacts/experiments/gate-research-20261227T104423Z-ecf2d0/`.
 

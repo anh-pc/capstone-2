@@ -26,6 +26,20 @@ from app.simulation.run_manager import run_manager
 router = APIRouter(tags=["runs-events"])
 
 
+def escape_like(term: str) -> str:
+    """Escape SQL LIKE wildcards so user search terms match literally."""
+    return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def visible_run_ids_stmt(user: User) -> Any:
+    stmt = select(Run.id)
+    if user.role == Role.VIEWER.value:
+        return stmt.where(Run.shared.is_(True))
+    if user.role == Role.ANALYST.value:
+        return stmt.where(or_(Run.owner_username == user.username, Run.shared.is_(True)))
+    return stmt
+
+
 def _can_view_run(user: User, run: Run) -> bool:
     if user.role == Role.ADMIN.value:
         return True
@@ -68,7 +82,7 @@ def list_runs(
     if status:
         stmt = stmt.where(Run.status == status)
     if search:
-        stmt = stmt.where(Run.name.ilike(f"%{search}%"))
+        stmt = stmt.where(Run.name.ilike(f"%{escape_like(search)}%", escape="\\"))
 
     total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
     rows = (
@@ -98,10 +112,13 @@ def create_run(
     snapshot = snapshot_active_configs(db)
     if body.strategy != "active":
         snapshot["blue_strategy"] = body.strategy
-    active_sys = get_active_config(db, ConfigKind.SYSTEM_LAYERS)
+    sys_payload = (snapshot.get("system_layers") or {}).get("payload")
+    if sys_payload is None:
+        active_sys = get_active_config(db, ConfigKind.SYSTEM_LAYERS)
+        sys_payload = active_sys.payload if active_sys is not None else None
     sys_cfg = (
-        SystemLayersConfig.model_validate(active_sys.payload)
-        if active_sys is not None
+        SystemLayersConfig.model_validate(sys_payload)
+        if sys_payload is not None
         else SystemLayersConfig()
     )
 
@@ -357,11 +374,7 @@ def list_events(
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[StepRecordOut]:
     # Determine visible run_ids according to RBAC
-    visible_runs_q = select(Run.id)
-    if user.role == Role.VIEWER.value:
-        visible_runs_q = visible_runs_q.where(Run.shared.is_(True))
-    elif user.role == Role.ANALYST.value:
-        visible_runs_q = visible_runs_q.where(or_(Run.owner_username == user.username, Run.shared.is_(True)))
+    visible_runs_q = visible_run_ids_stmt(user)
 
     stmt = select(StepRecord).where(StepRecord.run_id.in_(visible_runs_q))
     if run_id:
@@ -376,12 +389,13 @@ def list_events(
     if end_time:
         stmt = stmt.where(StepRecord.created_at <= end_time)
     if search:
+        pat = f"%{escape_like(search)}%"
         stmt = stmt.where(
             or_(
-                StepRecord.event_id.ilike(f"%{search}%"),
-                StepRecord.asset_id.ilike(f"%{search}%"),
-                StepRecord.family.ilike(f"%{search}%"),
-                StepRecord.trace_id.ilike(f"%{search}%"),
+                StepRecord.event_id.ilike(pat, escape="\\"),
+                StepRecord.asset_id.ilike(pat, escape="\\"),
+                StepRecord.family.ilike(pat, escape="\\"),
+                StepRecord.trace_id.ilike(pat, escape="\\"),
             )
         )
 

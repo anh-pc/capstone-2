@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { apiRequest } from '../api/client';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { TrainingEvidence } from '../components/TrainingEvidence';
@@ -20,29 +20,42 @@ export const TrainingPage: React.FC = () => {
   const [notice, setNotice] = useState('');
   const [pending, setPending] = useState<{ id: string; action: 'promote' | 'rollback' } | null>(null);
   const [reason, setReason] = useState('');
+  const mountedRef = useRef(true);
+  const inFlightRef = useRef(false);
 
   const current = modelsData?.items?.find((m: { id: string }) => m.id === focus) ?? modelsData?.items?.[0];
 
-  const load = async () => {
+  const load = useCallback(async (force = false) => {
+    if (inFlightRef.current && !force) return;
+    inFlightRef.current = true;
     try {
       const [j, m] = await Promise.all([
         apiRequest<any[]>('/api/v1/training-jobs'),
         apiRequest<any>('/api/v1/models'),
       ]);
+      if (!mountedRef.current) return;
       setJobs(j);
       setModelsData(m);
     } catch (err: any) {
-      setError(err?.message || 'Không tải được dữ liệu huấn luyện');
+      if (mountedRef.current) {
+        setError(err?.message || 'Không tải được dữ liệu huấn luyện');
+      }
+    } finally {
+      inFlightRef.current = false;
     }
-  };
+  }, []);
 
   useEffect(() => {
-    void load();
+    mountedRef.current = true;
+    void load(true);
     const t = window.setInterval(() => {
-      void load();
+      if (!document.hidden) void load();
     }, 3000);
-    return () => window.clearInterval(t);
-  }, []);
+    return () => {
+      mountedRef.current = false;
+      window.clearInterval(t);
+    };
+  }, [load]);
 
   const startJob = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,7 +72,7 @@ export const TrainingPage: React.FC = () => {
         }),
       });
       setNotice(`Đã khởi chạy tiến trình huấn luyện ${created.id.slice(0, 8)} ngoài luồng HTTP.`);
-      await load();
+      await load(true);
     } catch (err: any) {
       setError(err?.message || 'Không thể khởi chạy job huấn luyện');
     }
@@ -68,7 +81,7 @@ export const TrainingPage: React.FC = () => {
   const cancelJob = async (jobId: string) => {
     try {
       await apiRequest(`/api/v1/training-jobs/${jobId}/cancel`, { method: 'POST' });
-      await load();
+      await load(true);
     } catch (err: any) {
       setError(err?.message || 'Không thể hủy job');
     }
@@ -91,7 +104,7 @@ export const TrainingPage: React.FC = () => {
           ? `Đã duyệt kích hoạt checkpoint ${modelId}.`
           : `Đã rollback về checkpoint ${modelId}.`,
       );
-      await load();
+      await load(true);
     } catch (err: any) {
       setError(
         err?.message ||
