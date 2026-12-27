@@ -15,6 +15,20 @@ export interface TokenResponse {
   user: User;
 }
 
+export interface ReadyStorageStatus {
+  checkpoints_dir_ok: boolean;
+  experiments_dir_ok: boolean;
+}
+
+export interface ReadyGateState {
+  criteria: Record<string, number>;
+  active_model_id: string | null;
+  active_model_eligible: boolean;
+  active_checkpoint_on_disk: boolean | null;
+  validated_candidates: number;
+  rejected_candidates: number;
+}
+
 export interface ReadyStatus {
   ready: boolean;
   database: string;
@@ -22,6 +36,9 @@ export interface ReadyStatus {
   model_status: string;
   ai_status: AIStatus;
   app_env: string;
+  storage?: ReadyStorageStatus;
+  gate_state?: ReadyGateState;
+  data_warnings?: string[];
 }
 
 export interface AIStatus {

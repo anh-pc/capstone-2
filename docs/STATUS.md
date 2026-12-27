@@ -1,5 +1,26 @@
 # CyberImmune – Trạng thái triển khai (STATUS)
 
+## 27/12/2026 (đợt 6) · Simulation / Mô phỏng · Triển khai triệt để `CYBERIMMUNE_UPGRADE_DIRECTION` (WP1–WP5, Validation Pareto, Phân rã trần khả dụng L7 & Bộ nhớ 3 tỷ lệ)
+
+Đã hoàn thiện trọn bộ nâng cấp theo tài liệu định hướng `docs/CYBERIMMUNE_UPGRADE_DIRECTION.docx` trên toàn bộ WP1–WP5, Mục 4, Mục 7–8 và Mục 10 (giữ nguyên tuyệt đối cổng duyệt AC20 `min_f1=0.15`, `min_availability=0.65`, `max_f1_drop_vs_baseline=0.35`, nhãn `Simulation / Mô phỏng` và không dùng API AI trả phí):
+- **WP1 & Bộ vận hành (Mục 4):** Xây dựng `backend/app/experiments/provenance.py` chuẩn bất biến `cyberimmune-exp-v2` (SHA-256 toàn bộ cấu hình YAML, `git_commit`, `manifest_sha256`, phiên bản thư viện, tài nguyên máy, trình kiểm toán `verify_experiment_artifact`) tích hợp vào `abc`, `arch` (bổ sung `EpisodeManifest`), `forgetting`, `gate_diagnostic` và `pareto_audit`; mở rộng `GET /ready` với `storage`, `gate_state` và `data_warnings`; bổ sung 5 lệnh CLI vận hành (`doctor`, `verify-artifacts`, `backup`, `restore`, `seed-demo`).
+- **WP2, WP3 & Mục 10 (`backend/app/experiments/pareto_audit.py`):** Chạy nghiên cứu 5-seed chỉ trên `train` + `validation` (`seeds=[101, 202, 303, 404, 505]`, 8.192 timesteps, 20 val ep/seed = 100 ep/ứng viên; artifact `pareto-research-20261227T161723Z-12d7e6`, đạt `11/11` kiểm toán `verify-artifacts --require-v2`):
+  - *Phân rã trần khả dụng L7 (6 counterfactual):* `cf_passive_monitor` (`0.5582`, 18/20 `critical_compromise`), `cf_rules_default` (`F1=0.1266`, `Avail=0.5246`), `cf_rank_default` (`F1=0.1884`, `Avail=0.5230`), `cf_rank_recover` (`F1=0.1810`, `Avail=0.6366`, tăng `+0.1136` nhờ `RESTORE`), `cf_short_restriction` (`F1=0.1881`, `Avail=0.6401`), và `cf_decoupled_core_api` (`F1=0.1792`, `Avail=0.6586`, **đạt cổng AC20**) — chứng minh nút thắt là tổ hợp hành vi phục hồi + độ ghép chặt cụm lõi `{api-01, db-01, file-01}` (chiếm 80% trọng số L7).
+  - *Validation Pareto 5-seed & giả thuyết đơn `H1` (`ppo_warm_recover_H1` vs `ppo_warm_rank`):* `H1` tăng khả dụng `+0.0435 ± 0.0354` (95% bootstrap CI `[+0.0134, +0.0736]`, dương trên `5/5` seed; `Avail=0.5616 ± 0.0532`), giảm FPR `-0.0008`, giữ `F1=0.2025 ± 0.0148 >= 0.15` trên `5/5` seed, nhưng vẫn `0/5` đạt `min_availability >= 0.65` trên topology ghép chặt mặc định (`improved_availability_still_below_gate`; cổng AC20 giữ nguyên).
+  - *Độ nhạy bộ nhớ 3 tỷ lệ (`min_similarity ∈ {0.60, 0.72, 0.85, 0.92}` × `top_k ∈ {1, 3}`):* Tại mặc định `top_k=3, min_similarity=0.72`, `retrieved=93,87%`, `action_changed=32,25%` (`benign_only` chiếm `44,55%` đổi đề xuất), nhưng `outcome_improved=10,0%` vs `outcome_degraded=70,0%` (`106` cảnh báo sai mới, `128` leo thang gián đoạn). Siết ngưỡng lên `0.92` giảm cảnh báo sai `106 → 3` (-97,2%) và leo thang gián đoạn `128 → 6` (-95,3%), hạ suy giảm `70% → 40%` nhưng chưa cho thấy cải thiện tổng quát. Chi tiết đầy đủ và hai hình SVG nằm tại [VALIDATION_PARETO_AND_CEILING.md](VALIDATION_PARETO_AND_CEILING.md).
+- **WP4, WP5 & Mục 8 (SOC UI, Báo cáo & Demo 7 phút):** Làm giàu `GET /api/v1/events/{step_id}/trace` (`provenance` + `service_delta`) và `TracePage.tsx`; bổ sung `promotion_criteria` ở `GET /api/v1/models`, đối chiếu quan sát/ngưỡng trên `TrainingEvidence.tsx` và cột `Người duyệt / Cổng AC20` trên `TrainingPage.tsx`; hiển thị trạng thái lưu trữ, bộ đếm AC20 và `data_warnings` trên `OverviewPage.tsx`; thêm bảng **Phân rã trần khả dụng dịch vụ L7** trên `TopologyPage.tsx`; nâng cấp `experiments/report.py` với phương pháp AC20, `schema_version`, `manifest_sha256`, số cặp hợp lệ và tách bạch tỷ lệ bộ nhớ; nâng cấp `scripts/demo.ps1` (giữ UTF-8 BOM, thêm `-Empty` và mặc định chạy `cli seed-demo`) cùng kịch bản [DEMO.md](DEMO.md).
+
+Kiểm chứng toàn phần sau nâng cấp:
+- `uv run --offline python -m app.cli doctor`: exit 0 (`healthy: true`).
+- `uv run --offline python -m app.cli verify-artifacts --dir artifacts/experiments/pareto-research-20261227T161723Z-12d7e6 --require-v2`: exit 0 (`11/11` kiểm tra đạt).
+- `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -E2E`: **exit 0 (2m38s)**:
+  - PowerShell `test-stop.ps1`: `7/7` đạt.
+  - Backend: `ruff check .` đạt, `mypy app` đạt **81 file**, `pytest -q` **137 passed** (tăng `133 → 137` với 4 test tích hợp mới trong `test_upgrade_direction_wp1_wp5.py`; còn 1 cảnh báo Starlette về `httpx`).
+  - Frontend: `eslint .` đạt, `tsc --noEmit` đạt, `vitest run` **4 file, 13 passed**, `npm run build` đạt (`84` module trong `1,61s`).
+  - Smoke ABC offline chuẩn `cyberimmune-exp-v2`: `abc-smoke-20261227T162334Z-916803` (`split_overlap_passed=true`, đã kiểm toán `verify-artifacts --require-v2` đạt).
+  - Playwright E2E: **5/5 passed** (`51,2s`), ticket WebSocket được che `[REDACTED]`.
+- Chưa kiểm chứng trong đợt này: CI từ xa trên working tree chưa commit/push, Docker runtime (máy chưa cài `docker`) và Live AI trả phí.
+
 ## 27/12/2026 (đợt 5) · Simulation / Mô phỏng · Tối ưu hiệu năng toàn cục, vá rò rỉ RBAC xuất dữ liệu và chuẩn hóa mã nguồn (sau `21de6e9`)
 
 Đã kéo mã nguồn mới nhất từ `origin/main` (`21de6e9`, GitHub Actions run `52105643070` success), rà soát toàn bộ backend/frontend/tài liệu và thực hiện tối ưu kèm vá lỗi:

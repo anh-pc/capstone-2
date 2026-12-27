@@ -18,10 +18,11 @@ def imitate_rank(
     env: CyberImmuneEnv,
     *,
     should_stop: Callable[[], bool] | None = None,
+    recover: bool = False,
 ) -> None:
     if env.split != "train":
         raise ValueError("Imitation requires the training split")
-    teacher = SignalPolicy(ranked=True)
+    teacher = SignalPolicy(ranked=True, recover=recover)
     observations, actions = [], []
     if env.manifest and env._default_seed in env.manifest.seeds:
         block = env.manifest.seeds.index(env._default_seed) % 200

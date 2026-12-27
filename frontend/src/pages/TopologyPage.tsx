@@ -338,6 +338,70 @@ export const TopologyPage: React.FC = () => {
             ))}
         </div>
       </div>
+
+      {data && (
+        <div className="card" style={{ marginTop: 12 }}>
+          <h3 style={{ marginTop: 0 }}>Phân rã trần khả dụng dịch vụ L7 (Simulation / Mô phỏng)</h3>
+          <p style={{ fontSize: 12, color: '#94a3b8', marginTop: 0 }}>
+            Chỉ số khả dụng L7 là tổng trọng số sức chứa các dịch vụ phụ thuộc trong đồ thị NetworkX logic (không phải đo
+            lưu lượng gói tin thật). Ba nút lõi <code>api-01</code>, <code>db-01</code> và <code>file-01</code> nằm trên
+            chuỗi phụ thuộc của cả <strong>Portal (50%)</strong> và <strong>Core API (30%)</strong> — chiếm{' '}
+            <strong>80%</strong> tổng trọng số khả dụng; vì vậy mọi hành động <code>RESTRICT_TEMP</code> /{' '}
+            <code>ISOLATE_LOGICAL</code> hoặc suy giảm health kéo dài trên cụm lõi sẽ đẩy trần khả dụng xuống dưới ngưỡng
+            cổng <code>0.65</code>.
+          </p>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Dịch vụ L7</th>
+                  <th>Trọng số</th>
+                  <th>Điểm vào</th>
+                  <th>Chuỗi phụ thuộc logic</th>
+                  <th>Trạng thái hiện tại</th>
+                  <th>Nguyên nhân suy giảm</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.l7_services.map((svcDef) => {
+                  const runtimeSvc = data.availability.services[svcDef.id];
+                  const deps = svcDef.dependencies.map((d) => `${d.source}→${d.target}`).join(', ') || 'không';
+                  return (
+                    <tr key={svcDef.id}>
+                      <td>
+                        <strong>{svcDef.name}</strong> (<code>{svcDef.id}</code>)
+                      </td>
+                      <td>{(svcDef.weight * 100).toFixed(0)}%</td>
+                      <td><code>{svcDef.entry_asset_id}</code></td>
+                      <td style={{ fontSize: 12 }}><code>{deps}</code></td>
+                      <td>
+                        {runtimeSvc ? (
+                          <span
+                            className={`badge ${
+                              runtimeSvc.status === 'up'
+                                ? 'badge-ok'
+                                : runtimeSvc.status === 'degraded'
+                                  ? 'badge-warn'
+                                  : 'badge-danger'
+                            }`}
+                          >
+                            {runtimeSvc.status} ({(runtimeSvc.capacity * 100).toFixed(0)}%)
+                          </span>
+                        ) : (
+                          'N/A'
+                        )}
+                      </td>
+                      <td style={{ fontSize: 12, color: '#f87171' }}>
+                        {runtimeSvc?.reasons?.length ? runtimeSvc.reasons.join(', ') : '—'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

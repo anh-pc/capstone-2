@@ -1,5 +1,39 @@
 # Danh sách file đã thêm/sửa (CHANGES)
 
+## 27/12/2026 (đợt 6) · Simulation / Mô phỏng · Triển khai triệt để `CYBERIMMUNE_UPGRADE_DIRECTION` (WP1–WP5)
+
+### Backend – WP1 Provenance, Kiểm toán Artifact, /ready & CLI Vận hành
+- `backend/app/experiments/provenance.py` — Module mới định nghĩa chuẩn `cyberimmune-exp-v2`, `sha256_file`, `compute_config_hashes`, `collect_library_versions`, `collect_host_resources`, `build_provenance_record` và trình kiểm toán `verify_experiment_artifact`.
+- `backend/app/experiments/runner.py` — Tích hợp `cyberimmune-exp-v2` vào `run_abc_suite`, `run_arch_suite` (kèm `EpisodeManifest`), `run_forgetting_suite`; lưu đầy đủ `config_hashes` + `git_commit` trong `persist_experiment_summary`; thêm tham số `imitate_recover: bool = False` ở `_train_ppo`.
+- `backend/app/experiments/gate_diagnostic.py` — Bổ sung `schema_version` và `provenance` chuẩn `cyberimmune-exp-v2` vào `summary.json`.
+- `backend/app/main.py` — Mở rộng `GET /ready` thêm `storage`, `gate_state` (gồm `DEFAULT_PROMOTION_CRITERIA` và bộ đếm đạt/chặn) và `data_warnings`, giữ nguyên `mode_label == "Simulation"`.
+- `backend/app/cli.py` — Bổ sung 5 lệnh CLI vận hành: `doctor`, `verify-artifacts`, `backup`, `restore` và `seed-demo`.
+
+### Backend – WP2/WP3/Mục 10 Pareto Validation, Counterfactual Ceiling & Bộ nhớ 3 Tỷ lệ
+- `backend/app/experiments/pareto_audit.py` — Module mới triển khai nghiên cứu chỉ trên `train` + `validation`: 6 counterfactual phân rã trần khả dụng L7, Validation Pareto ghép cặp 5-seed + kiểm định giả thuyết đơn `H1` (`ppo_warm_recover_H1` vs `ppo_warm_rank`), độ nhạy ngưỡng bộ nhớ 3 tỷ lệ độc lập (`retrieved_rate`, `action_changed_rate`, `outcome_improved_rate`) và kết luận 4 phân tầng.
+- `backend/app/policy/imitation.py` — Bổ sung tham số `recover: bool = False` cho `imitate_rank` để hỗ trợ khởi tạo giáo viên có phục hồi (`H1`).
+- `backend/app/experiments/svg.py` — Bổ sung `render_pareto_scatter_svg` (miền khả thi AC20 F1≥0.15 & Avail≥0.65) và `render_threshold_curve_svg` (đường cong 3 tỷ lệ theo `min_similarity`).
+
+### Backend – WP4/WP5 Trace Provenance, Cổng AC20, Báo cáo & Kiểm thử
+- `backend/app/api/routers/runs_events.py` — Mở rộng `GET /api/v1/events/{step_id}/trace` thêm `mode_label`, `provenance` (chiến lược, L5 mode, checkpoint ID/hash/status, config SHA-256) và `service_delta` (so với tick trước + danh sách dịch vụ không `up`).
+- `backend/app/api/routers/models_training.py` — Bổ sung `promotion_criteria` (từ `DEFAULT_PROMOTION_CRITERIA` bất biến) trong `GET /api/v1/models`.
+- `backend/app/experiments/report.py` — Bổ sung mục Phương pháp & Quy tắc cổng AC20, cột Cổng AC20 / Người duyệt cho checkpoint, và provenance (`schema_version`, `git_commit`, `manifest_sha256`), số cặp hợp lệ và tách bạch tỷ lệ bộ nhớ cho từng thí nghiệm.
+- `backend/tests/integration/test_upgrade_direction_wp1_wp5.py` — Thêm 4 test tích hợp mới kiểm chứng `verify_experiment_artifact` (gồm phát hiện giả mạo SHA-256/overlap), `/ready` + `/models` + `/events/{id}/trace` + `/exports/report.md`, CLI `doctor`/`backup`/`restore`/`seed-demo` và `run_pareto_audit` smoke đầu cuối.
+
+### Frontend – Màn hình SOC ưu tiên (Trace, Training/AC20, Overview & Topology)
+- `frontend/src/types/api.ts` — Bổ sung kiểu `ReadyStorageStatus`, `ReadyGateState` và các trường mở rộng tùy chọn trong `ReadyStatus`.
+- `frontend/src/pages/TracePage.tsx` — Thêm thẻ **Nguồn gốc (Provenance) & Biến thiên dịch vụ L7 (Simulation / Mô phỏng)** với liên kết tới `/training` và biến thiên khả dụng trước/sau.
+- `frontend/src/components/TrainingEvidence.tsx` — Hiển thị giá trị quan sát cạnh ngưỡng AC20 cho từng tiêu chí mà vẫn giữ nguyên cấu trúc nhãn kiểm thử.
+- `frontend/src/pages/TrainingPage.tsx` — Hiển thị ngưỡng AC20 công bố, cột **Người duyệt / Cổng AC20** và thông tin provenance (`feature_schema_hash`, `train_seconds`, `memory_items`).
+- `frontend/src/pages/OverviewPage.tsx` — Hiển thị trạng thái lưu trữ, số liệu cổng AC20 (`đạt / bị chặn`) và biểu ngữ `data_warnings`.
+- `frontend/src/pages/TopologyPage.tsx` — Thêm bảng **Phân rã trần khả dụng dịch vụ L7 (Simulation / Mô phỏng)** giải thích trọng số và chuỗi phụ thuộc cụm lõi `{api-01, db-01, file-01}` (80% L7).
+
+### Demo, Script & Tài liệu
+- `scripts/demo.ps1` — Bổ sung tham số `[switch]$Empty` và tự động gọi `python -m app.cli seed-demo` để nạp sẵn phiên `seed=42`, checkpoint PPO đã chấm AC20 và smoke ABC chuẩn `v2` (giữ UTF-8 BOM và tương thích PowerShell 5.1).
+- `docs/DEMO.md` — Đồng bộ kịch bản demo 7 phút với các màn hình và kết quả nâng cấp WP1–WP5.
+- `docs/VALIDATION_PARETO_AND_CEILING.md` — Tài liệu báo cáo nghiên cứu mới ghi đầy đủ số liệu thực từ `pareto-research-20261227T161723Z-12d7e6` (6 counterfactual, Pareto 5-seed + `H1`, 3 tỷ lệ bộ nhớ theo ngưỡng/phân tầng và lệnh tái lập).
+- `docs/STATUS.md`, `docs/AC_MATRIX.md`, `docs/CHANGES.md` — Cập nhật kết quả đợt 6 và kiểm chứng toàn phần `137 pytest` / `13 Vitest` / `5 Playwright` / `7 PowerShell`.
+
 ## 27/12/2026 (đợt 5) · Simulation / Mô phỏng · Tối ưu hiệu năng toàn cục, vá RBAC xuất dữ liệu và vệ sinh BOM
 
 ### Backend – Bảo mật API, Tối ưu đường nóng & Sửa lỗi

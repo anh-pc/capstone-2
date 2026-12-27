@@ -1,5 +1,13 @@
 # Ma trận tiêu chí chấp nhận (AC01–AC44)
 
+## 27/12/2026 (đợt 6) · Simulation / Mô phỏng · Triển khai triệt để `CYBERIMMUNE_UPGRADE_DIRECTION` (WP1–WP5)
+
+| AC | Phạm vi bổ sung | Kết quả | File và bằng chứng |
+|---|---|---|---|
+| AC31, AC33, AC38 | Chuẩn provenance bất biến `cyberimmune-exp-v2` trên mọi suite (`abc`, `arch` + `EpisodeManifest`, `forgetting`, `gate_diagnostic`, `pareto_audit`), bộ kiểm toán `verify_experiment_artifact`, mở rộng `/ready` (`storage`, `gate_state`, `data_warnings`), và 5 lệnh CLI vận hành (`doctor`, `verify-artifacts`, `backup`, `restore`, `seed-demo`) | Đạt (local) | `provenance.py`, `runner.py`, `gate_diagnostic.py`, `main.py`, `cli.py`, `test_upgrade_direction_wp1_wp5.py`, `cli doctor` (`healthy=true`), `verify-artifacts --require-v2` đạt trên cả `pareto-research-20261227T161723Z-12d7e6` và `abc-smoke-20261227T162334Z-916803` |
+| AC20, AC32–36 | Nghiên cứu 5-seed chỉ trên `train`+`validation` (`pareto_audit.py`): phân rã trần khả dụng 6 counterfactual (`cf_decoupled_core_api=0.6586`), Validation Pareto + kiểm định `H1` (`ΔAvail=+0.0435`, CI `[+0.0134,+0.0736]`, `F1=0.2025`, `0/5` đạt AC20 giữ nguyên), và đường cong bộ nhớ 3 tỷ lệ độc lập (`retrieved` / `action_changed` / `outcome_improved`) + 2 SVG | Đạt (nghiên cứu & bảo vệ cổng) | `pareto_audit.py`, `imitation.py`, `svg.py`, `pareto-research-20261227T161723Z-12d7e6`, [VALIDATION_PARETO_AND_CEILING.md](VALIDATION_PARETO_AND_CEILING.md), `test_pareto_audit_smoke_end_to_end` |
+| AC27–31, AC39–40 | Trace 1 chạm kèm `provenance` + `service_delta`, bảng AC20 quan sát/ngưỡng và cột `Người duyệt / Cổng AC20`, phân rã trần L7 trên `TopologyPage`, cảnh báo/lưu trữ trên `OverviewPage`, báo cáo Markdown chuẩn provenance, `scripts/demo.ps1` tự nạp `seed-demo` (UTF-8 BOM) & `docs/DEMO.md`; toàn bộ `scripts/test.ps1 -E2E` đạt (137 pytest, 81 mypy, 13 Vitest, 5 Playwright, 7 PS) | Đạt (local) | `runs_events.py`, `models_training.py`, `report.py`, `TracePage.tsx`, `TrainingEvidence.tsx`, `TrainingPage.tsx`, `OverviewPage.tsx`, `TopologyPage.tsx`, `api.ts`, `scripts/demo.ps1`, `docs/DEMO.md`. CI từ xa chưa chạy trên working tree chưa commit; Docker & Live AI giữ trạng thái chưa kiểm chứng |
+
 ## 27/12/2026 (đợt 5) · Simulation / Mô phỏng · Tối ưu hiệu năng, vá RBAC xuất dữ liệu và vệ sinh BOM
 
 | AC | Phạm vi bổ sung | Kết quả | File và bằng chứng |

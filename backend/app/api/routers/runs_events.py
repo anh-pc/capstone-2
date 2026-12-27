@@ -20,7 +20,7 @@ from app.persistence.config_service import (
     snapshot_active_configs,
 )
 from app.persistence.db import get_db
-from app.persistence.models import ApprovalRequest, Run, StepRecord, User
+from app.persistence.models import ApprovalRequest, ModelCheckpoint, Run, StepRecord, User
 from app.simulation.run_manager import run_manager
 
 router = APIRouter(tags=["runs-events"])
@@ -429,23 +429,87 @@ def get_event_trace(
     if rec is None:
         raise AppError("EVENT_NOT_FOUND", f"Không tìm thấy sự kiện {step_id}", status_code=404)
     run = _get_visible_run_or_404(db, user, rec.run_id)
-    approval_id = (rec.payload or {}).get("approval_id")
+    payload = rec.payload or {}
+    approval_id = payload.get("approval_id")
     approval_row = db.get(ApprovalRequest, approval_id) if approval_id else None
+
+    prev_rec = (
+        db.execute(
+            select(StepRecord).where(StepRecord.run_id == rec.run_id, StepRecord.seq == rec.seq - 1)
+        )
+        .scalars()
+        .first()
+        if rec.seq > 1
+        else None
+    )
+    curr_impact = payload.get("service_impact") or {}
+    prev_impact = (prev_rec.payload or {}).get("service_impact") or {} if prev_rec is not None else {}
+    curr_avail = curr_impact.get("availability")
+    prev_avail = prev_impact.get("availability")
+    avail_delta = (
+        round(float(curr_avail) - float(prev_avail), 4)
+        if isinstance(curr_avail, (int, float)) and isinstance(prev_avail, (int, float))
+        else None
+    )
+    curr_services = curr_impact.get("services") or {}
+    non_up_services = [
+        {
+            "service_id": svc.get("service_id", sid),
+            "name": svc.get("name", sid),
+            "status": svc.get("status"),
+            "capacity": svc.get("capacity"),
+            "reasons": svc.get("reasons", []),
+        }
+        for sid, svc in curr_services.items()
+        if isinstance(svc, dict) and svc.get("status") != "up"
+    ]
+
+    snap = run.config_snapshot or {}
+    sys_l5 = (snap.get("system_layers") or {}).get("payload", {}).get("l5_decision", {})
+    proposal = payload.get("blue_proposal") or {}
+    l5_mode = sys_l5.get("mode", "rules")
+    ckpt_id = proposal.get("model_id") or (sys_l5.get("model_id") if l5_mode == "ppo" else None)
+    ckpt_row = db.get(ModelCheckpoint, ckpt_id) if ckpt_id else None
+
+    config_versions = payload.get("layer_config_versions", {})
+    config_snapshot_hashes = {
+        k: v.get("sha256")
+        for k, v in snap.items()
+        if isinstance(v, dict)
+    }
+
     return {
+        "mode_label": "Simulation / Mô phỏng",
         "step": StepRecordOut.model_validate(rec).model_dump(mode="json"),
         "run_id": run.id,
         "run_name": run.name,
         "seed": run.seed,
         "trace_id": rec.trace_id,
+        "provenance": {
+            "scenario": run.scenario,
+            "blue_strategy": snap.get("blue_strategy", "active"),
+            "l5_mode": l5_mode,
+            "checkpoint_id": ckpt_id,
+            "checkpoint_sha256": ckpt_row.checksum if ckpt_row is not None else None,
+            "checkpoint_status": ckpt_row.status if ckpt_row is not None else None,
+            "config_versions": config_versions,
+            "config_snapshot_hashes": config_snapshot_hashes,
+        },
+        "service_delta": {
+            "previous_availability": prev_avail,
+            "current_availability": curr_avail,
+            "availability_delta": avail_delta,
+            "non_up_services": non_up_services,
+        },
         "chain": {
-            "l1_l2_input": (rec.payload or {}).get("event"),
+            "l1_l2_input": payload.get("event"),
             "l3_features_detection": {
-                "features": (rec.payload or {}).get("features"),
-                "detections": (rec.payload or {}).get("detections"),
+                "features": payload.get("features"),
+                "detections": payload.get("detections"),
             },
-            "l4_memory_match": (rec.payload or {}).get("memory_match"),
-            "l5_blue_proposal": (rec.payload or {}).get("blue_proposal"),
-            "l6_control_policy": (rec.payload or {}).get("control_outcome"),
+            "l4_memory_match": payload.get("memory_match"),
+            "l5_blue_proposal": payload.get("blue_proposal"),
+            "l6_control_policy": payload.get("control_outcome"),
             "approval": (
                 {
                     "id": approval_row.id,
@@ -457,14 +521,10 @@ def get_event_trace(
                 if approval_row is not None
                 else None
             ),
-            "l7_response": (rec.payload or {}).get("response"),
-            "l8_service_impact": (rec.payload or {}).get("service_impact"),
-            "reward": (rec.payload or {}).get("reward"),
+            "l7_response": payload.get("response"),
+            "l8_service_impact": payload.get("service_impact"),
+            "reward": payload.get("reward"),
         },
-        "config_versions": (rec.payload or {}).get("layer_config_versions", {}),
-        "config_snapshot_hashes": {
-            k: v.get("sha256")
-            for k, v in (run.config_snapshot or {}).items()
-            if isinstance(v, dict)
-        },
+        "config_versions": config_versions,
+        "config_snapshot_hashes": config_snapshot_hashes,
     }

@@ -58,6 +58,11 @@ export const OverviewPage: React.FC = () => {
       </div>
 
       {error && <div className="alert-error">{error}</div>}
+      {ready?.data_warnings && ready.data_warnings.length > 0 && (
+        <div className="alert-info" role="status">
+          <strong>Cảnh báo vận hành (Simulation):</strong> {ready.data_warnings.join(' • ')}
+        </div>
+      )}
 
       <div className="grid-4" style={{ marginBottom: 14 }}>
         <div className="card" style={{ marginBottom: 0 }}>
@@ -65,14 +70,23 @@ export const OverviewPage: React.FC = () => {
           <div className="kpi-value" style={{ color: ready?.ready ? '#4ade80' : '#f87171' }}>
             {ready?.ready ? 'Sẵn sàng' : 'Lỗi'}
           </div>
-          <div style={{ fontSize: 12, color: '#94a3b8' }}>DB: {ready?.database || 'N/A'}</div>
+          <div style={{ fontSize: 12, color: '#94a3b8' }}>
+            DB: {ready?.database || 'N/A'}
+            {ready?.storage
+              ? ` • Lưu trữ: ${ready.storage.checkpoints_dir_ok && ready.storage.experiments_dir_ok ? 'OK' : 'Cảnh báo'}`
+              : ''}
+          </div>
         </div>
         <div className="card" style={{ marginBottom: 0 }}>
           <div className="kpi-label">Chính sách PPO (Blue)</div>
           <div className="kpi-value" style={{ fontSize: 16 }}>
             {ready?.model_status || 'Chưa huấn luyện'}
           </div>
-          <div style={{ fontSize: 12, color: '#94a3b8' }}>Baseline luật tĩnh luôn khả dụng</div>
+          <div style={{ fontSize: 12, color: '#94a3b8' }}>
+            {ready?.gate_state
+              ? `AC20: ${ready.gate_state.validated_candidates} đạt / ${ready.gate_state.rejected_candidates} bị chặn`
+              : 'Baseline luật tĩnh luôn khả dụng'}
+          </div>
         </div>
         <div className="card" style={{ marginBottom: 0 }}>
           <div className="kpi-label">Trạng thái API AI</div>

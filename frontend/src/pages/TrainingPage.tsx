@@ -213,6 +213,14 @@ export const TrainingPage: React.FC = () => {
           <TrainingEvidence data={current.validation_metrics ?? {}} />
         </>}
         <h3>Kho Checkpoint & Phê duyệt đưa vào sử dụng (AC20)</h3>
+        {modelsData?.promotion_criteria && (
+          <div style={{ fontSize: 12, color: '#94a3b8', marginBottom: 10 }}>
+            Ngưỡng cổng AC20 công bố (bất biến, Simulation / Mô phỏng):{' '}
+            <code>min_f1 &gt;= {modelsData.promotion_criteria.min_f1}</code> •{' '}
+            <code>min_availability &gt;= {modelsData.promotion_criteria.min_availability}</code> •{' '}
+            <code>max_f1_drop_vs_baseline &lt;= {modelsData.promotion_criteria.max_f1_drop_vs_baseline}</code>
+          </div>
+        )}
         {!modelsData?.items?.length ? (
           <div style={{ color: '#94a3b8' }}>Chưa huấn luyện. Hãy chạy một smoke training job hoặc lệnh CLI <code>python -m app.cli train --profile smoke</code>.</div>
         ) : (
@@ -222,54 +230,88 @@ export const TrainingPage: React.FC = () => {
                 <tr>
                   <th>Model ID</th>
                   <th>Trạng thái</th>
-                  <th>Seed / Bộ nhớ</th>
+                  <th>Seed / Bộ nhớ / Provenance</th>
                   <th>F1 (Val)</th>
                   <th>Availability (Val)</th>
+                  <th>Người duyệt / Cổng AC20</th>
                   <th>Checksum</th>
                   <th>Thao tác (Admin)</th>
                 </tr>
               </thead>
               <tbody>
-                {modelsData.items.map((m: any) => (
-                  <tr key={m.id}>
-                    <td><code>{m.id}</code></td>
-                    <td>
-                      <span className={`badge ${m.status === 'active' ? 'badge-ok' : m.status === 'rejected_validation' ? 'badge-danger' : 'badge-sim'}`}>
-                        {m.status}
-                      </span>
-                    </td>
-                    <td>s={m.seed} • {m.use_memory ? 'Memory ON' : 'Memory OFF'}</td>
-                    <td>{m.validation_metrics?.ppo?.f1 ?? 'N/A'}</td>
-                    <td>{m.validation_metrics?.ppo?.mean_availability ?? 'N/A'}</td>
-                    <td><code>{m.checksum.slice(0, 12)}</code></td>
-                    <td>
-                      {isAdmin && m.status === 'validated' && (
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-success"
-                          onClick={() => {
-                            setReason('');
-                            setPending({ id: m.id, action: 'promote' });
-                          }}
-                        >
-                          Duyệt kích hoạt
-                        </button>
-                      )}
-                      {isAdmin && m.status === 'archived' && (
-                        <button
-                          type="button"
-                          className="btn btn-sm"
-                          onClick={() => {
-                            setReason('');
-                            setPending({ id: m.id, action: 'rollback' });
-                          }}
-                        >
-                          Rollback
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                {modelsData.items.map((m: any) => {
+                  const checks = m.validation_metrics?.checks as Record<string, boolean | null> | undefined;
+                  const failedChecks = checks
+                    ? Object.entries(checks)
+                        .filter(([, ok]) => ok !== true)
+                        .map(([k]) => k)
+                    : [];
+                  const trainSec = m.validation_metrics?.train_seconds;
+                  const memItems = m.validation_metrics?.memory_items;
+                  return (
+                    <tr key={m.id}>
+                      <td><code>{m.id}</code></td>
+                      <td>
+                        <span className={`badge ${m.status === 'active' ? 'badge-ok' : m.status === 'rejected_validation' ? 'badge-danger' : 'badge-sim'}`}>
+                          {m.status}
+                        </span>
+                      </td>
+                      <td style={{ fontSize: 12 }}>
+                        <div>s={m.seed} • {m.use_memory ? 'Memory ON' : 'Memory OFF'}</div>
+                        <div style={{ color: '#94a3b8' }}>
+                          schema={m.feature_schema_hash ? String(m.feature_schema_hash).slice(0, 8) : 'N/A'}
+                          {typeof trainSec === 'number' ? ` • ${trainSec.toFixed(1)}s` : ''}
+                          {typeof memItems === 'number' ? ` • mem=${memItems}` : ''}
+                        </div>
+                      </td>
+                      <td>{m.validation_metrics?.ppo?.f1 ?? 'N/A'}</td>
+                      <td>{m.validation_metrics?.ppo?.mean_availability ?? 'N/A'}</td>
+                      <td style={{ fontSize: 12 }}>
+                        {m.promoted_by ? (
+                          <div>
+                            <strong>{m.promoted_by}</strong>
+                            {m.promotion_reason ? ` — ${m.promotion_reason}` : ''}
+                          </div>
+                        ) : checks ? (
+                          failedChecks.length === 0 ? (
+                            <span style={{ color: '#4ade80' }}>Đạt toàn bộ cổng AC20</span>
+                          ) : (
+                            <span style={{ color: '#f87171' }}>Chưa đạt: {failedChecks.join(', ')}</span>
+                          )
+                        ) : (
+                          <span style={{ color: '#94a3b8' }}>Chưa ghi chi tiết cổng</span>
+                        )}
+                      </td>
+                      <td><code>{m.checksum.slice(0, 12)}</code></td>
+                      <td>
+                        {isAdmin && m.status === 'validated' && (
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-success"
+                            onClick={() => {
+                              setReason('');
+                              setPending({ id: m.id, action: 'promote' });
+                            }}
+                          >
+                            Duyệt kích hoạt
+                          </button>
+                        )}
+                        {isAdmin && m.status === 'archived' && (
+                          <button
+                            type="button"
+                            className="btn btn-sm"
+                            onClick={() => {
+                              setReason('');
+                              setPending({ id: m.id, action: 'rollback' });
+                            }}
+                          >
+                            Rollback
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

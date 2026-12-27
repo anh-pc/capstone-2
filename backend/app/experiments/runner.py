@@ -5,7 +5,6 @@ import csv
 import gc
 import hashlib
 import json
-import platform
 import threading
 import time
 import uuid
@@ -19,11 +18,15 @@ from typing import Any
 
 import numpy as np
 import psutil
-import torch
 import yaml
 
 from app.defense.reward import RewardWeights
 from app.experiments.metrics import evaluate_policy_on_episodes
+from app.experiments.provenance import (
+    EXPERIMENT_SCHEMA_VERSION,
+    build_provenance_record,
+    collect_host_resources,
+)
 from app.experiments.report import get_git_commit
 from app.experiments.svg import render_comparison_bar_svg
 from app.layers.schemas import SystemLayersConfig
@@ -98,16 +101,7 @@ def paired_stats(left: list[dict[str, Any]], right: list[dict[str, Any]], key: s
 
 
 def _collect_host_resource_meta() -> dict[str, Any]:
-    vm = psutil.virtual_memory()
-    return {
-        "platform": platform.platform(),
-        "processor": platform.processor(),
-        "python_version": platform.python_version(),
-        "cpu_count_logical": psutil.cpu_count(logical=True),
-        "cpu_count_physical": psutil.cpu_count(logical=False),
-        "total_system_ram_mb": round(vm.total / (1024 * 1024), 1),
-        "torch_num_threads": int(torch.get_num_threads()),
-    }
+    return collect_host_resources()
 
 
 def _f1_missing_reason(metrics: dict[str, Any]) -> str | None:
@@ -138,6 +132,7 @@ def _train_ppo(
     existing_model: Any | None = None,
     memory_bank: MemoryBank | None = None,
     resource_out: dict[str, Any] | None = None,
+    imitate_recover: bool = False,
 ) -> tuple[Any, MemoryBank, float, float]:
     """Train PPO on CPU and measure wall-clock time and peak RSS MB."""
     gc.collect()
@@ -194,7 +189,7 @@ def _train_ppo(
         if existing_model is None and eff_cfg.imitate_rank and split == "train":
             from app.policy.imitation import imitate_rank
 
-            imitate_rank(model, env)
+            imitate_rank(model, env, recover=imitate_recover)
         model.learn(total_timesteps=timesteps, progress_bar=False, reset_num_timesteps=existing_model is None)
         if manifest is not None:
             manifest.end_training(split, env.engine.seed, env.condition)
@@ -544,6 +539,7 @@ def run_abc_suite(
     svg_path.write_text(svg_text, encoding="utf-8")
 
     summary: dict[str, Any] = {
+        "schema_version": EXPERIMENT_SCHEMA_VERSION,
         "exp_id": exp_id,
         "suite": "abc",
         "profile": profile_name,
@@ -578,6 +574,17 @@ def run_abc_suite(
             "per_family_containment": per_family_containment_summary,
         },
         "host_resources": _collect_host_resource_meta(),
+        "provenance": build_provenance_record(
+            exp_id=exp_id,
+            suite="abc",
+            profile=profile_name,
+            seeds=seeds,
+            manifest_path=exp_dir / "manifest.json",
+            command_hint=(
+                f"uv run --offline python -m app.experiments.runner --profile {profile_name} "
+                f"--suite abc --timesteps {train_timesteps} --eval-episodes {eval_episodes}"
+            ),
+        ),
         "notes": [
             "C-off dùng cùng checkpoint C nhưng che bộ nhớ khi suy luận; báo cáo riêng vì đây là thay đổi phân phối đầu vào (distribution shift).",
             "Không đặt tiêu chí nghiệm thu là C phải thắng; trình bày trung thực kết quả đo được.",
@@ -707,6 +714,7 @@ def run_arch_suite(
     fig_dir = exp_dir / "figures"
     fig_dir.mkdir(parents=True, exist_ok=True)
 
+    audit = EpisodeManifest(exp_dir / "manifest.json", seeds, [a.id for a in topo.assets], max_ticks)
     rows: list[dict[str, Any]] = []
     per_seed_results: list[dict[str, Any]] = []
 
@@ -740,6 +748,9 @@ def run_arch_suite(
                 ppo_model=model,
                 memory_bank=bank,
                 mask_memory=False,
+                manifest=audit,
+                training_seed=s,
+                condition=f"eval-{preset_name}",
                 reward_weights=weights,
                 max_ticks_override=max_ticks,
             )
@@ -835,8 +846,10 @@ def run_arch_suite(
     svg_path = fig_dir / "arch_comparison.svg"
     svg_path.write_text(svg_text, encoding="utf-8")
 
+    manifest = audit.finish()
     host_resources = _collect_host_resource_meta()
     summary = {
+        "schema_version": EXPERIMENT_SCHEMA_VERSION,
         "exp_id": exp_id,
         "suite": "arch",
         "profile": profile_name,
@@ -850,7 +863,19 @@ def run_arch_suite(
         "eval_episodes": eval_episodes,
         "rss_sample_interval_ms": 20,
         "memory_setting_fixed": True,
+        "split_overlap_passed": manifest["overlap_check"]["passed"],
         "host_resources": host_resources,
+        "provenance": build_provenance_record(
+            exp_id=exp_id,
+            suite="arch",
+            profile=profile_name,
+            seeds=seeds,
+            manifest_path=exp_dir / "manifest.json",
+            command_hint=(
+                f"uv run --offline python -m app.experiments.runner --profile {profile_name} "
+                f"--suite arch --timesteps {train_timesteps} --eval-episodes {eval_episodes}"
+            ),
+        ),
         "results": rows,
         "per_seed_results": per_seed_results,
         "artifact_dir": str(exp_dir),
@@ -1043,9 +1068,12 @@ def run_forgetting_suite(
         fam_deltas[fam] = {"before": rb, "after": ra, "delta": delta}
 
     summary = {
+        "schema_version": EXPERIMENT_SCHEMA_VERSION,
         "exp_id": exp_id,
         "suite": "forgetting",
         "profile": profile_name,
+        "git_commit": get_git_commit(),
+        "timestamp_utc": datetime.now(UTC).isoformat(),
         "reward_weights": asdict(weights),
         "seed": seed,
         "eval_episodes": eval_eps,
@@ -1069,6 +1097,18 @@ def run_forgetting_suite(
         "availability_before": before["mean_availability"],
         "availability_after": after["mean_availability"],
         "per_family_delta": fam_deltas,
+        "host_resources": _collect_host_resource_meta(),
+        "provenance": build_provenance_record(
+            exp_id=exp_id,
+            suite="forgetting",
+            profile=profile_name,
+            seeds=[seed],
+            manifest_path=exp_dir / "manifest.json",
+            command_hint=(
+                f"uv run --offline python -m app.experiments.runner --profile {profile_name} "
+                f"--suite forgetting --timesteps {steps} --cooldown-penalty {cooldown_penalty}"
+            ),
+        ),
         "interpretation": (
             "Kết quả đo suy giảm (nếu âm) được lưu nguyên trạng; dữ liệu mô phỏng có phạm vi đơn giản hóa "
             "nên cần diễn giải cẩn trọng khi mở rộng sang lưu lượng mạng thực tế."
@@ -1103,6 +1143,7 @@ def persist_experiment_summary(
             len(summary.get("rounds", [0])) + len(summary.get("retrieval_budgets", []))
         )
 
+    prov_hashes = (summary.get("provenance") or {}).get("config_hashes") or {}
     row = ExperimentRun(
         id=str(summary["exp_id"]),
         suite=suite,
@@ -1110,7 +1151,7 @@ def persist_experiment_summary(
         status="completed",
         seeds=seeds,
         episodes_completed=ep_completed,
-        config_hashes={"git_commit": summary.get("git_commit", "")},
+        config_hashes={"git_commit": summary.get("git_commit", ""), **prov_hashes},
         summary=summary,
         artifact_dir=str(summary.get("artifact_dir", "")),
         created_by=created_by,

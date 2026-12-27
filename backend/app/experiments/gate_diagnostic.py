@@ -23,6 +23,7 @@ from app.defense.rules import BlueProposal, propose_rules_action
 from app.defense.signals import SignalPolicy
 from app.domain.enums import ActionType, DecisionSource, ModelStatus
 from app.experiments.metrics import evaluate_policy_on_episodes
+from app.experiments.provenance import EXPERIMENT_SCHEMA_VERSION, build_provenance_record
 from app.experiments.report import get_git_commit
 from app.experiments.runner import (
     _collect_host_resource_meta,
@@ -447,6 +448,7 @@ def run_gate_diagnostic(
         }
 
     summary: dict[str, Any] = {
+        "schema_version": EXPERIMENT_SCHEMA_VERSION,
         "exp_id": exp_id,
         "suite": "gate_diagnostic",
         "profile": profile_name,
@@ -484,6 +486,19 @@ def run_gate_diagnostic(
         "by_regime": by_regime,
         "checkpoints": checkpoint_rows,
         "host_resources": _collect_host_resource_meta(),
+        "provenance": build_provenance_record(
+            exp_id=exp_id,
+            suite="gate_diagnostic",
+            profile=profile_name,
+            seeds=seeds,
+            manifest_path=None,
+            command_hint=(
+                f"uv run --offline python -m app.experiments.gate_diagnostic --profile {profile_name}"
+                + (f" --w-disrupt {reward_w_disrupt_override}" if reward_w_disrupt_override is not None else "")
+                + (" --warm-only" if warm_only else "")
+            ),
+            extra={"criteria_unmodified": dict(DEFAULT_PROMOTION_CRITERIA)},
+        ),
         "artifact_dir": str(exp_dir),
     }
     (exp_dir / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")

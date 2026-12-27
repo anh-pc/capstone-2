@@ -1,57 +1,53 @@
 # Kịch bản Demo Hội đồng trong 7 Phút (`DEMO.md`)
 
-> **Chuẩn bị trước buổi bảo vệ (1 lệnh duy nhất):**
+> **Chuẩn bị trước buổi bảo vệ (1 lệnh duy nhất, offline hoàn toàn):**
 > ```powershell
-> powershell -ExecutionPolicy Bypass -File scripts\demo.ps1
+> powershell -NoProfile -ExecutionPolicy Bypass -File scripts\demo.ps1
 > ```
+> Mặc định `scripts\demo.ps1` khởi tạo CSDL sạch (`artifacts\demo\demo.db`) và tự động nạp sẵn dữ liệu demo quyết định (`seed-demo`): 1 phiên mô phỏng `seed = 42` đã chạy 10 tick, 1 checkpoint PPO đã chấm cổng AC20 và 1 bộ thí nghiệm smoke A/B/C chuẩn `cyberimmune-exp-v2`. Dùng thêm `-Empty` nếu muốn DB hoàn toàn trống.
 > Ghi lại 3 tài khoản tạm thời (`demo_admin`, `demo_analyst`, `demo_viewer`) được in trên màn hình PowerShell. Truy cập `http://127.0.0.1:8000`. Nhãn **Simulation (Mô phỏng)** hiển thị xuyên suốt trên thanh tiêu đề.
 
 ---
 
-## Phút 0–1: Bản đồ mạng (L2/L3/L7) & Kiến trúc 8 lớp
+## Phút 0–1: Tổng quan vận hành, Sức khỏe & Phân rã trần khả dụng L7
 1. Đăng nhập bằng `demo_analyst`.
-2. Mở trang **Bản đồ mạng**, chuyển lần lượt 3 góc nhìn **L2** (VLAN logic 10/20/30/40), **L3** (subnet & kết nối cho phép) và **L7** (đồ thị phụ thuộc dịch vụ NetworkX).
-3. Nhấn chọn tài sản trọng yếu `db-01` (có dấu ★), bấm **Thử mất kết nối giả lập** để chỉ ra độ khả dụng dịch vụ L7 giảm ngay lập tức từ `100%` xuống `20%` (mất Portal & Core API, còn SIEM), sau đó bấm **Khôi phục giả lập**.
-4. Mở trang **Cấu hình layer → System Layers (L1–L8)** để giới thiệu 8 lớp xử lý, trạng thái runtime và lưu ý L6/L8 không thể tắt.
+2. Trên trang **Tổng quan**, chỉ rõ trạng thái Backend/CSDL, lưu trữ checkpoint/artifact, trạng thái cổng AC20 (`đạt / bị chặn`), chế độ AI (`Offline`) và các cảnh báo vận hành nếu có.
+3. Mở trang **Bản đồ mạng**, chuyển qua 3 góc nhìn **L2** (VLAN logic 10/20/30/40), **L3** (subnet & kết nối cho phép) và **L7** (đồ thị phụ thuộc NetworkX).
+4. Nhấn chọn tài sản trọng yếu `db-01` (★), bấm **Thử mất kết nối giả lập** để chỉ ra độ khả dụng L7 giảm từ `100%` xuống `20%`, đối chiếu bảng **Phân rã trần khả dụng dịch vụ L7** (`portal 50%` + `core_api 30%` cùng phụ thuộc cụm `{api-01, db-01, file-01}` = 80% trọng số), sau đó bấm **Khôi phục giả lập**.
 
-## Phút 1–2: Model Layers – Đổi riêng Actor, giữ nguyên Critic & Preview thật
-1. Chuyển sang tab **2. Model Layers (PPO Actor/Critic)**.
-2. Đổi nhánh Actor (`pi`) từ `[64, 64]` sang `[128, 64, 32]` (bấm `+ Thêm lớp ẩn` và chỉnh số nơ-ron), giữ nguyên Critic (`vf`) ở `[64, 64]`.
-3. Bấm **Preview Model thật (PyTorch)**.
-4. Chỉ cho hội đồng thấy:
+## Phút 1–2: Model Layers – Đổi riêng Actor, giữ nguyên Critic & Preview PyTorch thật
+1. Mở trang **Cấu hình layer → 2. Model Layers (PPO Actor/Critic)**.
+2. Đổi nhánh Actor (`pi`) từ `[64, 64]` sang `[128, 64, 32]`, giữ nguyên Critic (`vf`) ở `[64, 64]`.
+3. Bấm **Preview Model thật (PyTorch)** và chỉ ra:
    - Shape từng lớp Linear/Tanh của Actor thay đổi còn Critic giữ nguyên.
-   - Tổng số tham số trainable khớp chính xác công thức độc lập `(in_features + 1) × out_features` và khớp `model.parameters()` trên thiết bị `cpu`.
-   - Lưu **Draft**, bấm **Diff** so sánh với phiên bản active và giải thích vì sao thay đổi kiến trúc bắt buộc phải huấn luyện checkpoint mới (kiểm tra checksum + signature).
+   - Tổng số tham số trainable khớp công thức độc lập `(in_features + 1) × out_features` trên thiết bị `cpu`.
+   - Lưu **Draft**, bấm **Diff** so sánh với bản active và giải thích vì sao thay đổi kiến trúc bắt buộc tạo checkpoint PPO mới.
 
-## Phút 2–3: Chạy mô phỏng seed cố định & Truy vết quyết định
+## Phút 2–3: Chạy mô phỏng seed cố định & Truy vết 1 chạm (Provenance + L7 Delta)
+1. Mở trang **Mô phỏng**, chọn phiên `seed = 42` đã nạp sẵn (hoặc tạo phiên mới `seed = 42`, bấm **Start** / **+1 Tick** rồi **Pause**). Kéo thanh chọn bước trong luồng quyết định, chỉ rõ tài sản, điểm khớp và đề xuất trước duyệt.
+2. Nhấn **Xem Trace →** trên một sự kiện bất thường để mở trang **Truy vết chuỗi quyết định (Event Trace)**.
+3. Chỉ rõ thẻ **Nguồn gốc (Provenance) & Biến thiên dịch vụ L7 (Simulation / Mô phỏng)**: mã SHA-256 cấu hình, chiến lược/L5 mode, checkpoint ID/hash (nếu dùng PPO), memory hit + similarity + số bằng chứng, nguồn phê duyệt, và biến thiên khả dụng L7 (`Trước → Hiện tại`, `Δ`).
+4. Bấm **AI giải thích quyết định Blue** (chế độ `Offline`, có `evidence_ids`) và bấm **Mở cấu hình Layer đúng phiên bản v1** để chứng minh liên kết ngược bất biến.
 
-Kéo thanh chọn bước trong luồng quyết định, chỉ rõ tài sản, điểm khớp và đề xuất trước duyệt. Chọn Theo dõi mới nhất để trở lại tick hiện tại. Khi phát lại, chọn một bước cũ và mở Xem bằng chứng.
-1. Mở trang **Mô phỏng**, tạo phiên mới với `seed = 42`, bấm **Start** (hoặc **+1 Tick** vài lần) rồi **Pause**.
-2. Nhấn **Xem Trace →** trên một sự kiện bất thường để mở chuỗi đầy đủ L1 → L8 (`trace_id`, đặc trưng L3, truy xuất L4, đề xuất Blue L5, cổng L6, tác động L7/L8).
-3. Bấm **AI giải thích quyết định Blue** để minh họa giải thích kèm bằng chứng `evidence_ids` (hiển thị rõ nhãn `Offline` / `Giải thích theo luật (offline)` hoặc `Mock`/`Live` theo cấu hình `.env`).
-4. Bấm nút **Mở cấu hình Layer đúng phiên bản v1** để chứng minh liên kết ngược một chạm tới cấu hình bất biến của sự kiện.
-
-## Phút 3–4: Giám sát con người (Từ chối & Phê duyệt + Audit)
-1. Đăng xuất `demo_analyst`, đăng nhập `demo_admin` (chứng minh người đề xuất không tự duyệt).
+## Phút 3–4: Giám sát con người (Từ chối & Phê duyệt + Audit bất biến)
+1. Đăng xuất `demo_analyst`, đăng nhập `demo_admin` (chứng minh nguyên tắc tách biệt người đề xuất – người duyệt).
 2. Mở trang **Phê duyệt**:
-   - Chọn một đề xuất ảnh hưởng tài sản trọng yếu (`db-01` hoặc hành động cô lập), bấm **Từ chối** và xác nhận — trạng thái tài sản giữ nguyên.
+   - Chọn một đề xuất ảnh hưởng tài sản trọng yếu (`db-01` hoặc cô lập), bấm **Từ chối** và xác nhận — trạng thái tài sản giữ nguyên.
    - Chọn một yêu cầu hợp lệ khác, bấm **Duyệt** và xác nhận.
-3. Mở trang **Nhật ký (Audit)** để cho thấy bản ghi bất biến gồm actor, nguồn quyết định (`human`), lý do, `trace_id`, trước/sau.
+3. Mở trang **Nhật ký (Audit)** để cho thấy bản ghi bất biến gồm actor, `decision_source = human`, lý do, `trace_id`, trạng thái trước/sau.
 
-## Phút 4–5: Bộ nhớ miễn dịch & Chứng minh ngưỡng tương đồng
-1. Mở trang **Bộ nhớ**, bấm **Lưu kinh nghiệm đã xác minh** với vector bất thường mẫu (`anomaly_score=0.85, priv_anomaly=0.85, error_rate=0.40`).
-2. Giữ `min_similarity = 0.72` và bấm **Truy xuất Cosine** → hệ thống trả khớp kèm điểm cosine và 3 đặc trưng đóng góp lớn nhất.
-3. Nâng `min_similarity = 0.99` (với vector truy vấn hơi lệch `anomaly_score=0.70`) và bấm **Truy xuất Cosine** → hệ thống trả đúng thông điệp **`Không đủ tương đồng`** và thay đổi đúng feature block 22 chiều.
+## Phút 4–5: Kho Checkpoint PPO, Cổng duyệt AC20 & Bộ nhớ miễn dịch
+1. Mở trang **Huấn luyện**, chỉ rõ thanh công bố ngưỡng cổng **AC20** bất biến (`min_f1 >= 0.15`, `min_availability >= 0.65`, `max_f1_drop_vs_baseline <= 0.35`), bảng so sánh **quan sát / ngưỡng** trong `TrainingEvidence`, và cột **Người duyệt / Cổng AC20** chứng minh checkpoint chưa đạt cổng bị chặn cứng `rejected_validation` (không hạ ngưỡng để hợp thức hóa).
+2. Mở trang **Bộ nhớ**, lưu kinh nghiệm đã xác minh (`anomaly_score=0.85, priv_anomaly=0.85, error_rate=0.40`), truy xuất Cosine tại `min_similarity = 0.72` (trả khớp + 3 đặc trưng đóng góp lớn nhất), sau đó nâng `min_similarity = 0.99` (với truy vấn lệch `anomaly_score=0.70`) để chứng minh trả về **`Không đủ tương đồng`**.
 
-## Phút 5–6: Kết quả thực nghiệm A/B/C, Small/Base/Deep & Phát lại
-1. Trang **Thí nghiệm** đọc lịch sử của DB đang mở. Demo tạo DB riêng. Nếu DB này trống, chạy smoke ABC và Học tiếp trước buổi trình bày. Với kết quả research, mở [báo cáo đã lưu](PPO_MEMORY_RESULTS.md) hoặc dùng server với DB đã chạy CLI. Chọn seed 404 và nhóm lặp lại trong ABC research, cho xem 72/455 tick đổi đề xuất, sau đó chọn seed 101 để đối chiếu. Mở thí nghiệm học tiếp, giải thích vì sao giữ mốc 0 khi thiếu F1.
-2. Mở trang **Trình chiếu** (hoặc nút **Phát lại (Replay)** trên trang Mô phỏng) để phát lại phiên đã ghi có gắn nhãn rõ **`Phát lại`** (chỉ đọc từ CSDL, không gọi lại AI hay thực thi lại hành động).
+## Phút 5–6: Bằng chứng thực nghiệm Pareto, Phân rã trần L7, Bộ nhớ 3 tỷ lệ & Phát lại
+1. Mở trang **Thí nghiệm** để xem kết quả smoke A/B/C chuẩn `cyberimmune-exp-v2` đã nạp sẵn; đối chiếu kết quả nghiên cứu 5-seed đầy đủ tại [`docs/VALIDATION_PARETO_AND_CEILING.md`](VALIDATION_PARETO_AND_CEILING.md) và [`docs/PPO_MEMORY_RESULTS.md`](PPO_MEMORY_RESULTS.md):
+   - **Phân rã trần khả dụng (Counterfactuals):** chứng minh nút thắt kiến trúc ở cụm lõi `{api-01, db-01, file-01}` và cơ chế hồi phục `RESTORE`.
+   - **Validation Pareto 5-seed & giả thuyết đơn `H1`:** báo cáo cả trung bình, độ lệch chuẩn, CI bootstrap, số cặp hợp lệ và kết luận bác bỏ/chấp nhận minh bạch.
+   - **Độ nhạy bộ nhớ 3 tỷ lệ:** tách bạch `retrieved_rate`, `action_changed_rate` và `outcome_improved_rate` theo từng phân tầng (`repeated_anomaly`, `known_variant`, `benign_only`, `novel`).
+2. Mở **Trình chiếu / Phát lại (Replay)** trên phiên đã ghi, chỉ rõ nhãn **`Phát lại`** (chỉ đọc từ CSDL, không gọi lại AI hay thực thi hành động mới).
 
-### Tùy chọn minh họa trợ lý nghiên cứu
-
-Trong Trợ lý AI, chọn So sánh ABC khi DB đang dùng đã có thí nghiệm. Chỉ ra số cặp hợp lệ trong phần bằng chứng, sau đó mở Kho bộ nhớ và tải TXT. Phân biệt nhận xét Offline theo luật với câu trả lời Live. Không cần kết nối trả phí khi trình diễn.
-
-## Phút 6–7: Rollback, Xuất báo cáo & Hạn chế thực nghiệm
+## Phút 6–7: Rollback, Xuất báo cáo kiểm chứng & Hạn chế thực nghiệm
 1. Quay lại trang **Cấu hình layer**, bấm **Rollback về v1** để tạo phiên bản mới khôi phục cấu hình gốc.
-2. Về trang **Tổng quan**, bấm **Xuất báo cáo Markdown** (chứa dữ liệu thực, seed, SHA-256, checkpoint).
-3. Trình bày ngắn gọn hạn chế mô phỏng (trong `docs/LIMITATIONS.md`) và phân tách phần nhóm tự phát triển so với thư viện mã nguồn mở.
+2. Về trang **Tổng quan**, bấm **Xuất báo cáo Markdown** (gồm phương pháp, quy tắc cổng AC20, `schema_version`, `git_commit`, `manifest_sha256`, số cặp hợp lệ và tách bạch tỷ lệ bộ nhớ).
+3. Kiểm tra nhanh bằng CLI `python -m app.cli doctor` và `python -m app.cli verify-artifacts --require-v2` (nếu hội đồng yêu cầu kiểm toán trực tiếp), sau đó tóm tắt phạm vi mô phỏng trong [`docs/LIMITATIONS.md`](LIMITATIONS.md).

@@ -1,6 +1,7 @@
 ﻿param(
     [int]$Port = 8000,
-    [switch]$NoBrowser
+    [switch]$NoBrowser,
+    [switch]$Empty
 )
 
 $ErrorActionPreference = "Stop"
@@ -49,6 +50,11 @@ try {
     & uv run python -m app.cli create-user --username demo_admin --role admin --password-env DEMO_ADMIN_PW
     & uv run python -m app.cli create-user --username demo_analyst --role analyst --password-env DEMO_ANALYST_PW
     & uv run python -m app.cli create-user --username demo_viewer --role viewer --password-env DEMO_VIEWER_PW
+
+    if (-not $Empty) {
+        & uv run python -m app.cli seed-demo
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    }
 } finally {
     Pop-Location
 }

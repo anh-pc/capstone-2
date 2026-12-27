@@ -42,6 +42,12 @@ export const TracePage: React.FC = () => {
   if (!trace) return <div className="card">Không tìm thấy sự kiện.</div>;
 
   const sysVer = trace.config_versions?.system_layers ?? 1;
+  const prov = trace.provenance ?? {};
+  const svcDelta = trace.service_delta ?? {};
+  const memMatch = trace.chain?.l4_memory_match ?? {};
+  const approval = trace.chain?.approval ?? null;
+  const configHashes: Record<string, string | null> =
+    prov.config_snapshot_hashes ?? trace.config_snapshot_hashes ?? {};
 
   return (
     <div>
@@ -49,6 +55,9 @@ export const TracePage: React.FC = () => {
         <div>
           <h2 style={{ margin: 0 }}>Truy vết chuỗi quyết định (Event Trace)</h2>
           <div style={{ fontSize: 12, color: '#94a3b8' }}>
+            <span className="badge badge-sim" style={{ marginRight: 6 }}>
+              {trace.mode_label || 'Simulation / Mô phỏng'}
+            </span>
             Trace ID: <code>{trace.trace_id}</code> • Run: <strong>{trace.run_name}</strong> (seed={trace.seed})
           </div>
         </div>
@@ -66,6 +75,101 @@ export const TracePage: React.FC = () => {
               </button>
             </>
           )}
+        </div>
+      </div>
+
+      <div className="card" style={{ marginBottom: 12 }}>
+        <div className="row" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
+          <h3 style={{ margin: 0 }}>Nguồn gốc (Provenance) & Biến thiên dịch vụ L7 (Simulation / Mô phỏng)</h3>
+          {prov.checkpoint_id && (
+            <Link className="btn btn-sm" to="/training">
+              Mở checkpoint <code>{prov.checkpoint_id}</code> →
+            </Link>
+          )}
+        </div>
+        <div className="grid-3" style={{ fontSize: 12 }}>
+          <div>
+            <div style={{ color: '#94a3b8' }}>Chiến lược & Chính sách L5</div>
+            <div>
+              Chiến lược: <strong>{prov.blue_strategy || 'active'}</strong> • L5: <strong>{prov.l5_mode || 'rules'}</strong>
+            </div>
+            <div>
+              Checkpoint:{' '}
+              {prov.checkpoint_id ? (
+                <>
+                  <code>{prov.checkpoint_id}</code> ({prov.checkpoint_status || 'unknown'}, sha=
+                  <code>{prov.checkpoint_sha256 ? String(prov.checkpoint_sha256).slice(0, 12) : 'N/A'}</code>)
+                </>
+              ) : (
+                'Chưa dùng PPO (rule/strategy)'
+              )}
+            </div>
+            <div>
+              Config SHA-256:{' '}
+              {Object.entries(configHashes).length
+                ? Object.entries(configHashes)
+                    .map(([k, v]) => `${k}=${v ? String(v).slice(0, 8) : 'N/A'}`)
+                    .join(' • ')
+                : 'N/A'}
+            </div>
+          </div>
+          <div>
+            <div style={{ color: '#94a3b8' }}>Bộ nhớ L4 & Phê duyệt L6</div>
+            <div>
+              Memory hit: <strong>{memMatch.hit ? 'Có' : 'Không'}</strong> • Sim:{' '}
+              <strong>{typeof memMatch.similarity === 'number' ? memMatch.similarity.toFixed(4) : 'N/A'}</strong> • Bằng
+              chứng: <strong>{Array.isArray(memMatch.evidence_ids) ? memMatch.evidence_ids.length : 0}</strong>
+            </div>
+            <div>
+              Nguồn phê duyệt:{' '}
+              {approval ? (
+                <>
+                  <strong>{approval.decision_source || approval.status}</strong> ({approval.decided_by || 'đang chờ'})
+                </>
+              ) : (
+                'Tự động trong ngưỡng L6 (không chờ duyệt)'
+              )}
+            </div>
+          </div>
+          <div>
+            <div style={{ color: '#94a3b8' }}>Biến thiên khả dụng dịch vụ L7</div>
+            <div>
+              Trước:{' '}
+              <strong>
+                {typeof svcDelta.previous_availability === 'number'
+                  ? `${(svcDelta.previous_availability * 100).toFixed(1)}%`
+                  : 'N/A'}
+              </strong>{' '}
+              → Hiện tại:{' '}
+              <strong>
+                {typeof svcDelta.current_availability === 'number'
+                  ? `${(svcDelta.current_availability * 100).toFixed(1)}%`
+                  : 'N/A'}
+              </strong>{' '}
+              (Δ{' '}
+              <strong
+                style={{
+                  color:
+                    typeof svcDelta.availability_delta === 'number' && svcDelta.availability_delta < 0
+                      ? '#f87171'
+                      : '#4ade80',
+                }}
+              >
+                {typeof svcDelta.availability_delta === 'number'
+                  ? `${svcDelta.availability_delta >= 0 ? '+' : ''}${(svcDelta.availability_delta * 100).toFixed(1)}%`
+                  : 'N/A'}
+              </strong>
+              )
+            </div>
+            <div>
+              Dịch vụ suy giảm/ngừng:{' '}
+              {Array.isArray(svcDelta.non_up_services) && svcDelta.non_up_services.length > 0
+                ? svcDelta.non_up_services
+                    .map((s: any) => `${s.name || s.service_id} (${s.status})`)
+                    .join(', ')
+                : 'Không có (tất cả up)'}
+            </div>
+          </div>
         </div>
       </div>
 

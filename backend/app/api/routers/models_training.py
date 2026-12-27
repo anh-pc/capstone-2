@@ -18,6 +18,7 @@ from app.persistence.models import ModelCheckpoint, TrainingJob, User
 from app.policy.inspector import preview_model_architecture
 from app.policy.model_config import MODEL_PRESETS, ModelLayerConfig
 from app.policy.promotion import (
+    DEFAULT_PROMOTION_CRITERIA,
     get_active_model,
     promote_model_checkpoint,
     rollback_model_checkpoint,
@@ -46,6 +47,7 @@ def list_models(
     return {
         "active_model_id": active.id if active is not None else None,
         "status_label": f"Đã huấn luyện ({active.id})" if active is not None else "Chưa huấn luyện",
+        "promotion_criteria": dict(DEFAULT_PROMOTION_CRITERIA),
         "presets": MODEL_PRESETS,
         "items": [ModelCheckpointOut.model_validate(r).model_dump(mode="json") for r in rows],
     }

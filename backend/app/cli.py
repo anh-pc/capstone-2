@@ -5,13 +5,23 @@ import contextlib
 import getpass
 import json
 import os
+import sqlite3
 import sys
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from app.api.security import hash_password
-from app.domain.enums import Role
+from app.domain.enums import ConfigKind, Role, RunStatus
 from app.experiments.metrics import evaluate_policy_on_episodes
+from app.experiments.provenance import (
+    compute_config_hashes,
+    sha256_file,
+    verify_experiment_artifact,
+)
+from app.experiments.report import get_git_commit
 from app.experiments.runner import (
     persist_experiment_summary,
     run_abc_suite,
@@ -20,11 +30,18 @@ from app.experiments.runner import (
 )
 from app.layers.schemas import SystemLayersConfig
 from app.memory.bank import MemoryBank
+from app.persistence.config_service import get_active_config, snapshot_active_configs
 from app.persistence.db import Base, get_engine, get_session_factory
-from app.persistence.models import ModelCheckpoint, User
+from app.persistence.models import ModelCheckpoint, Run, User
 from app.persistence.seed import seed_database
+from app.policy.promotion import (
+    DEFAULT_PROMOTION_CRITERIA,
+    eligible_for_simulation,
+    get_active_model,
+)
 from app.policy.training_worker import training_manager
-from app.settings import CONFIGS_ROOT
+from app.settings import CONFIGS_ROOT, PROJECT_ROOT, get_settings
+from app.simulation.run_manager import run_manager
 from app.simulation.splits import SPLIT_SEED_OFFSETS, episode_seed
 from app.simulation.topology import NetworkTopologyConfig
 
@@ -187,6 +204,206 @@ def cmd_experiment(args: argparse.Namespace) -> None:
     print(json.dumps(res, indent=2, ensure_ascii=False))
 
 
+def _resolve_sqlite_path() -> Path:
+    db_url = get_settings().database_url
+    if not db_url.startswith("sqlite:///"):
+        raise RuntimeError("Backup/restore cục bộ chỉ hỗ trợ SQLite DATABASE_URL (sqlite:///...)")
+    return Path(db_url.removeprefix("sqlite:///")).resolve()
+
+
+def cmd_doctor(_args: argparse.Namespace) -> None:
+    settings = get_settings()
+    checks: dict[str, Any] = {}
+    errors: list[str] = []
+    try:
+        Base.metadata.create_all(bind=get_engine())
+        with get_session_factory()() as db:
+            db.execute(text("SELECT 1"))
+            checks["database"] = "ok"
+            active_configs = {}
+            for kind in (ConfigKind.NETWORK, ConfigKind.SYSTEM_LAYERS, ConfigKind.MODEL):
+                row = get_active_config(db, kind)
+                active_configs[kind.value] = (
+                    {"version": row.version, "sha256": row.sha256} if row is not None else None
+                )
+            checks["active_configs"] = active_configs
+            active_m = get_active_model(db)
+            if active_m is not None:
+                zip_path = settings.checkpoints_dir / active_m.id / "model.zip"
+                on_disk = zip_path.is_file()
+                checks["active_model"] = {
+                    "id": active_m.id,
+                    "eligible": eligible_for_simulation(active_m),
+                    "on_disk": on_disk,
+                }
+                if not on_disk:
+                    errors.append(f"Active checkpoint {active_m.id} missing {zip_path}")
+            else:
+                checks["active_model"] = None
+    except Exception as exc:
+        checks["database"] = f"error: {exc}"
+        errors.append(f"Database check failed: {exc}")
+
+    for label, dpath in (("checkpoints_dir", settings.checkpoints_dir), ("experiments_dir", settings.experiments_dir)):
+        try:
+            dpath.mkdir(parents=True, exist_ok=True)
+            probe = dpath / ".doctor_probe"
+            probe.write_text("ok", encoding="utf-8")
+            probe.unlink(missing_ok=True)
+            checks[label] = "writable"
+        except Exception as exc:
+            checks[label] = f"error: {exc}"
+            errors.append(f"{label} not writable: {exc}")
+
+    report = {
+        "mode_label": "Simulation / Mô phỏng",
+        "healthy": len(errors) == 0,
+        "git_commit": get_git_commit(),
+        "promotion_criteria": dict(DEFAULT_PROMOTION_CRITERIA),
+        "config_hashes": compute_config_hashes(),
+        "checks": checks,
+        "errors": errors,
+    }
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    if errors:
+        sys.exit(1)
+
+
+def cmd_verify_artifacts(args: argparse.Namespace) -> None:
+    if args.dir:
+        targets = [Path(args.dir).resolve()]
+    else:
+        exp_root = get_settings().experiments_dir
+        targets = sorted(
+            [p for p in exp_root.iterdir() if p.is_dir() and (p / "summary.json").is_file()],
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )[: max(1, int(args.limit))]
+
+    results = [verify_experiment_artifact(t, require_v2=bool(args.require_v2)) for t in targets]
+    all_passed = bool(results) and all(r["passed"] for r in results)
+    print(
+        json.dumps(
+            {
+                "mode_label": "Simulation / Mô phỏng",
+                "checked": len(results),
+                "all_passed": all_passed,
+                "results": results,
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+    )
+    if not all_passed:
+        sys.exit(1)
+
+
+def cmd_backup(args: argparse.Namespace) -> None:
+    src_db = _resolve_sqlite_path()
+    if not src_db.is_file():
+        print(f"Không tìm thấy tệp CSDL SQLite tại {src_db}", file=sys.stderr)
+        sys.exit(1)
+    out_dir = (
+        Path(args.output).resolve()
+        if args.output
+        else (PROJECT_ROOT / "artifacts" / "backups" / f"backup-{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}")
+    )
+    out_dir.mkdir(parents=True, exist_ok=True)
+    dst_db = out_dir / "cyberimmune.db"
+    with sqlite3.connect(src_db) as src_conn, sqlite3.connect(dst_db) as dst_conn:
+        src_conn.backup(dst_conn)
+    db_sha = sha256_file(dst_db)
+    manifest = {
+        "mode_label": "Simulation / Mô phỏng",
+        "timestamp_utc": datetime.now(UTC).isoformat(),
+        "git_commit": get_git_commit(),
+        "source_db": str(src_db),
+        "backup_db": str(dst_db),
+        "db_sha256": db_sha,
+        "config_hashes": compute_config_hashes(),
+    }
+    (out_dir / "backup_manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(json.dumps({"status": "backed_up", "backup_dir": str(out_dir), "db_sha256": db_sha}, ensure_ascii=False))
+
+
+def cmd_restore(args: argparse.Namespace) -> None:
+    in_dir = Path(args.input).resolve()
+    manifest_path = in_dir / "backup_manifest.json"
+    bak_db = in_dir / "cyberimmune.db"
+    if not manifest_path.is_file() or not bak_db.is_file():
+        print(f"Thiếu backup_manifest.json hoặc cyberimmune.db trong {in_dir}", file=sys.stderr)
+        sys.exit(1)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    actual_sha = sha256_file(bak_db)
+    if actual_sha != manifest.get("db_sha256"):
+        print("SHA-256 của tệp backup không khớp manifest — từ chối khôi phục.", file=sys.stderr)
+        sys.exit(1)
+    target_db = _resolve_sqlite_path()
+    target_db.parent.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(bak_db) as src_conn, sqlite3.connect(target_db) as dst_conn:
+        src_conn.backup(dst_conn)
+    print(json.dumps({"status": "restored", "target_db": str(target_db), "db_sha256": actual_sha}, ensure_ascii=False))
+
+
+def cmd_seed_demo(_args: argparse.Namespace) -> None:
+    """Populate a clean demo DB with 1 deterministic seed-42 run, 1 gate-evaluated PPO candidate, and 1 smoke ABC."""
+    Base.metadata.create_all(bind=get_engine())
+    with get_session_factory()() as db:
+        seed_database(db)
+        snap = snapshot_active_configs(db)
+        demo_run = Run(
+            name="Demo Hội đồng Seed 42",
+            owner_username="demo_analyst",
+            shared=True,
+            status=RunStatus.PAUSED.value,
+            mode_label="Simulation",
+            seed=42,
+            scenario="mixed_soc_baseline",
+            max_ticks=30,
+            current_tick=0,
+            episode=1,
+            tick_interval_ms=250,
+            config_snapshot=snap,
+            summary_metrics={},
+        )
+        db.add(demo_run)
+        db.commit()
+        db.refresh(demo_run)
+        for _ in range(10):
+            if run_manager.step_once_sync(db, demo_run) is None:
+                break
+
+        job = training_manager.start_job(
+            db,
+            profile="smoke",
+            seed=42,
+            use_memory=True,
+            total_timesteps=256,
+            created_by="demo_analyst",
+            run_sync=True,
+        )
+        abc = run_abc_suite(
+            profile_name="smoke",
+            seeds_override=[42],
+            train_timesteps_override=256,
+            eval_episodes_override=2,
+        )
+        persist_experiment_summary(abc, suite="abc", profile="smoke", created_by="demo_analyst", db=db)
+        print(
+            json.dumps(
+                {
+                    "status": "demo_seeded",
+                    "mode_label": "Simulation / Mô phỏng",
+                    "demo_run_id": demo_run.id,
+                    "demo_model_id": job.model_id,
+                    "demo_abc_exp_id": abc["exp_id"],
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+
+
 def main() -> None:
     if sys.platform == "win32" and not sys.stdout.isatty() and hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -224,6 +441,26 @@ def main() -> None:
     p_exp.add_argument("--timesteps", type=int, default=None)
     p_exp.add_argument("--eval-episodes", type=int, default=None)
     p_exp.set_defaults(func=cmd_experiment)
+
+    p_doc = sub.add_parser("doctor", help="Verify local DB, configs, checkpoints, and storage readiness")
+    p_doc.set_defaults(func=cmd_doctor)
+
+    p_ver = sub.add_parser("verify-artifacts", help="Audit experiment artifacts for provenance, overlap, and pairing")
+    p_ver.add_argument("--dir", default=None, help="Specific experiment artifact directory to verify")
+    p_ver.add_argument("--limit", type=int, default=5, help="Max recent artifacts to audit when --dir is omitted")
+    p_ver.add_argument("--require-v2", action="store_true", help="Require cyberimmune-exp-v2 provenance schema")
+    p_ver.set_defaults(func=cmd_verify_artifacts)
+
+    p_bak = sub.add_parser("backup", help="Create a verified atomic SQLite backup bundle")
+    p_bak.add_argument("--output", default=None)
+    p_bak.set_defaults(func=cmd_backup)
+
+    p_res = sub.add_parser("restore", help="Restore SQLite DB from a verified backup bundle")
+    p_res.add_argument("--input", required=True)
+    p_res.set_defaults(func=cmd_restore)
+
+    p_demo = sub.add_parser("seed-demo", help="Seed deterministic 7-minute defense demo run, candidate, and smoke ABC")
+    p_demo.set_defaults(func=cmd_seed_demo)
 
     args = parser.parse_args()
     args.func(args)
