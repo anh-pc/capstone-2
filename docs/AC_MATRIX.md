@@ -1,5 +1,12 @@
 ﻿# Ma trận tiêu chí chấp nhận (AC01–AC44)
 
+## 27/12/2026 (đợt 3) · Simulation / Mô phỏng · Sweep reward và kiểm thử
+
+| AC | Phạm vi bổ sung | Kết quả | File và bằng chứng |
+|---|---|---|---|
+| AC20, AC32 | Sweep `w_disrupt` 1.8/3.6/7.2 trên warm-start, 5 seed × 20 validation episode, giữ nguyên promotion gate | Đạt phép chẩn đoán; 0/15 qua đủ gate. Mức 3.6 có availability TB cao nhất 0.5342, dưới 0.65 | `gate_diagnostic.py`, test `test_gate_diagnostic_supports_reward_sweep_and_warm_only`, [báo cáo](REWARD_SWEEP_RESULTS.md), ba artifact `gate-research-20261227T112*` |
+| AC38 | Full local E2E sau thay đổi sweep; remote CI trước sweep | Local đạt: 128 pytest, 13 Vitest, 5 Playwright, 7 PowerShell. GitHub Actions run 52099525232 success cho `e7ac80b`; commit sweep kế tiếp cần CI riêng | `scripts/test.ps1 -E2E`, `abc-smoke-20261227T113317Z-170a1a`, [GitHub Actions](https://github.com/anh-pc/capstone-2/actions/runs/52099525232) |
+
 ## 27/12/2026 (đợt 2) · Simulation / Mô phỏng · Thí nghiệm đa seed dài, cổng duyệt PPO thật, tài nguyên kiến trúc và E2E đa màn hình
 
 | AC | Phạm vi bổ sung | Kết quả | File và bằng chứng |

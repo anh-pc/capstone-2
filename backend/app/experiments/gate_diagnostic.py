@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import uuid
 from collections import Counter
 from dataclasses import asdict
@@ -173,11 +174,17 @@ def run_gate_diagnostic(
     seeds_override: list[int] | None = None,
     train_timesteps_override: int | None = None,
     eval_episodes_override: int | None = None,
+    reward_w_disrupt_override: float | None = None,
+    warm_only: bool = False,
 ) -> dict[str, Any]:
     """Train & verify real PPO checkpoints against unmodified DEFAULT_PROMOTION_CRITERIA."""
     topo, layers, base_model_cfg = _load_default_configs()
     prof = _load_profile(profile_name)
     weights = RewardWeights(**prof.get("reward_weights", {}))
+    if reward_w_disrupt_override is not None:
+        if not math.isfinite(reward_w_disrupt_override) or reward_w_disrupt_override < 0:
+            raise ValueError("reward_w_disrupt_override must be non-negative")
+        weights = RewardWeights(**{**asdict(weights), "w_disrupt": float(reward_w_disrupt_override)})
     seeds = (
         [int(s) for s in seeds_override]
         if seeds_override is not None
@@ -256,6 +263,8 @@ def run_gate_diagnostic(
         ("cold_with_memory", True, False),
         ("warm_imitate_rank", True, True),
     ]
+    if warm_only:
+        regimes = [regime for regime in regimes if regime[0] == "warm_imitate_rank"]
 
     checkpoint_rows: list[dict[str, Any]] = []
     passed_count = 0
@@ -454,6 +463,9 @@ def run_gate_diagnostic(
         "git_commit": get_git_commit(),
         "timestamp_utc": datetime.now(UTC).isoformat(),
         "criteria_unmodified": dict(DEFAULT_PROMOTION_CRITERIA),
+        "reward_weights": asdict(weights),
+        "reward_w_disrupt_override": reward_w_disrupt_override,
+        "warm_only": warm_only,
         "seeds": seeds,
         "train_timesteps": train_timesteps,
         "validation_episodes": eval_eps,
@@ -527,11 +539,15 @@ def main() -> None:
     parser.add_argument("--profile", choices=["smoke", "research"], default="smoke")
     parser.add_argument("--timesteps", type=int, default=None)
     parser.add_argument("--eval-episodes", type=int, default=None)
+    parser.add_argument("--w-disrupt", type=float, default=None, help="Override only reward weight w_disrupt")
+    parser.add_argument("--warm-only", action="store_true", help="Train only the warm_imitate_rank regime")
     args = parser.parse_args()
     res = run_gate_diagnostic(
         profile_name=args.profile,
         train_timesteps_override=args.timesteps,
         eval_episodes_override=args.eval_episodes,
+        reward_w_disrupt_override=args.w_disrupt,
+        warm_only=args.warm_only,
     )
     print(json.dumps(res, indent=2, ensure_ascii=True))
 

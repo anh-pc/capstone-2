@@ -1,4 +1,10 @@
-# Danh sách file đã thêm/sửa (CHANGES)
+﻿# Danh sách file đã thêm/sửa (CHANGES)
+
+## 27/12/2026 (đợt 3) · Simulation / Mô phỏng · Sweep reward
+- `backend/app/experiments/gate_diagnostic.py` — Hỗ trợ override hữu hạn/không âm cho `w_disrupt` và chỉ chạy warm-start để sweep trên validation; lưu reward weights vào summary.
+- `backend/tests/integration/test_research_diagnostics_and_gate.py` — Kiểm sweep override, warm-only và giữ nguyên promotion criteria.
+- `docs/REWARD_SWEEP_RESULTS.md` — Ghi protocol, kết quả 3 mức, artifact và giới hạn kết luận.
+- `docs/STATUS.md`, `docs/AC_MATRIX.md`, `docs/CHANGES.md` — Cập nhật 128 pytest, smoke, CI trước sweep và kết quả trade-off.
 
 ## 27/12/2026 (đợt 2) · Simulation / Mô phỏng · Thí nghiệm đa seed, giá trị bộ nhớ, cổng duyệt PPO thật, tài nguyên kiến trúc & UI đa màn hình
 

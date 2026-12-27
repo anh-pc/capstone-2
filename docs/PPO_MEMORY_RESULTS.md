@@ -1,4 +1,4 @@
-# Blue thay đổi quyết định khi nào?
+﻿# Blue thay đổi quyết định khi nào?
 
 ## Cập nhật 27/12/2026 · Simulation / Mô phỏng · Nghiên cứu 5 seed đầy đủ (ABC, Giá trị Bộ nhớ, Cổng duyệt PPO thật & Tài nguyên Kiến trúc)
 
@@ -80,6 +80,12 @@
 - [Arch Research summary](../artifacts/experiments/arch-research-20261227T104813Z-027427/summary.json) · [report](../artifacts/experiments/arch-research-20261227T104813Z-027427/report.md) · [per_seed.csv](../artifacts/experiments/arch-research-20261227T104813Z-027427/per_seed.csv)
 - [Gate Diagnostic summary](../artifacts/experiments/gate-research-20261227T105312Z-8921ad/summary.json) · [report](../artifacts/experiments/gate-research-20261227T105312Z-8921ad/report.md) · [per_checkpoint.csv](../artifacts/experiments/gate-research-20261227T105312Z-8921ad/per_checkpoint.csv)
 - [Forgetting Research summary](../artifacts/experiments/forgetting-research-20261227T105236Z-3e7d7e/summary.json)
+
+---
+
+## Sweep reward sau chẩn đoán gate
+
+Kết quả sweep w_disrupt=1.8, 3.6, 7.2 trên cùng 5 seed warm-start validation nằm trong [REWARD_SWEEP_RESULTS.md](REWARD_SWEEP_RESULTS.md). Mức 3.6 tăng availability trung bình ít nhưng vẫn 0/5 đạt gate; đây chưa phải cấu hình tối ưu.
 
 ---
 

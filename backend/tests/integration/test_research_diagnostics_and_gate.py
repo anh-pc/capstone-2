@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import json
 from pathlib import Path
@@ -126,3 +126,20 @@ def test_gate_diagnostic_saves_real_checkpoints_and_preserves_criteria(tmp_path:
     assert saved["exp_id"] == summary["exp_id"]
     assert (exp_dir / "per_checkpoint.csv").exists()
     assert (exp_dir / "report.md").exists()
+
+def test_gate_diagnostic_supports_reward_sweep_and_warm_only(tmp_path: Path) -> None:
+    summary = run_gate_diagnostic(
+        profile_name="smoke",
+        output_root=tmp_path,
+        seeds_override=[42],
+        train_timesteps_override=256,
+        eval_episodes_override=2,
+        reward_w_disrupt_override=3.6,
+        warm_only=True,
+    )
+    assert summary["reward_w_disrupt_override"] == 3.6
+    assert summary["reward_weights"]["w_disrupt"] == 3.6
+    assert summary["warm_only"] is True
+    assert summary["total_checkpoints_count"] == 1
+    assert set(summary["by_regime"]) == {"warm_imitate_rank"}
+    assert summary["criteria_unmodified"] == DEFAULT_PROMOTION_CRITERIA

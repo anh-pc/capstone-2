@@ -35,3 +35,6 @@ Lệnh tái lập từ `backend`:
 ```powershell
 uv run --offline python -m app.experiments.gate_diagnostic --profile research
 ```
+
+
+Xem sweep reward w_disrupt trên cùng validation tại [REWARD_SWEEP_RESULTS.md](REWARD_SWEEP_RESULTS.md). Ba mức 1.8/3.6/7.2 đều giữ nguyên gate và 0/15 checkpoint qua đủ tiêu chí.
