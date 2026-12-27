@@ -1,5 +1,8 @@
 ﻿# Danh sách file đã thêm/sửa (CHANGES)
 
+## 27/12/2026 (đợt 4) · Simulation / Mô phỏng · CI từ xa
+- docs/STATUS.md và docs/AC_MATRIX.md — Xác nhận GitHub Actions run 52104353207 hoàn tất success cho commit 8cf5db9.
+
 ## 27/12/2026 (đợt 3) · Simulation / Mô phỏng · Sweep reward
 - `backend/app/experiments/gate_diagnostic.py` — Hỗ trợ override hữu hạn/không âm cho `w_disrupt` và chỉ chạy warm-start để sweep trên validation; lưu reward weights vào summary.
 - `backend/tests/integration/test_research_diagnostics_and_gate.py` — Kiểm sweep override, warm-only và giữ nguyên promotion criteria.

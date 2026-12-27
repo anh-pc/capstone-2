@@ -4,7 +4,7 @@
 
 Mở rộng `gate_diagnostic` với `--w-disrupt` và `--warm-only`; sweep cùng 5 seed × 20 validation episode tại `w_disrupt = 1.8, 3.6, 7.2`. Mức 3.6 có Availability TB cao nhất (`0.5342`) nhưng F1 `0.1841`; vẫn **0/5** đạt availability `0.65`, **0/15** checkpoint qua đủ gate. Gate AC20 không đổi. Chi tiết và lệnh tái lập trong [REWARD_SWEEP_RESULTS.md](REWARD_SWEEP_RESULTS.md).
 
-Sau phần sweep, `scripts/test.ps1 -E2E` đạt: PowerShell 7/7, ruff, mypy 79 file, pytest **128 passed** (một cảnh báo Starlette/httpx), Vitest **13/13**, build đạt, Playwright **5/5**. Smoke ABC `abc-smoke-20261227T113317Z-170a1a` qua với `split_overlap_passed=true`. GitHub Actions run `52099525232` cho commit `e7ac80b` hoàn tất success; sweep hiện tại chưa được push/chạy CI từ xa.
+Sau phần sweep, `scripts/test.ps1 -E2E` đạt: PowerShell 7/7, ruff, mypy 79 file, pytest **128 passed** (một cảnh báo Starlette/httpx), Vitest **13/13**, build đạt, Playwright **5/5**. Smoke ABC `abc-smoke-20261227T113317Z-170a1a` qua với `split_overlap_passed=true`. GitHub Actions run `52099525232` cho `e7ac80b` và run `52104353207` cho commit sweep `8cf5db9` đều hoàn tất success. Run mới bao gồm thay đổi sweep.
 
 ## 27/12/2026 (đợt 2) · Simulation / Mô phỏng · Thí nghiệm nghiên cứu đa seed, giá trị bộ nhớ, cổng duyệt PPO thật, tài nguyên kiến trúc và E2E đa màn hình
 
