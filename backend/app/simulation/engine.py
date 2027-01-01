@@ -215,17 +215,31 @@ class SimulationEngine:
         for det in detections:
             self.assets[det.asset_id].anomaly_score = det.anomaly_score
 
-        # L4 Memory query for highest-anomaly asset
+        # L4 Memory query for highest-anomaly asset (guarded by P3 min_anomaly_for_query)
         focus_asset = max(self.assets.values(), key=lambda s: s.anomaly_score)
-        q_vec = encode_asset_vector(focus_asset, tick)
-        self._last_memory_result = self.memory_bank.query(
-            q_vec,
-            enabled=self.layers_config.l4_memory.enabled,
-            top_k=self.layers_config.l4_memory.top_k,
-            min_similarity=self.layers_config.l4_memory.min_similarity,
-            current_tick=self._memory_offset + tick,
-            encoder_version=ENCODER_VERSION,
-        )
+        if (
+            self.layers_config.l4_memory.enabled
+            and focus_asset.anomaly_score < self.layers_config.l4_memory.min_anomaly_for_query
+        ):
+            block = np.zeros(MEMORY_BLOCK_DIM, dtype=np.float32)
+            block[-1] = 1.0
+            self._last_memory_result = MemoryQueryResult(
+                enabled=True,
+                matches=[],
+                message="Điểm bất thường dưới ngưỡng truy xuất bộ nhớ (P3)",
+                best_similarity=0.0,
+                feature_block=block,
+            )
+        else:
+            q_vec = encode_asset_vector(focus_asset, tick)
+            self._last_memory_result = self.memory_bank.query(
+                q_vec,
+                enabled=self.layers_config.l4_memory.enabled,
+                top_k=self.layers_config.l4_memory.top_k,
+                min_similarity=self.layers_config.l4_memory.min_similarity,
+                current_tick=self._memory_offset + tick,
+                encoder_version=ENCODER_VERSION,
+            )
 
     def current_availability(self) -> dict[str, Any]:
         health_map = {aid: st.health for aid, st in self.assets.items()}
@@ -349,6 +363,7 @@ class SimulationEngine:
                 detection_threshold=self.layers_config.l3_detection.threshold,
                 memory_result=mem_res if self.layers_config.l4_memory.enabled else None,
                 focus_asset_id=focus_id,
+                proactive_restore=self.layers_config.l5_decision.proactive_restore,
             )
 
         target_asset = self.assets[proposal.asset_id]

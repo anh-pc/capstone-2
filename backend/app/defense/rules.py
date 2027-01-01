@@ -35,6 +35,7 @@ def propose_rules_action(
     detection_threshold: float,
     memory_result: MemoryQueryResult | None = None,
     focus_asset_id: str | None = None,
+    proactive_restore: bool = False,
 ) -> BlueProposal:
     """
     Deterministic baseline rule policy (Condition A / fallback when PPO is untrained).
@@ -79,9 +80,31 @@ def propose_rules_action(
                 memory_influence=top_match.to_dict(),
             )
 
-    # 4. Pure static rule thresholds
+    # 4. Pure static rule thresholds (with optional P2 proactive RESTORE on quiet degraded assets)
     score = target.anomaly_score
     if score < detection_threshold:
+        if proactive_restore:
+            quiet_degraded = [
+                st
+                for st in assets.values()
+                if not st.is_isolated(tick)
+                and not st.is_restricted(tick)
+                and st.anomaly_score < detection_threshold * 0.5
+                and max(st.priv_anomaly, st.error_rate) < 0.15
+                and st.health < 0.85
+            ]
+            if quiet_degraded:
+                best = min(quiet_degraded, key=lambda s: (s.health, s.asset_id))
+                return BlueProposal(
+                    asset_id=best.asset_id,
+                    action=ActionType.RESTORE,
+                    confidence=0.80,
+                    source=DecisionSource.RULES,
+                    reason=(
+                        f"Tài sản {best.asset_id} đã yên tĩnh nhưng sức khỏe suy giảm "
+                        f"({best.health:.2f} < 0.85), chủ động đề xuất RESTORE (P2)."
+                    ),
+                )
         return BlueProposal(
             asset_id=target.asset_id,
             action=ActionType.MONITOR,

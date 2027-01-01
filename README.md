@@ -85,12 +85,16 @@ uv run python -m app.cli train --profile smoke
 Set-Location ..
 powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1
 
-# Chạy thực nghiệm luận án (abc / arch / forgetting)
+# Chạy thực nghiệm luận án (abc / arch / forgetting / pareto) và kiểm toán/nạp artifact v2
 Set-Location backend
 uv run python -m app.experiments.runner --profile smoke --suite abc
 uv run python -m app.experiments.runner --profile research --suite abc
 uv run python -m app.experiments.runner --profile research --suite arch
 uv run python -m app.experiments.runner --profile smoke --suite forgetting
+uv run python -m app.cli experiment --suite pareto --profile smoke
+uv run python -m app.experiments.pareto_audit --profile research
+uv run python -m app.cli verify-artifacts --require-v2
+uv run python -m app.cli import-artifact --dir ..\artifacts\experiments\<exp_id>
 ```
 
 ---

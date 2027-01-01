@@ -16,6 +16,7 @@ export const TrainingPage: React.FC = () => {
   const [seed, setSeed] = useState(42);
   const [timesteps, setTimesteps] = useState(512);
   const [useMemory, setUseMemory] = useState(true);
+  const [imitateRecover, setImitateRecover] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [pending, setPending] = useState<{ id: string; action: 'promote' | 'rollback' } | null>(null);
@@ -69,6 +70,7 @@ export const TrainingPage: React.FC = () => {
           seed: Number(seed),
           total_timesteps: Number(timesteps),
           use_memory: useMemory,
+          ...(imitateRecover ? { imitate_rank: true, imitate_recover: true } : {}),
         }),
       });
       setNotice(`Đã khởi chạy tiến trình huấn luyện ${created.id.slice(0, 8)} ngoài luồng HTTP.`);
@@ -151,9 +153,13 @@ export const TrainingPage: React.FC = () => {
                   <input type="number" min={256} max={50000} className="input" value={timesteps} onChange={(e) => setTimesteps(Number(e.target.value))} />
                 </div>
               </div>
-              <label className="row" style={{ marginBottom: 10, fontSize: 13 }}>
+              <label className="row" style={{ marginBottom: 8, fontSize: 13 }}>
                 <input type="checkbox" checked={useMemory} onChange={(e) => setUseMemory(e.target.checked)} />
                 Bật bộ nhớ miễn dịch khi huấn luyện (Condition C)
+              </label>
+              <label className="row" style={{ marginBottom: 10, fontSize: 13 }}>
+                <input type="checkbox" checked={imitateRecover} onChange={(e) => setImitateRecover(e.target.checked)} />
+                Khởi tạo ấm Rank + Phục hồi RESTORE (P2)
               </label>
               <button type="submit" className="btn btn-primary">Bắt đầu huấn luyện PPO</button>
             </form>

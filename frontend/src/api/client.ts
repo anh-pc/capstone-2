@@ -75,6 +75,10 @@ export async function apiRequest<T>(
   return (await res.text()) as unknown as T;
 }
 
+export async function apiRequestText(path: string, options: RequestInit = {}): Promise<string> {
+  return apiRequest<string>(path, options);
+}
+
 export async function downloadTextFile(path: string, filename: string): Promise<void> {
   const text = await apiRequest<string>(path);
   const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });

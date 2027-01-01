@@ -339,16 +339,21 @@ export const TopologyPage: React.FC = () => {
         </div>
       </div>
 
-      {data && (
+      {data && (() => {
+        const dbDeps = data.l7_services.filter(
+          (s) => s.entry_asset_id === 'db-01' || s.dependencies.some((d) => d.source === 'db-01' || d.target === 'db-01'),
+        );
+        const dbWeightPct = Math.round(dbDeps.reduce((acc, s) => acc + s.weight, 0) * 100);
+        const dbServiceLabels = dbDeps.map((s) => `${s.name} (${Math.round(s.weight * 100)}%)`).join(' + ') || 'không có';
+        return (
         <div className="card" style={{ marginTop: 12 }}>
-          <h3 style={{ marginTop: 0 }}>Phân rã trần khả dụng dịch vụ L7 (Simulation / Mô phỏng)</h3>
+          <h3 style={{ marginTop: 0 }}>Phân rã trần khả dụng dịch vụ L7 (Simulation / Mô phỏng · {data.domain_name})</h3>
           <p style={{ fontSize: 12, color: '#94a3b8', marginTop: 0 }}>
             Chỉ số khả dụng L7 là tổng trọng số sức chứa các dịch vụ phụ thuộc trong đồ thị NetworkX logic (không phải đo
-            lưu lượng gói tin thật). Ba nút lõi <code>api-01</code>, <code>db-01</code> và <code>file-01</code> nằm trên
-            chuỗi phụ thuộc của cả <strong>Portal (50%)</strong> và <strong>Core API (30%)</strong> — chiếm{' '}
-            <strong>80%</strong> tổng trọng số khả dụng; vì vậy mọi hành động <code>RESTRICT_TEMP</code> /{' '}
-            <code>ISOLATE_LOGICAL</code> hoặc suy giảm health kéo dài trên cụm lõi sẽ đẩy trần khả dụng xuống dưới ngưỡng
-            cổng <code>0.65</code>.
+            lưu lượng gói tin thật). Trong topology hiện hành (<code>{data.domain_name}</code>), tài sản trọng yếu{' '}
+            <code>db-01</code> ảnh hưởng trực tiếp tới <strong>{dbServiceLabels}</strong> — chiếm{' '}
+            <strong>{dbWeightPct}%</strong> tổng trọng số L7 (so với 80% ở bản ghép chặt <code>cyberimmune-sim-v1</code> khi{' '}
+            <code>core_api</code> chưa tách khỏi <code>db-01</code> theo P1).
           </p>
           <div className="table-wrap">
             <table>
@@ -401,7 +406,8 @@ export const TopologyPage: React.FC = () => {
             </table>
           </div>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 };

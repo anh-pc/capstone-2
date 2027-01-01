@@ -194,10 +194,16 @@ def test_topology_simulated_disconnect_and_recovery_affects_availability() -> No
     baseline = graph.evaluate_service_availability(health_map, isolated_assets=set(), restricted_assets=set())
     assert baseline["availability"] == 1.0
 
-    # Isolating db-01 breaks portal (0.5) and core_api (0.3), leaving only soc_telemetry (0.2)
+    # On P1 decoupled default topology (cyberimmune-sim-v2): isolating db-01 breaks portal (0.5),
+    # while core_api (0.3) and soc_telemetry (0.2) stay up -> availability = 0.5
     disrupted = graph.evaluate_service_availability(health_map, isolated_assets={"db-01"}, restricted_assets=set())
-    assert disrupted["availability"] == pytest.approx(0.2, abs=1e-4)
+    assert disrupted["availability"] == pytest.approx(0.5, abs=1e-4)
     assert disrupted["services"]["portal"]["status"] == "down"
+    assert disrupted["services"]["core_api"]["status"] == "up"
+
+    # Restricting db-01 degrades only portal (0.5*0.5) -> 0.25 + 0.3 + 0.2 = 0.75
+    restricted_db = graph.evaluate_service_availability(health_map, isolated_assets=set(), restricted_assets={"db-01"})
+    assert restricted_db["availability"] == pytest.approx(0.75, abs=1e-4)
 
     # Restricting api-01 halves capacity of portal & core_api -> 0.5*0.5 + 0.3*0.5 + 0.2*1.0 = 0.6
     restricted = graph.evaluate_service_availability(health_map, isolated_assets=set(), restricted_assets={"api-01"})
@@ -206,3 +212,13 @@ def test_topology_simulated_disconnect_and_recovery_affects_availability() -> No
     # Restoring brings availability back to 1.0
     recovered = graph.evaluate_service_availability(health_map, isolated_assets=set(), restricted_assets=set())
     assert recovered["availability"] == 1.0
+
+    # Historical coupled topology (legacy_coupled_v1.yaml) keeps exact v1 math: isolating db-01 -> 0.2
+    with (CONFIGS_ROOT / "network" / "legacy_coupled_v1.yaml").open("r", encoding="utf-8") as fh:
+        legacy_topo = NetworkTopologyConfig.model_validate(yaml.safe_load(fh))
+    legacy_graph = TopologyGraph(legacy_topo)
+    legacy_disrupted = legacy_graph.evaluate_service_availability(
+        health_map, isolated_assets={"db-01"}, restricted_assets=set()
+    )
+    assert legacy_disrupted["availability"] == pytest.approx(0.2, abs=1e-4)
+    assert legacy_disrupted["services"]["core_api"]["status"] == "down"

@@ -165,10 +165,15 @@ def run_training_job_sync(
         cb = _DBProgressCallback(job_id=job_id, session_factory=session_factory)
         model = build_ppo_model(effective_cfg, env, verbose=0)
         t0 = time.perf_counter()
-        if effective_cfg.imitate_rank:
+        if effective_cfg.imitate_rank or effective_cfg.imitate_recover:
             from app.policy.imitation import imitate_rank
 
-            imitate_rank(model, env, should_stop=lambda: not cb._flush_progress())
+            imitate_rank(
+                model,
+                env,
+                should_stop=lambda: not cb._flush_progress(),
+                recover=bool(effective_cfg.imitate_recover),
+            )
             with session_factory() as db:
                 job = db.get(TrainingJob, job_id)
                 if job is not None and job.cancel_requested:
@@ -345,6 +350,8 @@ class TrainingManager:
         total_timesteps: int | None,
         created_by: str,
         model_config_override: dict[str, Any] | None = None,
+        imitate_rank: bool | None = None,
+        imitate_recover: bool | None = None,
         run_sync: bool = False,
     ) -> TrainingJob:
         if self.has_running_job(db):
@@ -358,6 +365,13 @@ class TrainingManager:
                 m_cfg = ModelInnerConfig()
             else:
                 m_cfg = ModelLayerConfig.model_validate(active_m.payload).model
+
+        if imitate_recover:
+            m_cfg = m_cfg.model_copy(update={"imitate_rank": True, "imitate_recover": True})
+        elif imitate_recover is False:
+            m_cfg = m_cfg.model_copy(update={"imitate_recover": False})
+        if imitate_rank is not None:
+            m_cfg = m_cfg.model_copy(update={"imitate_rank": bool(imitate_rank)})
 
         if total_timesteps is not None:
             steps = total_timesteps

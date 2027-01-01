@@ -380,8 +380,13 @@ export const LayersPage: React.FC = () => {
               </div>
               <div className="field">
                 <label>L4 Ngưỡng cosine (0.1–0.99)</label>
-                <input type="number" step="0.01" className="input" value={draftPayload.l4_memory?.min_similarity ?? 0.72}
+                <input type="number" step="0.01" className="input" value={draftPayload.l4_memory?.min_similarity ?? 0.92}
                   onChange={(e) => setDraftPayload({ ...draftPayload, l4_memory: { ...draftPayload.l4_memory, min_similarity: Number(e.target.value) } })} />
+              </div>
+              <div className="field">
+                <label>L4 Ngưỡng bất thường truy xuất (0–0.99)</label>
+                <input type="number" step="0.05" min={0} max={0.99} className="input" value={draftPayload.l4_memory?.min_anomaly_for_query ?? 0.35}
+                  onChange={(e) => setDraftPayload({ ...draftPayload, l4_memory: { ...draftPayload.l4_memory, min_anomaly_for_query: Number(e.target.value) } })} />
               </div>
               <div className="field">
                 <label>L5 Chế độ Blue (rules / ppo)</label>
@@ -390,6 +395,21 @@ export const LayersPage: React.FC = () => {
                   <option value="rules">rules (Baseline luật tĩnh)</option>
                   <option value="ppo">ppo (Học tăng cường)</option>
                 </select>
+              </div>
+              <div className="field">
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={draftPayload.l5_decision?.proactive_restore ?? true}
+                    onChange={(e) =>
+                      setDraftPayload({
+                        ...draftPayload,
+                        l5_decision: { ...draftPayload.l5_decision, proactive_restore: e.target.checked },
+                      })
+                    }
+                  />{' '}
+                  L5 Chủ động phục hồi RESTORE (P2)
+                </label>
               </div>
               <div className="field">
                 <label>L6 Ngưỡng yêu cầu duyệt (0.1–0.99)</label>
@@ -491,9 +511,12 @@ export const LayersPage: React.FC = () => {
               </div>
               <div className="field">
                 <label><input type="checkbox" checked={draftPayload.model.imitate_rank ?? false}
-                  onChange={e => setDraftPayload({ ...draftPayload, model: { ...draftPayload.model, imitate_rank: e.target.checked } })} />
+                  onChange={e => setDraftPayload({ ...draftPayload, model: { ...draftPayload.model, imitate_rank: e.target.checked, ...(e.target.checked ? {} : { imitate_recover: false }) } })} />
                   {' '}Học trước từ Rank</label>
-                <small>Thêm 40 lượt mô phỏng trên tập train trước khi học PPO. Tăng thời gian huấn luyện.</small>
+                <label style={{ display: 'block', marginTop: 4 }}><input type="checkbox" checked={draftPayload.model.imitate_recover ?? false}
+                  onChange={e => setDraftPayload({ ...draftPayload, model: { ...draftPayload.model, imitate_recover: e.target.checked, ...(e.target.checked ? { imitate_rank: true } : {}) } })} />
+                  {' '}Kèm phục hồi RESTORE (imitate_recover · P2)</label>
+                <small>Thêm 40 lượt mô phỏng trên tập train kèm hiệu chuẩn Critic trước khi học PPO.</small>
               </div>
               <div className="field">
                 <label>ent_coef (0 ≤ ent ≤ 1)</label>

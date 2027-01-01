@@ -36,6 +36,10 @@ class ModelInnerConfig(BaseModel):
         description="Tốc độ học (learning_rate > 0)",
     )
     imitate_rank: bool = Field(default=False, description="Học trước từ luật Rank trên tập train")
+    imitate_recover: bool = Field(
+        default=False,
+        description="Khởi tạo ấm giáo viên Rank kèm chủ động phục hồi RESTORE tài sản suy giảm yên tĩnh (P2)",
+    )
     ent_coef: float = Field(
         default=0.0, ge=0.0, le=1.0, allow_inf_nan=False,
         description="Hệ số entropy của PPO khi huấn luyện",

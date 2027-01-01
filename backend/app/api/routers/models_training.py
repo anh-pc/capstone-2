@@ -142,6 +142,8 @@ def create_training_job(
             use_memory=body.use_memory,
             total_timesteps=body.total_timesteps,
             created_by=user.username,
+            imitate_rank=body.imitate_rank,
+            imitate_recover=body.imitate_recover,
             run_sync=False,
         )
     except RuntimeError as exc:

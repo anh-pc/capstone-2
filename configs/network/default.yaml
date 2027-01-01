@@ -1,4 +1,4 @@
-domain_name: cyberimmune-sim-v1
+domain_name: cyberimmune-sim-v2
 zones:
   - id: user
     name: Vùng Người dùng
@@ -143,8 +143,6 @@ l7_services:
     entry_asset_id: api-01
     weight: 0.3
     dependencies:
-      - source: api-01
-        target: db-01
       - source: api-01
         target: file-01
   - id: soc_telemetry

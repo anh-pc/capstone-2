@@ -18,14 +18,16 @@
 - **Git commit nền:** `67e9728` | **Thời điểm (UTC):** `2026-12-27T16:21:34Z`
 - **Máy thực nghiệm:** Windows 10 (Python `3.11.15`, PyTorch `2.16.0`, SB3 `2.9.2`, NetworkX `3.6.1`, CPU 4 nhân vật lý / 8 luồng, RAM `24.310,8 MB`, `torch_num_threads = 2`)
 - **Cấu hình thí nghiệm:** `profile = research`, `seeds = [101, 202, 303, 404, 505]`, `train_timesteps = 8192`, `validation_episodes_per_seed = 20` (tổng 100 episode validation / ứng viên)
-- **Lệnh tái lập offline trên CPU:**
+- **Lệnh tái lập offline trên CPU & nạp vào giao diện Thí nghiệm:**
   ```powershell
   Set-Location backend
   $env:AI_ENABLED = "false"
   $env:AI_PROVIDER = "mock"
   uv run --offline python -m app.experiments.pareto_audit --profile research
   uv run --offline python -m app.cli verify-artifacts --dir ..\artifacts\experiments\pareto-research-20261227T161723Z-12d7e6 --require-v2
+  uv run --offline python -m app.cli import-artifact --dir ..\artifacts\experiments\pareto-research-20261227T161723Z-12d7e6
   ```
+  Sau khi nạp (hoặc tự động khi chạy `pareto_audit` mà không truyền `--no-persist`, hoặc tự động qua `scripts\demo.ps1`), mở trang **Thí nghiệm** trên UI và chọn mục `PARETO_AUDIT` để xem trực tiếp bảng counterfactual, bảng Pareto ghép cặp, phán quyết `H1`, bảng bộ nhớ 3 tỷ lệ và hai biểu đồ SVG.
 
 ---
 
@@ -39,8 +41,10 @@ Chạy trên cùng tập `20` validation episode (block seed đầu tiên, `spli
 | `cf_rules_default` | 0.1266 | **0.5246** | 0.5047 | 0.0000 | 0.3661 | 0.4719 | 15 / 5 | Không | Luật tĩnh `A_rules` cắt được gần một nửa bỏ sót nhưng `RESTRICT_TEMP` 3 tick trên `api-01` (12,92%) và `db-01` (9,93%) cộng với không chủ động `RESTORE` khiến khả dụng thấp hơn cả thụ động. |
 | `cf_rank_default` | 0.1884 | **0.5230** | 0.3921 | 0.0000 | 0.3636 | 0.4706 | 15 / 5 | Không | `SignalPolicy(ranked=True, recover=False)` vượt rõ `min_f1 >= 0.15` nhưng vẫn kẹt khả dụng ở `0.5230`. |
 | `cf_rank_recover` | 0.1810 | **0.6366** | 0.4053 | 0.0000 | 0.5267 | 0.5775 | 15 / 5 | Không | Chỉ thêm hành động phục hồi `RESTORE` trên tài sản yên tĩnh bị suy giảm đã nâng khả dụng thêm **+0.1136** (`0.5230 → 0.6366`, sát ngưỡng `0.65`, còn thiếu `0.0134`). |
-| `cf_short_restriction` | 0.1881 | **0.6401** | 0.3921 | 0.0000 | 0.5294 | 0.5847 | 15 / 5 | Không | Rút ngắn `restrict_duration_ticks` từ 3 → 1 tick kèm phục hồi nâng khả dụng lên `0.6401`, vẫn còn dưới `0.65` trên topology ghép chặt mặc định. |
+| `cf_short_restriction` | 0.1881 | **0.6401** | 0.3921 | 0.0000 | 0.5294 | 0.5847 | 15 / 5 | Không | Rút ngắn thời lượng phản ứng L7 (`isolation 6→2 tick`, `restrict 3→1 tick`) kèm `Rank + Recover` nâng khả dụng lên `0.6401`, vẫn còn dưới `0.65` trên topology ghép chặt mặc định. |
 | `cf_decoupled_core_api` | 0.1792 | **0.6586** | 0.4097 | 0.0000 | 0.5267 | 0.6506 | 15 / 5 | **Đạt** | Tách `core_api` (0,30) khỏi phụ thuộc trực tiếp vào `db-01` giúp khả dụng vượt cổng lên **0.6586 >= 0.65** trong khi giữ `F1 = 0.1792 >= 0.15` và giữ nguyên cổng AC20. |
+
+> **Đính chính mô tả artifact lịch sử (`pareto-research-20261227T161723Z-12d7e6`):** Chuỗi mô tả `cf_short_restriction` trong `summary.json` của lần chạy trước ghi ngắn gọn `"restrict=1 tick thay vì 3"`, trong khi mã thực thi đặt `isolation_duration_ticks = 2` (mặc định `6`) nên đồng thời rút ngắn cả thời lượng cô lập `6→2` tick và hạn chế `3→1` tick (`max(1, dur // 2)`). Các con số thực đo (`F1 = 0.1881`, `Availability = 0.6401`) hoàn toàn không thay đổi; mô tả trong `pareto_audit.py` đã được sửa chính xác cho các lần chạy mới.
 
 **Kết luận WP2:** Ngưỡng `min_availability = 0.65` không vượt được trên topology mặc định không phải do lỗi học đơn thuần mà là **nút thắt đồng thời giữa hành vi phục hồi (`RESTORE` đem lại `+0.1136`) và kiến trúc phụ thuộc L7 ghép chặt** (`portal` 50% + `core_api` 30% cùng phụ thuộc cụm lõi `{api-01, db-01, file-01}`).
 
@@ -93,3 +97,27 @@ Chạy trên cùng tập `20` validation episode (block seed đầu tiên, `spli
 - **`novel`:** Không đánh giá trên tập `test_novel` trong kiểm toán validation này để giữ kỷ luật chống rò rỉ tập test (`chưa đủ bằng chứng cải thiện tổng quát`).
 
 **Kết luận khoa học WP3:** Truy xuất cao (`93,87%`) và đổi đề xuất nhiều (`32,25%`) **không đồng nghĩa** với cải thiện kết quả episode (`10%` cải thiện vs `70%` suy giảm). Phép tách 3 tỷ lệ cung cấp bằng chứng định lượng rõ ràng để giữ chế độ bộ nhớ chỉ ở mức thử nghiệm/quan sát trong mô phỏng, chưa tuyên bố cải thiện tổng quát.
+
+---
+
+## 5. Đề xuất thiết kế (đã duyệt & triển khai ở đợt P1–P3 — xem [P1_P3_UPGRADE_RESULTS.md](P1_P3_UPGRADE_RESULTS.md))
+
+Các đề xuất P1–P3 dưới đây đã được người dùng duyệt và triển khai đầy đủ ở phiên bản `cyberimmune-sim-v2` (kèm lưu bản gốc `configs/network/legacy_coupled_v1.yaml` và kiểm chứng 5-seed validation + tập test khóa trong [`docs/P1_P3_UPGRADE_RESULTS.md`](P1_P3_UPGRADE_RESULTS.md)), trong khi vẫn giữ nguyên tuyệt đối ngưỡng cổng duyệt AC20 (`min_f1 = 0.15`, `min_availability = 0.65`, `max_f1_drop_vs_baseline = 0.35`):
+
+### P1. Tách phụ thuộc trực tiếp `core_api → db-01` trong mô hình topology L7
+- **Bằng chứng:** `cf_decoupled_core_api` đạt `Availability = 0.6586` (`F1 = 0.1792`, đạt AC20), nâng sức chứa `core_api` từ `0.5775 → 0.6506` trong khi giữ nguyên cổng duyệt.
+- **Lợi ích:** Phản ánh kiến trúc thực tế hơn (API đọc cache/read-replica thay vì cùng chết dây chuyền 80% trọng số với `portal` mỗi khi `db-01` bị hạn chế hoặc suy giảm) và mở vùng khả thi thực sự cho chính sách Blue.
+- **Rủi ro & nguyên tắc:** Đây là thay đổi **mô hình hệ thống mô phỏng**, không phải tinh chỉnh thuật toán để vượt cổng — nếu áp dụng phải ghi phiên bản cấu hình `network` mới rõ ràng, không so sánh gộp với số liệu cũ trên topology ghép chặt.
+- **Cách kiểm chứng nếu được duyệt:** Đăng ký trước giả thuyết trên `validation` (5 seed × 20 ep) với `ppo_warm_recover_H1`, xác nhận số checkpoint vượt AC20 thực tế, sau đó mở khóa đánh giá **một lần duy nhất** trên `test_known_variant` và `test_novel`.
+
+### P2. Bật hành vi phục hồi `RESTORE` trong chính sách mặc định / warm-start recover
+- **Bằng chứng:** `cf_rank_recover` tăng khả dụng `+0.1136` (`0.5230 → 0.6366`) so với `cf_rank_default`; trên PPO 5-seed, `ppo_warm_recover_H1` tăng khả dụng `+0.0435 ± 0.0354` (CI 95% `[+0.0134, +0.0736]`, dương trên `5/5` seed) và giảm FPR `-0.0008` mà vẫn giữ `5/5` seed đạt `min_f1 >= 0.15`.
+- **Lợi ích:** Rút ngắn thời gian dịch vụ nằm trong trạng thái suy giảm sau khi sự cố đã dịu, cải thiện rõ khả dụng mà không đánh đổi đáng kể khả năng phát hiện.
+- **Rủi ro:** Tăng chi phí hành động (`51.32 → 58.80`, `+7.48`) và nếu phục hồi quá sớm trong kịch bản kéo dài có thể tăng nhẹ `miss_rate` (`+0.0222`).
+- **Cách kiểm chứng nếu được duyệt:** Đăng ký trước cấu hình `imitate_recover=True` hoặc bật chế độ `recover` có kiểm soát ở L5 trên `validation` 5-seed, so sánh ghép cặp chi phí/F1/Availability rồi khóa một lần kiểm thử cuối trên tập `test`.
+
+### P3. Siết ngưỡng `min_similarity` mặc định (`0.72 → 0.92`) hoặc chặn đổi đề xuất trên `benign_only`
+- **Bằng chứng:** Tại mặc định `top_k = 3, min_similarity = 0.72`, phân tầng `benign_only` bị đổi đề xuất tới `44,55%` (`147/330` tick), kéo theo `106` cảnh báo sai mới và `128` lần leo thang gián đoạn. Siết lên `0.92` cắt `false_alarm_introduced` `106 → 3` (-97,2%), `disruption_escalated` `128 → 6` (-95,3%) và hạ `outcome_degraded_rate` `70% → 40%`.
+- **Lợi ích:** Giảm mạnh nhiễu và gián đoạn ngoài ý muốn do bộ nhớ miễn dịch gây ra trên các tick bình thường.
+- **Rủi ro:** `outcome_improved_rate` vẫn dừng ở `10,0%` và `ΔReward/ep` vẫn âm (`-1.0765`), tức là siết ngưỡng chỉ giảm tác hại chứ chưa tạo bằng chứng lợi ích ròng dương; đồng thời làm giảm độ phủ truy xuất trên biến thể gần (`93,87% → 49,91%`).
+- **Cách kiểm chứng nếu được duyệt:** Thử nghiệm đăng ký trước trên `validation` 5-seed (kết hợp ngưỡng `0.92` với điều kiện chỉ kích hoạt khi tín hiệu bất thường vượt ngưỡng nền), báo cáo đủ cả 3 tỷ lệ độc lập rồi chạy một lần duy nhất trên tập `test` đã khóa.

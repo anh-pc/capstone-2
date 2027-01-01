@@ -62,7 +62,7 @@ class NetworkTopologyConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     domain_name: str = Field(
-        default="cyberimmune-sim-v1",
+        default="cyberimmune-sim-v2",
         min_length=1,
         max_length=128,
         description="Tên miền topology logic (chỉ mô phỏng)",

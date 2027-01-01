@@ -11,11 +11,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 
 from app.api.security import hash_password
-from app.domain.enums import ConfigKind, Role, RunStatus
+from app.domain.enums import ConfigKind, ConfigStatus, DecisionSource, Role, RunStatus
 from app.experiments.metrics import evaluate_policy_on_episodes
+from app.experiments.pareto_audit import run_pareto_audit
 from app.experiments.provenance import (
     compute_config_hashes,
     sha256_file,
@@ -30,9 +31,16 @@ from app.experiments.runner import (
 )
 from app.layers.schemas import SystemLayersConfig
 from app.memory.bank import MemoryBank
-from app.persistence.config_service import get_active_config, snapshot_active_configs
+from app.persistence.audit import record_audit
+from app.persistence.config_service import (
+    canonicalize_payload,
+    get_active_config,
+    snapshot_active_configs,
+    sync_network_tables_from_config,
+    validate_config_payload,
+)
 from app.persistence.db import Base, get_engine, get_session_factory
-from app.persistence.models import ModelCheckpoint, Run, User
+from app.persistence.models import ConfigVersion, ModelCheckpoint, Run, User
 from app.persistence.seed import seed_database
 from app.policy.promotion import (
     DEFAULT_PROMOTION_CRITERIA,
@@ -110,6 +118,8 @@ def cmd_train(args: argparse.Namespace) -> None:
             use_memory=(not args.no_memory),
             total_timesteps=args.timesteps,
             created_by="cli",
+            imitate_rank=True if getattr(args, "imitate_rank", False) else None,
+            imitate_recover=True if getattr(args, "imitate_recover", False) else None,
             run_sync=True,
         )
         print(
@@ -189,19 +199,77 @@ def cmd_experiment(args: argparse.Namespace) -> None:
             train_timesteps_override=args.timesteps,
             eval_episodes_override=args.eval_episodes,
         )
+        db_suite = "abc"
     elif args.suite == "arch":
         res = run_arch_suite(
             profile_name=args.profile,
             train_timesteps_override=args.timesteps,
             eval_episodes_override=args.eval_episodes,
         )
+        db_suite = "arch"
+    elif args.suite == "pareto":
+        res = run_pareto_audit(
+            profile_name=args.profile,
+            train_timesteps_override=args.timesteps,
+            eval_episodes_override=args.eval_episodes,
+        )
+        db_suite = "pareto_audit"
+    elif args.suite == "p1_p3":
+        from app.experiments.p1_p3_study import run_p1_p3_study
+
+        res = run_p1_p3_study(
+            profile_name=args.profile,
+            train_timesteps_override=args.timesteps,
+            eval_episodes_override=args.eval_episodes,
+        )
+        db_suite = "p1_p3_upgrade"
     else:
         res = run_forgetting_suite(
             profile_name=args.profile,
             train_timesteps_override=args.timesteps,
         )
-    persist_experiment_summary(res, suite=args.suite, profile=args.profile, created_by="cli")
+        db_suite = "forgetting"
+    persist_experiment_summary(res, suite=db_suite, profile=args.profile, created_by="cli")
     print(json.dumps(res, indent=2, ensure_ascii=False))
+
+
+def cmd_import_artifact(args: argparse.Namespace) -> None:
+    """Verify a cyberimmune-exp-v2 artifact directory and persist it into the DB."""
+    target = Path(args.dir).resolve()
+    audit = verify_experiment_artifact(target, require_v2=True)
+    if not audit["passed"]:
+        print(
+            json.dumps(
+                {"status": "rejected", "mode_label": "Simulation / Mô phỏng", "audit": audit},
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+        sys.exit(1)
+    summary = json.loads((target / "summary.json").read_text(encoding="utf-8"))
+    summary.setdefault("artifact_dir", str(target))
+    db_suite = str(summary["suite"])
+    profile = str(summary["profile"])
+    persist_experiment_summary(
+        summary,
+        suite=db_suite,
+        profile=profile,
+        created_by=str(args.created_by),
+    )
+    print(
+        json.dumps(
+            {
+                "status": "imported",
+                "mode_label": "Simulation / Mô phỏng",
+                "exp_id": str(summary["exp_id"]),
+                "suite": db_suite,
+                "profile": profile,
+                "artifact_dir": str(target),
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+    )
 
 
 def _resolve_sqlite_path() -> Path:
@@ -389,6 +457,29 @@ def cmd_seed_demo(_args: argparse.Namespace) -> None:
             eval_episodes_override=2,
         )
         persist_experiment_summary(abc, suite="abc", profile="smoke", created_by="demo_analyst", db=db)
+
+        demo_pareto_exp_id: str | None = None
+        exp_root = get_settings().experiments_dir
+        if exp_root.is_dir():
+            pareto_candidates = sorted(
+                [p for p in exp_root.iterdir() if p.is_dir() and p.name.startswith("pareto-research-")],
+                key=lambda p: p.stat().st_mtime,
+                reverse=True,
+            )
+            for cand in pareto_candidates:
+                if verify_experiment_artifact(cand, require_v2=True)["passed"]:
+                    p_sum = json.loads((cand / "summary.json").read_text(encoding="utf-8"))
+                    p_sum.setdefault("artifact_dir", str(cand.resolve()))
+                    persist_experiment_summary(
+                        p_sum,
+                        suite=str(p_sum["suite"]),
+                        profile=str(p_sum["profile"]),
+                        created_by="demo_analyst",
+                        db=db,
+                    )
+                    demo_pareto_exp_id = str(p_sum["exp_id"])
+                    break
+
         print(
             json.dumps(
                 {
@@ -397,11 +488,94 @@ def cmd_seed_demo(_args: argparse.Namespace) -> None:
                     "demo_run_id": demo_run.id,
                     "demo_model_id": job.model_id,
                     "demo_abc_exp_id": abc["exp_id"],
+                    "demo_pareto_exp_id": demo_pareto_exp_id,
                 },
                 indent=2,
                 ensure_ascii=False,
             )
         )
+
+
+def cmd_sync_default_configs(_args: argparse.Namespace) -> None:
+    """Idempotently upgrade active DB configs to match repository P1-P3 default YAMLs with audit trail."""
+    import yaml
+
+    Base.metadata.create_all(bind=get_engine())
+    targets = (
+        (ConfigKind.NETWORK, CONFIGS_ROOT / "network" / "default.yaml"),
+        (ConfigKind.SYSTEM_LAYERS, CONFIGS_ROOT / "layers" / "default.yaml"),
+        (ConfigKind.MODEL, CONFIGS_ROOT / "models" / "base.yaml"),
+    )
+    changes: dict[str, dict[str, Any]] = {}
+    with get_session_factory()() as db:
+        seed_database(db)
+        now = datetime.now(UTC)
+        for kind, yaml_path in targets:
+            with yaml_path.open("r", encoding="utf-8") as fh:
+                raw = yaml.safe_load(fh)
+            validated = validate_config_payload(kind, raw)
+            canonical, new_sha = canonicalize_payload(validated)
+            active = get_active_config(db, kind)
+            if active is not None and active.sha256 == new_sha:
+                changes[kind.value] = {
+                    "action": "unchanged",
+                    "version": active.version,
+                    "sha256": active.sha256,
+                }
+                continue
+            prev_ver = active.version if active is not None else None
+            prev_sha = active.sha256 if active is not None else None
+            if active is not None:
+                active.status = ConfigStatus.SUPERSEDED.value
+            max_ver = db.execute(
+                select(func.max(ConfigVersion.version)).where(ConfigVersion.kind == kind.value)
+            ).scalar_one()
+            next_ver = int(max_ver or 0) + 1
+            row = ConfigVersion(
+                kind=kind.value,
+                version=next_ver,
+                status=ConfigStatus.ACTIVE.value,
+                payload=validated,
+                canonical_json=canonical,
+                sha256=new_sha,
+                author="system",
+                approver="system",
+                reason=f"Đồng bộ cấu hình mặc định P1–P3 từ {yaml_path.name}",
+                parent_version=prev_ver,
+                created_at=now,
+                approved_at=now,
+                activated_at=now,
+            )
+            db.add(row)
+            db.flush()
+            if kind == ConfigKind.NETWORK:
+                sync_network_tables_from_config(db, validated)
+            record_audit(
+                db,
+                actor="system",
+                action_type="config.sync_defaults",
+                resource_type=kind.value,
+                resource_id=row.id,
+                decision_source=DecisionSource.SYSTEM.value,
+                reason=f"Đồng bộ cấu hình mặc định P1–P3 từ {yaml_path.name}",
+                before_state={"version": prev_ver, "sha256": prev_sha},
+                after_state={"version": next_ver, "sha256": new_sha},
+                trace_id=f"sync-defaults-{kind.value}-v{next_ver}",
+            )
+            changes[kind.value] = {
+                "action": "upgraded",
+                "from_version": prev_ver,
+                "version": next_ver,
+                "sha256": new_sha,
+            }
+        db.commit()
+    print(
+        json.dumps(
+            {"status": "synced", "mode_label": "Simulation / Mô phỏng", "configs": changes},
+            indent=2,
+            ensure_ascii=False,
+        )
+    )
 
 
 def main() -> None:
@@ -424,6 +598,8 @@ def main() -> None:
     p_train.add_argument("--seed", type=int, default=42)
     p_train.add_argument("--timesteps", type=int, default=None)
     p_train.add_argument("--no-memory", action="store_true")
+    p_train.add_argument("--imitate-rank", action="store_true", help="Warm-start PPO from SignalPolicy(ranked=True)")
+    p_train.add_argument("--imitate-recover", action="store_true", help="Warm-start PPO from SignalPolicy(ranked=True, recover=True) (P2)")
     p_train.set_defaults(func=cmd_train)
 
     p_eval = sub.add_parser("eval", help="Run standalone evaluation episodes (e.g. 1000 episodes benchmark)")
@@ -435,12 +611,20 @@ def main() -> None:
     p_eval.add_argument("--max-ticks", type=int, default=25)
     p_eval.set_defaults(func=cmd_eval)
 
-    p_exp = sub.add_parser("experiment", help="Run thesis experiment suites (abc, arch, forgetting)")
-    p_exp.add_argument("--suite", choices=["abc", "arch", "forgetting"], default="abc")
+    p_exp = sub.add_parser("experiment", help="Run thesis experiment suites (abc, arch, forgetting, pareto, p1_p3)")
+    p_exp.add_argument("--suite", choices=["abc", "arch", "forgetting", "pareto", "p1_p3"], default="abc")
     p_exp.add_argument("--profile", choices=["smoke", "research"], default="smoke")
     p_exp.add_argument("--timesteps", type=int, default=None)
     p_exp.add_argument("--eval-episodes", type=int, default=None)
     p_exp.set_defaults(func=cmd_experiment)
+
+    p_sync = sub.add_parser("sync-default-configs", help="Idempotently upgrade active DB configs to P1-P3 default YAMLs")
+    p_sync.set_defaults(func=cmd_sync_default_configs)
+
+    p_imp = sub.add_parser("import-artifact", help="Verify a v2 experiment artifact directory and import it into DB")
+    p_imp.add_argument("--dir", required=True, help="Path to the experiment artifact directory")
+    p_imp.add_argument("--created-by", default="cli", help="Actor label recorded on ExperimentRun")
+    p_imp.set_defaults(func=cmd_import_artifact)
 
     p_doc = sub.add_parser("doctor", help="Verify local DB, configs, checkpoints, and storage readiness")
     p_doc.set_defaults(func=cmd_doctor)

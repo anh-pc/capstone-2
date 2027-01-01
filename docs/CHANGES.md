@@ -1,5 +1,60 @@
 # Danh sách file đã thêm/sửa (CHANGES)
 
+## 02/01/2027 · Simulation / Mô phỏng · Triển khai P1–P3, Hiệu chuẩn Warm-Start & Kiểm chứng 5-Seed Validation + Locked Test
+
+### Cấu hình mặc định & Bảo toàn lịch sử
+- `configs/network/legacy_coupled_v1.yaml` — Lưu giữ nguyên bản topology ghép chặt `cyberimmune-sim-v1` (có phụ thuộc `core_api → db-01`) để tái lập đối chứng.
+- `configs/network/default.yaml` — Nâng cấp P1 lên `domain_name: cyberimmune-sim-v2` (tách `core_api` khỏi phụ thuộc trực tiếp `db-01`, giữ `portal 50%` phụ thuộc `db-01`).
+- `configs/layers/default.yaml` — Nâng cấp P3 (`min_similarity: 0.92`, `min_anomaly_for_query: 0.35`) và P2 (`proactive_restore: true`).
+- `configs/models/{small,base,deep}.yaml` — Bổ sung trường `imitate_recover: false` giữ nguyên chế độ khởi đầu lạnh cho các bộ thí nghiệm đối chứng.
+
+### Backend – P1/P2/P3 Core, Hiệu chuẩn Warm-Start, CLI & Nghiên cứu
+- `backend/app/simulation/topology.py` — Cập nhật `domain_name` mặc định thành `cyberimmune-sim-v2`.
+- `backend/app/layers/schemas.py` — Cập nhật `L4MemoryConfig` (`min_similarity=0.92`, thêm `min_anomaly_for_query=0.35`) và `L5DecisionConfig` (thêm `proactive_restore=True`).
+- `backend/app/simulation/engine.py` — Triển khai bộ lọc P3 bỏ qua truy xuất L4 khi `focus_asset.anomaly_score < min_anomaly_for_query`, và truyền `proactive_restore` tới `propose_rules_action`.
+- `backend/app/defense/rules.py` — Bổ sung P2 `proactive_restore` chủ động đề xuất `RESTORE` cho tài sản tự do, yên tĩnh bị suy giảm (`health < 0.85`) khi không có cảnh báo khẩn.
+- `backend/app/policy/imitation.py` — Sửa thiếu `reward_weights` trong rollout giáo viên, hiệu chuẩn Critic bằng discounted Monte-Carlo returns `G_t` và hiệu chuẩn cột đầu vào bộ nhớ `obs[74:96]` bằng scratch `MemoryBank`.
+- `backend/app/policy/model_config.py`, `backend/app/domain/schemas.py`, `backend/app/policy/training_worker.py`, `backend/app/api/routers/models_training.py`, `backend/app/ai/research.py` — Kết nối đầy đủ `imitate_recover` qua schema, worker, REST API và báo cáo AI nghiên cứu.
+- `backend/app/experiments/provenance.py`, `backend/app/experiments/pareto_audit.py`, `backend/app/experiments/runner.py` — Hash thêm `network_legacy_v1`, giữ rõ đối chứng coupled vs decoupled trong `pareto_audit`, hỗ trợ `imitate_recover` & persist `p1_p3_upgrade`.
+- `backend/app/experiments/p1_p3_study.py` — Module nghiên cứu mới chuẩn `cyberimmune-exp-v2` chạy Validation 5-seed + kiểm chứng nạp lại tất định/cổng AC20 cô lập + đánh giá một lần trên tập test khóa (`test_known_variant`, `test_novel`).
+- `backend/app/cli.py` — Thêm `--imitate-rank`, `--imitate-recover` cho `train`, `--suite p1_p3` cho `experiment`, và lệnh mới `sync-default-configs` nâng cấp idempotent DB kèm `AuditLog`.
+- `backend/pyproject.toml` — Bổ sung `filterwarnings` khử cảnh báo `StarletteDeprecationWarning` từ `fastapi.testclient` (0 cảnh báo pytest).
+- `backend/tests/integration/test_p1_p3_upgrades.py` — Thêm 5 kiểm thử tích hợp cho P1, P2, P3, `sync-default-configs` và `p1_p3_study` smoke.
+- `backend/tests/unit/test_layers_and_topology.py`, `backend/tests/integration/test_codebase_optimizations_and_rbac.py` — Kiểm chứng đồng thời cả topology mới `cyberimmune-sim-v2` và `legacy_coupled_v1.yaml`.
+
+### Frontend – Giao diện SOC P1–P3
+- `frontend/src/pages/LayersPage.tsx` — Bổ sung ô chỉnh `L4 Ngưỡng bất thường truy xuất`, checkbox `L5 Chủ động phục hồi RESTORE (P2)` và `Kèm phục hồi RESTORE (imitate_recover · P2)`.
+- `frontend/src/pages/TrainingPage.tsx` — Thêm checkbox `Khởi tạo ấm Rank + Phục hồi RESTORE (P2)` khi khởi chạy job PPO.
+- `frontend/src/pages/MemoryPage.tsx` — Cập nhật giá trị khởi tạo `min_similarity` sang `0.92`.
+- `frontend/src/pages/TopologyPage.tsx` — Tính động trọng số L7 phụ thuộc `db-01` theo `data.l7_services` và hiển thị `domain_name`.
+- `frontend/src/pages/ExperimentsPage.tsx` — Bổ sung bảng hiển thị kết quả suite `p1_p3_upgrade` theo từng split và trạng thái cổng AC20.
+
+### Tài liệu
+- `docs/P1_P3_UPGRADE_RESULTS.md` — Báo cáo đầy đủ kết quả 5-seed Validation + Locked Test (`p1p3-research-20270101T172217Z-d7d803`), so sánh bộ nhớ 3 tỷ lệ trước/sau P3 và trạng thái cổng AC20.
+- `docs/VALIDATION_PARETO_AND_CEILING.md`, `docs/DEMO.md`, `docs/STATUS.md`, `docs/AC_MATRIX.md`, `docs/CHANGES.md` — Cập nhật trạng thái đã duyệt/triển khai P1–P3, đồng bộ kịch bản demo 7 phút (`cyberimmune-sim-v2`, `min_similarity=0.92`) và kết quả kiểm chứng toàn phần (`143` pytest / `0` cảnh báo, `14` Vitest, `5` Playwright, `7` PowerShell).
+
+## 01/01/2027 · Simulation / Mô phỏng · Đưa bằng chứng Pareto/Ceiling/Memory vào DB, API và UI
+
+### Backend – Lưu/Nhập Artifact, Đa biểu đồ SVG & Sửa lỗi Validation 422
+- `backend/app/experiments/runner.py` — Bổ sung nhánh `suite == "pareto_audit"` trong `persist_experiment_summary` tính đúng `episodes_completed` theo `validation_episodes_per_seed × len(seeds) × len(pareto_summary)`.
+- `backend/app/experiments/pareto_audit.py` — Đính chính mô tả `cf_short_restriction` (`isolation 6→2 tick, restrict 3→1 tick`); thêm `--seeds`, `--no-persist` và mặc định persist vào DB ở `main()`.
+- `backend/app/cli.py` — Thêm lựa chọn `experiment --suite pareto`, lệnh mới `import-artifact --dir <path>` (chỉ nhận artifact qua `verify_experiment_artifact(require_v2=True)`) và cập nhật `cmd_seed_demo` tự động nạp `pareto-research-*` hợp lệ nếu có.
+- `backend/app/api/routers/experiments_audit_exports.py` — Cho phép `suite="pareto"` ở `POST /api/v1/experiments/run` (persist `pareto_audit`) và thêm tham số `index` (`0..9`) cho `GET /api/v1/experiments/{exp_id}/figure`.
+- `backend/app/api/errors.py` — Sửa lỗi HTTP 500 khi Pydantic v2 `@model_validator` phát sinh `ValueError` bằng `jsonable_encoder(exc.errors(), custom_encoder={Exception: str})` để trả đúng HTTP `422 VALIDATION_ERROR`.
+- `backend/tests/integration/test_pareto_persistence_and_ui_api.py` — Thêm kiểm thử tích hợp kiểm chứng `pareto_audit`, đính chính mô tả `cf_short_restriction`, `cmd_import_artifact` (nhận hợp lệ / chặn giả mạo), `GET /experiments`, `figure?index=0/1/5` và `422 VALIDATION_ERROR`.
+
+### Frontend – Hiển thị Pareto, Trần khả dụng L7 & Bộ nhớ 3 Tỷ lệ
+- `frontend/src/api/client.ts` — Bổ sung `apiRequestText` tải nội dung văn bản/SVG qua Bearer token.
+- `frontend/src/components/ParetoAuditResults.tsx` — Thành phần mới hiển thị kết quả `pareto_audit` (nhãn `Simulation / Mô phỏng`, cổng AC20 giữ nguyên, 6 counterfactual, bảng Pareto ghép cặp, phán quyết `H1` + CI 95%, bộ nhớ 3 tỷ lệ theo ngưỡng/phân tầng và 2 biểu đồ SVG tải có xác thực).
+- `frontend/src/pages/ExperimentsPage.tsx` — Bổ sung lựa chọn chạy smoke `pareto`, render `ParetoAuditResults` cho `suite === 'pareto_audit'` và bổ sung gợi ý lệnh CLI `pareto_audit`.
+- `frontend/src/test/ParetoAuditResults.test.tsx` — Thêm kiểm thử Vitest xác minh nhãn `Simulation / Mô phỏng`, `N/A`, `ppo_warm_recover_H1`, ngưỡng `0.65`, tải 2 SVG có auth và thu hồi `URL.revokeObjectURL`.
+
+### Tài liệu & Đề xuất thiết kế chờ duyệt
+- `docs/VALIDATION_PARETO_AND_CEILING.md` — Bổ sung đính chính mô tả `cf_short_restriction`, hướng dẫn `import-artifact` / xem trên UI và mục 5 gồm 3 đề xuất thiết kế chờ duyệt (`P1`, `P2`, `P3`).
+- `docs/DEMO.md` — Cập nhật Phút 5–6 hướng dẫn xem trực tiếp `PARETO_AUDIT` và 2 SVG trên trang Thí nghiệm.
+- `README.md` — Bổ sung lệnh CLI `experiment --suite pareto`, `pareto_audit`, `verify-artifacts` và `import-artifact`.
+- `docs/STATUS.md`, `docs/AC_MATRIX.md`, `docs/CHANGES.md` — Ghi nhận đợt cập nhật `01/01/2027` (`138` pytest, `14` Vitest, `5` Playwright, `7` PowerShell).
+
 ## 27/12/2026 (đợt 6) · Simulation / Mô phỏng · Triển khai triệt để `CYBERIMMUNE_UPGRADE_DIRECTION` (WP1–WP5)
 
 ### Backend – WP1 Provenance, Kiểm toán Artifact, /ready & CLI Vận hành

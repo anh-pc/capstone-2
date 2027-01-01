@@ -217,6 +217,8 @@ class TrainingJobCreate(BaseModel):
     total_timesteps: int | None = Field(default=None, ge=256, le=200_000)
     seed: int = Field(default=42, ge=0, le=2_147_483_647)
     use_memory: bool = True
+    imitate_rank: bool | None = None
+    imitate_recover: bool | None = None
 
 
 class TrainingJobOut(BaseModel):

@@ -13,7 +13,7 @@
 1. Đăng nhập bằng `demo_analyst`.
 2. Trên trang **Tổng quan**, chỉ rõ trạng thái Backend/CSDL, lưu trữ checkpoint/artifact, trạng thái cổng AC20 (`đạt / bị chặn`), chế độ AI (`Offline`) và các cảnh báo vận hành nếu có.
 3. Mở trang **Bản đồ mạng**, chuyển qua 3 góc nhìn **L2** (VLAN logic 10/20/30/40), **L3** (subnet & kết nối cho phép) và **L7** (đồ thị phụ thuộc NetworkX).
-4. Nhấn chọn tài sản trọng yếu `db-01` (★), bấm **Thử mất kết nối giả lập** để chỉ ra độ khả dụng L7 giảm từ `100%` xuống `20%`, đối chiếu bảng **Phân rã trần khả dụng dịch vụ L7** (`portal 50%` + `core_api 30%` cùng phụ thuộc cụm `{api-01, db-01, file-01}` = 80% trọng số), sau đó bấm **Khôi phục giả lập**.
+4. Nhấn chọn tài sản trọng yếu `db-01` (★), bấm **Thử mất kết nối giả lập** để chỉ ra độ khả dụng L7 trên topology `cyberimmune-sim-v2` (sau nâng cấp P1) giảm ngay từ `100%` xuống `50%` (mất `Portal 50%`, còn `Core API 30%` và `SIEM 20%`, so với giảm xuống `20%` ở bản ghép chặt `cyberimmune-sim-v1` lưu tại `legacy_coupled_v1.yaml`), đối chiếu bảng **Phân rã trần khả dụng dịch vụ L7**, sau đó bấm **Khôi phục giả lập**.
 
 ## Phút 1–2: Model Layers – Đổi riêng Actor, giữ nguyên Critic & Preview PyTorch thật
 1. Mở trang **Cấu hình layer → 2. Model Layers (PPO Actor/Critic)**.
@@ -38,13 +38,14 @@
 
 ## Phút 4–5: Kho Checkpoint PPO, Cổng duyệt AC20 & Bộ nhớ miễn dịch
 1. Mở trang **Huấn luyện**, chỉ rõ thanh công bố ngưỡng cổng **AC20** bất biến (`min_f1 >= 0.15`, `min_availability >= 0.65`, `max_f1_drop_vs_baseline <= 0.35`), bảng so sánh **quan sát / ngưỡng** trong `TrainingEvidence`, và cột **Người duyệt / Cổng AC20** chứng minh checkpoint chưa đạt cổng bị chặn cứng `rejected_validation` (không hạ ngưỡng để hợp thức hóa).
-2. Mở trang **Bộ nhớ**, lưu kinh nghiệm đã xác minh (`anomaly_score=0.85, priv_anomaly=0.85, error_rate=0.40`), truy xuất Cosine tại `min_similarity = 0.72` (trả khớp + 3 đặc trưng đóng góp lớn nhất), sau đó nâng `min_similarity = 0.99` (với truy vấn lệch `anomaly_score=0.70`) để chứng minh trả về **`Không đủ tương đồng`**.
+2. Mở trang **Bộ nhớ**, lưu kinh nghiệm đã xác minh (`anomaly_score=0.85, priv_anomaly=0.85, error_rate=0.40`), truy xuất Cosine tại mặc định mới P3 `min_similarity = 0.92` (trả khớp + 3 đặc trưng đóng góp lớn nhất), sau đó nâng `min_similarity = 0.99` (với truy vấn lệch `anomaly_score=0.70`) để chứng minh trả về **`Không đủ tương đồng`**.
 
 ## Phút 5–6: Bằng chứng thực nghiệm Pareto, Phân rã trần L7, Bộ nhớ 3 tỷ lệ & Phát lại
-1. Mở trang **Thí nghiệm** để xem kết quả smoke A/B/C chuẩn `cyberimmune-exp-v2` đã nạp sẵn; đối chiếu kết quả nghiên cứu 5-seed đầy đủ tại [`docs/VALIDATION_PARETO_AND_CEILING.md`](VALIDATION_PARETO_AND_CEILING.md) và [`docs/PPO_MEMORY_RESULTS.md`](PPO_MEMORY_RESULTS.md):
-   - **Phân rã trần khả dụng (Counterfactuals):** chứng minh nút thắt kiến trúc ở cụm lõi `{api-01, db-01, file-01}` và cơ chế hồi phục `RESTORE`.
-   - **Validation Pareto 5-seed & giả thuyết đơn `H1`:** báo cáo cả trung bình, độ lệch chuẩn, CI bootstrap, số cặp hợp lệ và kết luận bác bỏ/chấp nhận minh bạch.
-   - **Độ nhạy bộ nhớ 3 tỷ lệ:** tách bạch `retrieved_rate`, `action_changed_rate` và `outcome_improved_rate` theo từng phân tầng (`repeated_anomaly`, `known_variant`, `benign_only`, `novel`).
+1. Mở trang **Thí nghiệm**:
+   - Chọn thí nghiệm **`PARETO_AUDIT`** (được `scripts\demo.ps1` tự động nạp từ artifact `pareto-research-*` hợp lệ nếu có trên máy; nếu DB chưa có, chạy một lệnh `uv run --offline python -m app.cli import-artifact --dir ..\artifacts\experiments\pareto-research-20261227T161723Z-12d7e6`) để trình bày trực tiếp trên giao diện kèm 2 biểu đồ SVG thực (`Biểu đồ Pareto validation` và `Đường cong ngưỡng bộ nhớ`), đồng thời đối chiếu bảng smoke A/B/C chuẩn `cyberimmune-exp-v2` và tài liệu [`docs/VALIDATION_PARETO_AND_CEILING.md`](VALIDATION_PARETO_AND_CEILING.md) / [`docs/PPO_MEMORY_RESULTS.md`](PPO_MEMORY_RESULTS.md):
+     - **Phân rã trần khả dụng (Counterfactuals):** chứng minh nút thắt kiến trúc ở cụm lõi `{api-01, db-01, file-01}` và cơ chế hồi phục `RESTORE`.
+     - **Validation Pareto 5-seed & giả thuyết đơn `H1`:** báo cáo cả trung bình, độ lệch chuẩn, CI bootstrap, số cặp hợp lệ và kết luận minh bạch (`0/5` qua cổng AC20 giữ nguyên).
+     - **Độ nhạy bộ nhớ 3 tỷ lệ:** tách bạch `retrieved_rate`, `action_changed_rate` và `outcome_improved_rate` theo từng phân tầng (`repeated_anomaly`, `known_variant`, `benign_only`, `novel`).
 2. Mở **Trình chiếu / Phát lại (Replay)** trên phiên đã ghi, chỉ rõ nhãn **`Phát lại`** (chỉ đọc từ CSDL, không gọi lại AI hay thực thi hành động mới).
 
 ## Phút 6–7: Rollback, Xuất báo cáo kiểm chứng & Hạn chế thực nghiệm

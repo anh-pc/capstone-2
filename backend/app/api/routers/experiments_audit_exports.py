@@ -19,6 +19,7 @@ from app.api.routers.runs_events import (
 from app.api.security import get_current_user, require_roles
 from app.domain.enums import Role
 from app.domain.schemas import AuditLogOut, PaginatedResponse
+from app.experiments.pareto_audit import run_pareto_audit
 from app.experiments.report import build_markdown_report_from_db
 from app.experiments.runner import (
     persist_experiment_summary,
@@ -44,7 +45,7 @@ def sanitize_csv_cell(value: Any) -> str:
 
 
 class ExperimentRunRequest(BaseModel):
-    suite: str = Field(default="abc", pattern="^(abc|arch|forgetting)$")
+    suite: str = Field(default="abc", pattern="^(abc|arch|forgetting|pareto)$")
     profile: str = Field(default="smoke", pattern="^(smoke|research)$")
     timesteps: int | None = Field(default=None, ge=256, le=50_000)
     eval_episodes: int | None = Field(default=None, ge=2, le=200)
@@ -93,21 +94,31 @@ def run_experiment_endpoint(
             train_timesteps_override=body.timesteps,
             eval_episodes_override=body.eval_episodes,
         )
+        db_suite = "abc"
     elif body.suite == "arch":
         summary = run_arch_suite(
             profile_name=body.profile,
             train_timesteps_override=body.timesteps,
             eval_episodes_override=body.eval_episodes,
         )
+        db_suite = "arch"
+    elif body.suite == "pareto":
+        summary = run_pareto_audit(
+            profile_name=body.profile,
+            train_timesteps_override=body.timesteps,
+            eval_episodes_override=body.eval_episodes,
+        )
+        db_suite = "pareto_audit"
     else:
         summary = run_forgetting_suite(
             cooldown_penalty=body.cooldown_penalty,
             profile_name=body.profile,
             train_timesteps_override=body.timesteps,
         )
+        db_suite = "forgetting"
 
     persist_experiment_summary(
-        summary, suite=body.suite, profile=body.profile, created_by=user.username, db=db
+        summary, suite=db_suite, profile=body.profile, created_by=user.username, db=db
     )
     return summary
 
@@ -115,6 +126,7 @@ def run_experiment_endpoint(
 @router.get("/experiments/{exp_id}/figure")
 def get_experiment_figure(
     exp_id: str,
+    index: int = Query(default=0, ge=0, le=9),
     _user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> Response:
@@ -122,9 +134,9 @@ def get_experiment_figure(
     if row is None:
         raise AppError("EXPERIMENT_NOT_FOUND", f"Không tìm thấy thí nghiệm {exp_id}", status_code=404)
     figs = (row.summary or {}).get("figures") or []
-    if not figs:
+    if not figs or index >= len(figs):
         raise AppError("FIGURE_NOT_FOUND", "Thí nghiệm này không có biểu đồ SVG", status_code=404)
-    p = Path(str(figs[0])).resolve()
+    p = Path(str(figs[index])).resolve()
     allowed_roots = [get_settings().experiments_dir.resolve()]
     if row.artifact_dir:
         allowed_roots.append(Path(row.artifact_dir).resolve())

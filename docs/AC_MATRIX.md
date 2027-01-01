@@ -1,5 +1,20 @@
 # Ma trận tiêu chí chấp nhận (AC01–AC44)
 
+## 02/01/2027 · Simulation / Mô phỏng · Triển khai P1–P3, Hiệu chuẩn Warm-Start & Kiểm chứng 5-Seed Validation + Locked Test
+
+| AC | Phạm vi bổ sung | Kết quả | File và bằng chứng |
+|---|---|---|---|
+| AC05, AC11, AC15, AC17–18 | P1 topology `cyberimmune-sim-v2` (tách `core_api → db-01`, bảo toàn `legacy_coupled_v1.yaml`), P2 `proactive_restore` ở L5 rules + `imitate_recover` & hiệu chuẩn Critic/Memory ở `imitate_rank`, P3 `min_similarity=0.92` + `min_anomaly_for_query=0.35` chặn nhiễu tick bình thường | Đạt (local) | `configs/network/{default,legacy_coupled_v1}.yaml`, `configs/layers/default.yaml`, `schemas.py`, `rules.py`, `engine.py`, `imitation.py`, `model_config.py`, `training_worker.py`, `cli.py`, `test_p1_p3_upgrades.py`, `test_layers_and_topology.py`, `test_codebase_optimizations_and_rbac.py` |
+| AC20, AC32–37 | Nghiên cứu 5-seed Validation + Locked Test (`p1_p3_study.py`, 1.800 ep, `cyberimmune-exp-v2` đạt `11/11` `verify-artifacts --require-v2`) & checkpoint dev thật `ppo-research-s101-8e357d80` giữ nguyên cổng AC20 (`0/5` đạt `min_availability=0.65`, `5/5` đạt `min_f1` & nạp lại tất định; `mem_on - masked` dương `ΔF1=+0.0173` CI `[+0.0012,+0.0343]` trên `test_known_variant`) | Đạt (nghiên cứu & bảo vệ cổng) | `p1_p3_study.py`, `p1p3-research-20270101T172217Z-d7d803`, [P1_P3_UPGRADE_RESULTS.md](P1_P3_UPGRADE_RESULTS.md), `cli train --profile research --seed 101 --imitate-recover` |
+| AC29–30, AC38, AC40 | Cập nhật UI P1–P3 (`LayersPage`, `TrainingPage`, `MemoryPage`, `TopologyPage`, `ExperimentsPage`), khử cảnh báo pytest `StarletteDeprecationWarning` (`pyproject.toml`); `scripts/test.ps1 -E2E` đạt (**143 pytest / 0 warnings**, `82` mypy, `14` Vitest, `5` Playwright, `7` PS) | Đạt (local) | `LayersPage.tsx`, `TrainingPage.tsx`, `MemoryPage.tsx`, `TopologyPage.tsx`, `ExperimentsPage.tsx`, `pyproject.toml`, `DEMO.md`, `abc-smoke-20270101T172628Z-e9f6b9`. CI từ xa, Docker và Live AI giữ trạng thái chưa kiểm chứng |
+
+## 01/01/2027 · Simulation / Mô phỏng · Đưa bằng chứng Pareto/Ceiling/Memory vào DB, API và UI
+
+| AC | Phạm vi bổ sung | Kết quả | File và bằng chứng |
+|---|---|---|---|
+| AC27, AC31, AC33 | Lưu/nhập `pareto_audit` qua `persist_experiment_summary`, CLI `import-artifact` (kiểm toán `v2` bắt buộc) & `experiment --suite pareto`, phục vụ đa biểu đồ SVG `?index=`, sửa lỗi 500→422 ở `errors.py` cho `@model_validator` | Đạt (local) | `runner.py`, `pareto_audit.py`, `cli.py`, `experiments_audit_exports.py`, `errors.py`, `test_pareto_persistence_and_ui_api.py`, nạp thật `pareto-research-20261227T161723Z-12d7e6` (`status: imported`) |
+| AC28–30, AC38, AC40 | Thành phần `ParetoAuditResults` trên `ExperimentsPage` tải 2 SVG qua Bearer token (`apiRequestText`), `seed-demo` tự nạp `pareto-research-*`, ghi đề xuất thiết kế chờ duyệt P1–P3; `scripts/test.ps1 -E2E` đạt (`138` pytest, `14` Vitest, `5` Playwright, `7` PS) | Đạt (local) | `client.ts`, `ParetoAuditResults.tsx`, `ExperimentsPage.tsx`, `ParetoAuditResults.test.tsx`, `VALIDATION_PARETO_AND_CEILING.md`, `DEMO.md`, `README.md`, `abc-smoke-20270101T165250Z-757b57`. CI từ xa, Docker và Live AI giữ trạng thái chưa kiểm chứng |
+
 ## 27/12/2026 (đợt 6) · Simulation / Mô phỏng · Triển khai triệt để `CYBERIMMUNE_UPGRADE_DIRECTION` (WP1–WP5)
 
 | AC | Phạm vi bổ sung | Kết quả | File và bằng chứng |

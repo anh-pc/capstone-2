@@ -182,16 +182,31 @@ def test_gate_diagnostic_populates_key_assets_single_pass(tmp_path: Path) -> Non
 
 
 def test_topology_precomputed_and_memory_bank_cache_accuracy() -> None:
+    import yaml
+
+    from app.settings import CONFIGS_ROOT
+    from app.simulation.topology import NetworkTopologyConfig
+
     topo_cfg, _, _ = _load_default_configs()
     topo = TopologyGraph(topo_cfg)
 
     all_healthy = {a.id: 1.0 for a in topo_cfg.assets}
     assert topo.evaluate_service_availability(all_healthy, set(), set())["availability"] == 1.0
-    assert topo.evaluate_service_availability(all_healthy, set(), {"db-01"})["availability"] == 0.6
-    assert topo.evaluate_service_availability(all_healthy, {"db-01"}, set())["availability"] == 0.2
+    # P1 decoupled default (cyberimmune-sim-v2): db-01 affects portal (0.5) only
+    assert topo.evaluate_service_availability(all_healthy, set(), {"db-01"})["availability"] == 0.75
+    assert topo.evaluate_service_availability(all_healthy, {"db-01"}, set())["availability"] == 0.5
     assert topo.evaluate_service_availability(all_healthy, {"web-01"}, set())["availability"] == 0.5
+    assert topo.evaluate_service_availability(all_healthy, set(), {"api-01"})["availability"] == 0.6
     degraded_db = {**all_healthy, "db-01": 0.4}
-    assert topo.evaluate_service_availability(degraded_db, set(), set())["availability"] == 0.2
+    assert topo.evaluate_service_availability(degraded_db, set(), set())["availability"] == 0.5
+
+    # Legacy coupled v1 topology remains preserved and verified
+    with (CONFIGS_ROOT / "network" / "legacy_coupled_v1.yaml").open("r", encoding="utf-8") as fh:
+        legacy_cfg = NetworkTopologyConfig.model_validate(yaml.safe_load(fh))
+    legacy_topo = TopologyGraph(legacy_cfg)
+    assert legacy_topo.evaluate_service_availability(all_healthy, set(), {"db-01"})["availability"] == 0.6
+    assert legacy_topo.evaluate_service_availability(all_healthy, {"db-01"}, set())["availability"] == 0.2
+    assert legacy_topo.evaluate_service_availability(degraded_db, set(), set())["availability"] == 0.2
 
     bank = MemoryBank(frozen=False)
     v1 = np.array([1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], dtype=np.float32)

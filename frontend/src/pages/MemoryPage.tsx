@@ -12,7 +12,7 @@ export const MemoryPage: React.FC = () => {
   const [queryPriv, setQueryPriv] = useState(0.85);
   const [queryErr, setQueryErr] = useState(0.4);
   const [queryRate, setQueryRate] = useState(0.65);
-  const [minSim, setMinSim] = useState(0.72);
+  const [minSim, setMinSim] = useState(0.92);
   const [memEnabled, setMemEnabled] = useState(true);
   const [queryResult, setQueryResult] = useState<any>(null);
   const [addAction, setAddAction] = useState('RESTRICT_TEMP');

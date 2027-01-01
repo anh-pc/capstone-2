@@ -186,10 +186,14 @@ def _train_ppo(
     sampler = threading.Thread(target=sample_memory, daemon=True)
     sampler.start()
     try:
-        if existing_model is None and eff_cfg.imitate_rank and split == "train":
+        if (
+            existing_model is None
+            and (eff_cfg.imitate_rank or eff_cfg.imitate_recover or imitate_recover)
+            and split == "train"
+        ):
             from app.policy.imitation import imitate_rank
 
-            imitate_rank(model, env, recover=imitate_recover)
+            imitate_rank(model, env, recover=bool(imitate_recover or eff_cfg.imitate_recover))
         model.learn(total_timesteps=timesteps, progress_bar=False, reset_num_timesteps=existing_model is None)
         if manifest is not None:
             manifest.end_training(split, env.engine.seed, env.condition)
@@ -1137,6 +1141,16 @@ def persist_experiment_summary(
     elif suite == "arch":
         seeds = list(summary.get("seeds", [int(summary.get("seed", 42))]))
         ep_completed = sum(int(r.get("episodes_completed", 0)) for r in summary.get("results", []))
+    elif suite == "pareto_audit":
+        seeds = list(summary.get("seeds", []))
+        ep_completed = (
+            int(summary.get("validation_episodes_per_seed", 0))
+            * len(seeds)
+            * len(summary.get("pareto_summary", []))
+        )
+    elif suite == "p1_p3_upgrade":
+        seeds = list(summary.get("seeds", []))
+        ep_completed = int(summary.get("total_episodes_completed", 0))
     else:
         seeds = [int(summary.get("seed", 42))]
         ep_completed = int(summary.get("eval_episodes", 0)) * (

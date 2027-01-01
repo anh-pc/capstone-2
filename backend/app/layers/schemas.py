@@ -58,10 +58,16 @@ class L4MemoryConfig(BaseModel):
     enabled: bool = Field(default=True, description="Bật/tắt truy xuất bộ nhớ miễn dịch")
     top_k: int = Field(default=3, ge=1, le=3, description="Số kinh nghiệm tương đồng cao nhất trả về (1–3)")
     min_similarity: float = Field(
-        default=0.72,
+        default=0.92,
         ge=0.1,
         le=0.99,
         description="Ngưỡng độ tương đồng cosine tối thiểu để khớp (đơn vị: cosine 0.1–0.99)",
+    )
+    min_anomaly_for_query: float = Field(
+        default=0.35,
+        ge=0.0,
+        le=0.99,
+        description="Ngưỡng điểm bất thường tối thiểu trên tài sản tiêu điểm để kích hoạt truy xuất L4, chặn nhiễu trên tick bình thường (P3)",
     )
     ttl_ticks: int = Field(
         default=200,
@@ -82,6 +88,10 @@ class L5DecisionConfig(BaseModel):
     model_id: str | None = Field(
         default=None,
         description="Mã checkpoint PPO đang dùng (null nếu chưa chọn hoặc đang chạy rules)",
+    )
+    proactive_restore: bool = Field(
+        default=True,
+        description="Chủ động đề xuất RESTORE trên tài sản suy giảm đã yên tĩnh khi không có cảnh báo khẩn (P2)",
     )
     ai_explain_mode: Literal["off", "on_demand", "auto"] = Field(
         default="on_demand",

@@ -19,6 +19,7 @@ EXPERIMENT_SCHEMA_VERSION = "cyberimmune-exp-v2"
 
 _CONFIG_FILES: tuple[tuple[str, str], ...] = (
     ("network_default", "network/default.yaml"),
+    ("network_legacy_v1", "network/legacy_coupled_v1.yaml"),
     ("layers_default", "layers/default.yaml"),
     ("model_small", "models/small.yaml"),
     ("model_base", "models/base.yaml"),

@@ -40,6 +40,7 @@ from app.memory.bank import MemoryBank
 from app.policy.promotion import DEFAULT_PROMOTION_CRITERIA, validation_gate
 from app.settings import get_settings
 from app.simulation.splits import EpisodeManifest, episode_seed
+from app.simulation.topology import L7DependencyConfig
 
 
 class _PassiveMonitorPolicy:
@@ -131,13 +132,18 @@ def run_pareto_audit(
     short_restrict_layers = layers.model_copy(deep=True)
     short_restrict_layers.l7_response.isolation_duration_ticks = 2
 
+    coupled_topo = topo.model_copy(deep=True)
+    for svc in coupled_topo.l7_services:
+        if svc.id == "core_api" and not any(d.target == "db-01" for d in svc.dependencies):
+            svc.dependencies.append(L7DependencyConfig(source="api-01", target="db-01"))
+
     decoupled_topo = topo.model_copy(deep=True)
     for svc in decoupled_topo.l7_services:
         if svc.id == "core_api":
             svc.dependencies = [d for d in svc.dependencies if d.target != "db-01"]
 
     cf_rules = evaluate_policy_on_episodes(
-        topology_config=topo,
+        topology_config=coupled_topo,
         layers_config=layers,
         split="validation",
         episode_seeds=cf_val_seeds,
@@ -154,7 +160,7 @@ def run_pareto_audit(
             "cf_passive_monitor",
             "ppo",
             _PassiveMonitorPolicy(),
-            topo,
+            coupled_topo,
             layers,
             "Không phản ứng (luôn MONITOR) — cô lập thiệt hại thuần từ Red",
         ),
@@ -162,15 +168,15 @@ def run_pareto_audit(
             "cf_rules_default",
             "rules",
             None,
-            topo,
+            coupled_topo,
             layers,
-            "Baseline luật A_rules trên topology & thời lượng hạn chế mặc định",
+            "Baseline luật A_rules trên topology & thời lượng hạn chế ghép chặt (v1)",
         ),
         (
             "cf_rank_default",
             "ppo",
             SignalPolicy(ranked=True, recover=False),
-            topo,
+            coupled_topo,
             layers,
             "SignalPolicy Rank (không khôi phục tài sản yên tĩnh)",
         ),
@@ -178,7 +184,7 @@ def run_pareto_audit(
             "cf_rank_recover",
             "ppo",
             SignalPolicy(ranked=True, recover=True),
-            topo,
+            coupled_topo,
             layers,
             "SignalPolicy Rank + Recover (chủ động RESTORE tài sản suy giảm yên tĩnh)",
         ),
@@ -186,9 +192,9 @@ def run_pareto_audit(
             "cf_short_restriction",
             "ppo",
             SignalPolicy(ranked=True, recover=True),
-            topo,
+            coupled_topo,
             short_restrict_layers,
-            "Counterfactual rút ngắn thời lượng hạn chế (restrict=1 tick thay vì 3)",
+            "Counterfactual rút ngắn thời lượng phản ứng L7 (isolation 6→2 tick, restrict 3→1 tick) + Rank Recover",
         ),
         (
             "cf_decoupled_core_api",
@@ -761,16 +767,23 @@ def run_pareto_audit(
 
 
 def main() -> None:
+    from app.experiments.runner import persist_experiment_summary
+
     parser = argparse.ArgumentParser(description="CyberImmune Validation Pareto & Memory Audit")
     parser.add_argument("--profile", choices=["smoke", "research"], default="smoke")
     parser.add_argument("--timesteps", type=int, default=None)
     parser.add_argument("--eval-episodes", type=int, default=None)
+    parser.add_argument("--seeds", nargs="+", type=int, default=None)
+    parser.add_argument("--no-persist", action="store_true")
     args = parser.parse_args()
     res = run_pareto_audit(
         profile_name=args.profile,
+        seeds_override=args.seeds,
         train_timesteps_override=args.timesteps,
         eval_episodes_override=args.eval_episodes,
     )
+    if not args.no_persist:
+        persist_experiment_summary(res, suite="pareto_audit", profile=args.profile, created_by="cli")
     print(json.dumps(res, indent=2, ensure_ascii=True))
 
 

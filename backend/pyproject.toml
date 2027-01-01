@@ -63,6 +63,9 @@ exclude = ["migrations/"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+filterwarnings = [
+    "ignore:Using .httpx. with .starlette.testclient. is deprecated::fastapi.testclient",
+]
 markers = [
     "slow: slow tests such as long training or multi-seed experiments",
 ]
